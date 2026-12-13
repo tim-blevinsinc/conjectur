@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accessibility floor, Conjectur</title>
+<meta name="claude:search" content="Accessibility floor demos: muted text contrast measured live, a one-color focus ring compared with a two-tone ring across light, dark, brand and photo backgrounds, touch target sizes with visible hit areas, a live region that announces the finished result compared with one that reads every streamed word, a card that survives text-spacing overrides compared with one that breaks, and accessibility in games, print and film.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.ct-card { width: 100%; max-width: 300px; padding: 16px; border-radius: var(--r3); background: oklch(99% .003 200); color: oklch(22% .02 215); border: 1px solid oklch(90% .01 200); display: grid; gap: 4px; }
+.ct-card b { font: 800 1.1rem var(--f-display); }
+.ct-ratio { font: 700 .82rem var(--f-mono); }
+.ct-ratio.fail { color: var(--bad); } .ct-ratio.pass { color: var(--good); }
+
+.focus-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; border-radius: var(--r3); overflow: hidden; }
+.focus-strip > div { padding: 22px 10px; display: grid; place-items: center; }
+.focus-strip .fb { padding: 9px 14px; border-radius: 8px; border: 0; font: inherit; font-weight: 700; cursor: pointer; min-height: 40px; background: oklch(100% 0 0 / .9); color: oklch(20% .02 230); }
+.fs-1 { background: oklch(98% .005 200); } .fs-2 { background: oklch(22% .03 230); } .fs-3 { background: oklch(55% .17 250); } .fs-4 { background: linear-gradient(135deg, oklch(78% .12 80), oklch(45% .12 300)); }
+.one .fb:focus-visible { outline: 2px solid oklch(55% .17 250); outline-offset: 2px; }
+.two .fb:focus-visible { outline: 2px solid oklch(20% .02 230); outline-offset: 2px; box-shadow: 0 0 0 4px oklch(99% 0 0); }
+@media (max-width: 560px) { .focus-strip { grid-template-columns: 1fr 1fr; } }
+
+.targets { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.tg { position: relative; border: 0; border-radius: 6px; background: var(--ink); color: var(--paper); display: grid; place-items: center; cursor: pointer; }
+.tg svg { width: 14px; height: 14px; }
+.tg.s16 { width: 16px; height: 16px; } .tg.s24 { width: 24px; height: 24px; } .tg.s44 { width: 44px; height: 44px; border-radius: 10px; }
+.tg.s44 svg { width: 20px; height: 20px; }
+.tg::after { content: ""; position: absolute; inset: var(--pad, 0); border-radius: 8px; outline: 2px dashed transparent; }
+.show-hit .tg::after { outline-color: var(--accent); }
+.tg-l { font-size: .8rem; color: var(--muted); text-align: center; display: grid; gap: 6px; justify-items: center; }
+
+.sr-log { width: 100%; height: 150px; overflow: auto; padding: 10px; border-radius: var(--r2); background: var(--hero); color: var(--hero-ink); font: 500 .8rem/1.5 var(--f-mono); }
+.sr-log div::before { content: "› "; color: var(--hero-accent); }
+.stream { min-height: 72px; padding: 10px; border-radius: var(--r2); background: var(--raised); border: 1px solid var(--line); font-size: .9rem; margin-bottom: 8px; }
+
+.sp-card { width: 100%; max-width: 280px; padding: 14px; border-radius: var(--r3); background: var(--raised); border: 1px solid var(--line); }
+.sp-card h4 { margin: 0 0 4px; font: 800 1.05rem var(--f-display); }
+.sp-card p { margin: 0; font-size: .9rem; color: var(--muted); }
+.sp-card.fixed { height: 110px; overflow: hidden; }
+.spacing-on .sp-card * { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; }
+.spacing-on .sp-card p { margin-bottom: 2em !important; }
+
+.xag { display: grid; gap: 8px; width: 100%; max-width: 380px; padding: 14px; border-radius: var(--r3); background: var(--hero); color: var(--hero-ink); }
+.xag .opt-row { display: flex; justify-content: space-between; padding: 8px 10px; border-radius: 6px; background: var(--hero-2); font-weight: 700; font-size: .9rem; }
+.xag .opt-row span:last-child { color: var(--hero-accent); }
+</style>
+</head>
+<body data-page="accessibility">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Skill §8</p>
+    <h1>Accessibility floor</h1>
+    <p class="lede">These aren't extras. They are the floor every screen stands on: legible text, visible focus, reachable targets, honest announcements and layouts that survive people's own settings. Each demo here is something you can check in a minute.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+
+  <section class="tech" id="contrast" data-short="Muted text">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§8 Contrast</span><h2>The most common failure on the web: muted gray text</h2><p>Drag the gray lighter and watch where it stops passing for body text (4.5:1) and for large text (3:1).</p></div>
+      <div class="tech-body">
+        <div><div class="stage"><div class="ct-card"><b>Friday 18:40</b><span id="ct-text">Boarding closes 15 minutes before departure. Bring your QR code.</span><span class="ct-ratio" id="ct-ratio"></span></div></div>
+          <div class="stage-bar"><label class="field" style="flex:1"><span>Gray lightness <b class="out" id="ct-out"></b></span><input type="range" id="ct" min="30" max="80" step="1" value="62"></label></div></div>
+        <div class="why"><h3>Why</h3><p>WCAG 2.2 AA is the legal bar: 4.5:1 for text, 3:1 for large text (24px, or about 18.7px bold) and for interface parts and focus rings. Designers reach for light gray to make secondary text feel quiet; it usually makes it unreadable instead, especially in sunlight and for older eyes. Check it in light and dark mode.</p>
+          <div class="use"><p><b>APCA</b> is a useful extra readability check, but not a replacement: WCAG 3 and its contrast method are still drafts. Try any pair on the <a href="color.html#contrast">Color page's checker</a>.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="focus" data-short="Focus rings">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§8 Focus</span><h2>A one-color focus ring, or a two-tone one</h2><p>Press Tab through each strip. Find the background where the ring disappears.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Brand blue outline</figcaption><div class="stage"><div class="focus-strip one"><div class="fs-1"><button class="fb" type="button">Light</button></div><div class="fs-2"><button class="fb" type="button">Dark</button></div><div class="fs-3"><button class="fb" type="button">Brand</button></div><div class="fs-4"><button class="fb" type="button">Photo</button></div></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Dark outline with a light halo</figcaption><div class="stage"><div class="focus-strip two"><div class="fs-1"><button class="fb" type="button">Light</button></div><div class="fs-2"><button class="fb" type="button">Dark</button></div><div class="fs-3"><button class="fb" type="button">Brand</button></div><div class="fs-4"><button class="fb" type="button">Photo</button></div></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Two-tone (B)</b> on any product with varied backgrounds: one of the two colors always contrasts. Outline still shows in forced-colors mode, where box-shadow disappears.</li><li><b>One color (A)</b> is fine only when every surface it can land on is tested against it.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p><code>:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 4px var(--bg); }</code> At least 2px, 3:1 against neighbors, never hidden behind a sticky header.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="targets" data-short="Targets">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§8, §7.5 Targets</span><h2>Targets you can actually hit</h2><p>Three close buttons. Show the hit areas, then try them on a phone.</p></div>
+      <div class="tech-body">
+        <div><div class="stage"><div class="targets" id="targets-box">
+          <div class="tg-l"><button class="tg s16" type="button" aria-label="Close, 16 pixels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 6l12 12M18 6L6 18"/></svg></button>16px<br>fails</div>
+          <div class="tg-l"><button class="tg s24" type="button" aria-label="Close, 24 pixels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 6l12 12M18 6L6 18"/></svg></button>24px<br>WCAG minimum</div>
+          <div class="tg-l"><button class="tg s44" type="button" aria-label="Close, 44 pixels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 6l12 12M18 6L6 18"/></svg></button>44px<br>touch default</div>
+        </div></div>
+          <div class="stage-bar"><label class="check"><input type="checkbox" id="hit"> Show hit areas</label><span class="hint" id="hit-msg" aria-live="polite"></span></div></div>
+        <div class="why"><h3>Why</h3><p>A small icon can still have a big target: pad the button, not the glyph. 24×24 is the WCAG floor, 44 is Apple's touch guidance and 48 Android's. Make targets near screen edges larger, and give every drag a non-drag alternative.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="live" data-short="Announcements">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§8 Async output</span><h2>What a screen reader hears while text streams in</h2><p>Run each. The dark panel shows what gets announced.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Live region on the streaming text</figcaption><div class="stage top"><div style="width:100%"><div class="stream" id="st-a"></div><div class="sr-log" id="log-a" aria-hidden="true"></div></div></div><div class="stage-bar"><button class="btn sm" data-stream="a" type="button">Run</button></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>One polite announcement when it's done</figcaption><div class="stage top"><div style="width:100%"><div class="stream" id="st-b"></div><div class="sr-log" id="log-b" aria-hidden="true"></div></div></div><div class="stage-bar"><button class="btn sm" data-stream="b" type="button">Run</button></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>B</b> for streamed or async results: announce that it started if it takes a while, then the finished result or a short summary. Keep focus where it was.</li><li><b>A</b> floods the listener with fragments and interrupts itself. Don't wrap streaming text in a live region.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>One polite live region; announce the finished result, not every streamed token; keep focus in place.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="spacing" data-short="Text spacing">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§8 Reflow</span><h2>Surviving people's own text settings</h2><p>Turn on the WCAG text-spacing override: line height 1.5, letter spacing 0.12em, word spacing 0.16em, paragraph spacing 2em.</p></div>
+      <div class="options" id="sp-opts">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Fixed height, overflow hidden</figcaption><div class="stage"><div class="sp-card fixed"><h4>Bike space</h4><p>Free on every crossing. Book it with your ticket and arrive ten minutes early.</p></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Height follows content</figcaption><div class="stage"><div class="sp-card"><h4>Bike space</h4><p>Free on every crossing. Book it with your ticket and arrive ten minutes early.</p></div></div></figure>
+      </div>
+      <div class="stage-bar"><label class="check"><input type="checkbox" id="sp-on"> Apply text-spacing override</label></div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Content-sized (B)</b> everywhere text lives. Use min-height, never a fixed height with hidden overflow.</li><li>Also check 320px wide and 200% text: no horizontal scrolling, nothing cut off.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Works at 320px wide and 200% text size; survives text-spacing overrides. Test forced colors, reduced motion, prefers-contrast and dark mode too.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="by-medium" data-short="By medium">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Media research</span><h2>The floor in other media</h2><p>Each medium has its own published guidance. These are the parts that most often get missed.</p></div>
+      <div class="variants" data-label="Medium">
+        <div data-variant="Games">
+          <div class="tech-body"><div class="stage"><div class="xag"><div class="opt-row"><span>Text size</span><span>Large</span></div><div class="opt-row"><span>Subtitles</span><span>On, with speaker names</span></div><div class="opt-row"><span>Subtitle background</span><span>80%</span></div><div class="opt-row"><span>Remap controls</span><span>Edit</span></div><div class="opt-row"><span>High contrast mode</span><span>On</span></div></div></div>
+          <div class="why"><p>Xbox Accessibility Guidelines set minimum text of 26px at 1080p on console (18px on PC), 4.5:1 contrast measured against the busiest part of the scene, an optional solid backing behind text with adjustable opacity, a high-contrast mode at 7:1, and full control remapping. Offer these in the first screen, before the game asks anything else.</p></div></div>
+        </div>
+        <div data-variant="Print and packaging">
+          <div class="tech-body"><div class="stage"><div class="ct-card" style="max-width:260px"><b style="font-size:.95rem">Allergens</b><span style="font-size:.85rem"><b>Contains:</b> milk, wheat, <b>sesame</b>.</span></div></div>
+          <div class="why"><p>Print can't zoom. Size type for the worst reading distance and light, keep contrast high and avoid text over pictures, and never rely on color alone: allergens in bold, not just in red. U.S. nutrition labels set 8 point as the smallest type for most of the panel. See <a href="print.html">Print, packaging and signage</a>.</p></div></div>
+        </div>
+        <div data-variant="Film and video">
+          <div class="tech-body"><div class="stage"><p style="max-width:34ch;padding:12px 16px;border-radius:8px;background:oklch(15% .02 230 / .85);color:white;text-align:center;font-weight:600">[ferry horn]<br>MARA: Last boat's at nine.</p></div>
+          <div class="why"><p>Captions carry sound, not just speech: name speakers when it isn't obvious and describe meaningful sounds. Keep reading speed within limits (Netflix's English guide: 20 characters a second for adults, 17 for children) and give burnt-in text a backing. See <a href="film.html">Film, titles and subtitles</a>.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  /* contrast: compute ratio of oklch(L% .01 230) on oklch(99% .003 200) */
+  const toLin = c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
+  const oklchToLum = (L, C, h) => { const a = C * Math.cos(h * Math.PI / 180), b = C * Math.sin(h * Math.PI / 180); const l_ = L + .3963377774 * a + .2158037573 * b, m_ = L - .1055613458 * a - .0638541728 * b, s_ = L - .0894841775 * a - 1.291485548 * b; const l = l_ ** 3, m = m_ ** 3, s = s_ ** 3; const r = 4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, g = -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, bl = -.0041960863 * l - .7034186147 * m + 1.707614701 * s; const cl = v => Math.min(1, Math.max(0, v)); return .2126 * cl(r) + .7152 * cl(g) + .0722 * cl(bl); };
+  const bgL = oklchToLum(.99, .003, 200);
+  const ct = document.getElementById('ct'), txt = document.getElementById('ct-text'), rat = document.getElementById('ct-ratio');
+  const upd = () => { const L = +ct.value; txt.style.color = `oklch(${L}% .01 230)`; document.getElementById('ct-out').textContent = L + '%'; const fg = oklchToLum(L / 100, .01, 230); const r = (bgL + .05) / (fg + .05); rat.textContent = `${r.toFixed(2)}:1 · ${r >= 4.5 ? 'passes for body text' : r >= 3 ? 'large text only' : 'fails'}`; rat.className = 'ct-ratio ' + (r >= 4.5 ? 'pass' : 'fail'); };
+  ct.addEventListener('input', upd); upd();
+
+  /* targets */
+  const hit = document.getElementById('hit'), tgs = document.getElementById('targets-box');
+  hit.addEventListener('change', () => tgs.classList.toggle('show-hit', hit.checked));
+  tgs.addEventListener('click', e => { const b = e.target.closest('.tg'); if (b) document.getElementById('hit-msg').textContent = 'Hit: ' + b.getAttribute('aria-label').split(', ')[1]; });
+
+  /* streaming */
+  const answer = 'The last ferry from Lymington on Sunday leaves at 21:00 and arrives in Yarmouth at 21:40. Bikes travel free.';
+  document.querySelectorAll('[data-stream]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.stream, out = document.getElementById('st-' + k), log = document.getElementById('log-' + k); out.textContent = ''; log.innerHTML = ''; b.disabled = true;
+    const words = answer.split(' '); let i = 0;
+    const say = s => { const d = document.createElement('div'); d.textContent = s; log.append(d); log.scrollTop = log.scrollHeight; };
+    if (k === 'b') say('Answering. This can take a few seconds.');
+    const t = setInterval(() => {
+      out.textContent += (i ? ' ' : '') + words[i];
+      if (k === 'a' && i % 2 === 0) say(words.slice(Math.max(0, i - 1), i + 1).join(' '));
+      if (++i >= words.length) { clearInterval(t); b.disabled = false; if (k === 'b') say('Answer ready: ' + answer); }
+    }, 120 * C.t());
+  }));
+
+  document.getElementById('sp-on').addEventListener('change', e => document.getElementById('sp-opts').classList.toggle('spacing-on', e.target.checked));
+}
+</script>
+</body>
+</html>

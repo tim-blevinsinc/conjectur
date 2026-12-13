@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anti-patterns, Conjectur</title>
+<meta name="claude:search" content="Generic, dated or AI-made interface tells shown side by side with considered alternatives: the stock indigo hero with pill badge, two buttons and three icon cards versus a page built from the product's own artifact, uniform cards versus rhythm, the same fade-up on every section versus purposeful motion, weightless copy versus specific copy, and pure black dark mode versus tinted, with a spot-the-tells overlay.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+/* the generic mock keeps its own (deliberately generic) colors in every theme */
+.gen { width: 100%; background: white; color: #111827; border-radius: 12px; padding: 28px 20px; text-align: center; font-family: system-ui, sans-serif; position: relative; overflow: hidden; }
+.gen .orb { position: absolute; width: 220px; height: 220px; border-radius: 50%; background: #8b5cf6; filter: blur(60px); opacity: .35; top: -80px; right: -60px; }
+.gen .pill { display: inline-block; background: #eef2ff; color: #6366f1; font-size: .72rem; font-weight: 600; padding: 4px 10px; border-radius: 99px; }
+.gen h4 { font-size: 1.7rem; font-weight: 800; margin: 10px 0 6px; background: linear-gradient(90deg, #6366f1, #3b82f6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.gen p { color: #9ca3af; font-size: .88rem; margin: 0 auto 14px; max-width: 30ch; }
+.gen .ctas { display: flex; gap: 8px; justify-content: center; margin-bottom: 18px; }
+.gen .ctas span { padding: 8px 14px; border-radius: 10px; font-size: .8rem; font-weight: 600; background: #6366f1; color: white; } .gen .ctas span + span { background: white; color: #111827; border: 1px solid #e5e7eb; }
+.gen .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.gen .cards div { border: 1px solid #e5e7eb; border-radius: 16px; box-shadow: 0 10px 15px -3px rgb(0 0 0 / .1); padding: 10px 8px; font-size: .72rem; text-align: left; }
+.gen .cards i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: #eef2ff; margin-bottom: 6px; }
+.gen .cards i::before { content: ""; width: 10px; height: 10px; background: #6366f1; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+.gen .cards b { display: block; font-size: .78rem; }
+.gen .proof { margin-top: 14px; font-size: .7rem; color: #9ca3af; }
+.tells [data-tell] { outline: 2px dashed oklch(0.62 0.22 25); outline-offset: 2px; position: relative; }
+.tells [data-tell]::after { content: attr(data-tell); position: absolute; top: -10px; left: -10px; background: oklch(0.62 0.22 25); color: white; font: 700 .62rem var(--f-mono); width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; z-index: 2; background-clip: border-box; -webkit-background-clip: border-box; }
+.gen .orb[data-tell]::after { top: 90px; left: 60px; }
+
+.con { width: 100%; border-radius: 12px; padding: 20px; background: oklch(0.96 0.02 220); color: oklch(0.22 0.04 240); font-family: var(--f-ui); }
+.con .k { font: 700 .72rem var(--f-ui); color: oklch(0.45 0.08 240); }
+.con h4 { font: 850 1.9rem/0.98 var(--f-display); font-stretch: 78%; margin: 4px 0 12px; letter-spacing: -.01em; }
+.con table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .86rem; }
+.con td { padding: 7px 4px; border-top: 1px solid oklch(0.85 0.03 220); }
+.con td:first-child { font: 700 1rem var(--f-mono); width: 5ch; }
+.con tr.next td { background: oklch(0.88 0.06 220); } .con tr.next td:first-child { border-radius: 6px 0 0 6px; } .con tr.next td:last-child { border-radius: 0 6px 6px 0; }
+.con .sp { color: oklch(0.45 0.13 145); font-weight: 700; } .con .full { color: oklch(0.5 0.15 25); font-weight: 700; }
+.con .act { margin-top: 12px; display: flex; gap: 10px; align-items: center; }
+.con .act span { background: oklch(0.35 0.09 240); color: white; padding: 9px 14px; border-radius: 8px; font-weight: 700; font-size: .85rem; }
+.con .act small { color: oklch(0.45 0.04 240); }
+
+.cardset { width: 100%; display: grid; gap: 8px; }
+.u-card { padding: 12px; border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 10px 15px -3px rgb(0 0 0 / .18); border-left: 4px solid #6366f1; background: var(--raised); }
+.u-card .eb { font: 600 .62rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.u-card b { display: block; }
+.r-main { padding: 16px; border-radius: var(--r3); background: var(--raised); box-shadow: var(--shadow-2); }
+.r-main b { font: 800 1.2rem var(--f-display); display: block; }
+.r-list { display: grid; gap: 0; } .r-list div { padding: 8px 2px; border-top: 1px solid var(--line); font-size: .88rem; display: flex; justify-content: space-between; }
+
+.sec-mock { width: 100%; height: 240px; overflow: hidden; border-radius: var(--r3); background: var(--paper-2); padding: 12px; display: grid; gap: 8px; align-content: start; }
+.sec-mock div { border-radius: var(--r2); background: var(--raised); padding: 10px; font-size: .82rem; }
+
+.dm { width: 100%; padding: 16px; border-radius: var(--r3); font-size: .9rem; }
+.dm.pure { background: #000; color: #fff; } .dm.pure .c { background: #111; border: 1px solid #333; } .dm.pure small { color: #777; }
+.dm.tinted { background: oklch(0.2 0.015 250); color: oklch(0.93 0.01 250); } .dm.tinted .c { background: oklch(0.26 0.018 250); } .dm.tinted small { color: oklch(0.75 0.015 250); }
+.dm .c { padding: 12px; border-radius: 10px; margin-top: 8px; } .dm b { display: block; } .dm small { font-size: .8rem; }
+.copy-mock { width: 100%; padding: 16px; border-radius: var(--r3); background: var(--raised); border: 1px solid var(--line); }
+.copy-mock h5 { margin: 0 0 6px; font: 800 1.2rem var(--f-display); } .copy-mock p { margin: 0 0 10px; font-size: .9rem; color: var(--muted); }
+.tells-list { columns: 2 18rem; column-gap: var(--s6); font-size: .9rem; } .tells-list li { break-inside: avoid; margin-bottom: 6px; }
+</style>
+</head>
+<body data-page="anti-patterns">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Skill §11</p>
+    <h1>Anti-patterns</h1>
+    <p class="lede">Most generic interfaces aren't wrong, they're unchosen: the defaults of a framework, a template, or a model asked for "a modern landing page". Each pair below shows the reflex next to one way of choosing. The test is simple: would you have made this exact page for any similar product? If yes, change it.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+
+  <section class="tech compare" id="hero" data-short="The stock hero">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§11 tells 1, 2, 5, 6, 12</span><h2>The landing page everyone has seen</h2><p>Both are for the same ferry booking product. Press "Spot the tells" to number what gives A away.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>The reflex</figcaption><div class="stage"><div class="gen" id="gen"><i class="orb" data-tell="5" aria-hidden="true"></i><span class="pill" data-tell="8">New: AI-powered booking</span><h4 data-tell="1">Elevate your journey</h4><p data-tell="10">The seamless way to book ferries. Trusted by teams everywhere.</p><div class="ctas" data-tell="2"><span>Get started</span><span>Learn more</span></div><div class="cards" data-tell="3"><div><i data-tell="6"></i><b>Fast</b>Book in seconds</div><div><i></i><b>Secure</b>Bank-level security</div><div><i></i><b>Reliable</b>99.9% uptime</div></div><div class="proof" data-tell="12">Trusted by 10,000+ travelers</div></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Built from the product's own artifact</figcaption><div class="stage"><div class="con"><span class="k">Yarmouth to Hollin Point, today</span><h4>Next boat in 38 minutes.</h4><table><tbody><tr class="next"><td>14:10</td><td>Car spaces</td><td class="sp">12 left</td></tr><tr><td>16:45</td><td>Car spaces</td><td class="full">Full</td></tr><tr><td>18:40</td><td>Car spaces</td><td class="sp">40 left</td></tr></tbody></table><div class="act"><span>Book the 14:10</span><small>€38 for a car and two people</small></div></div></div></figure>
+      </div>
+      <div class="stage-bar"><button class="btn sm" id="tells" type="button" aria-pressed="false">Spot the tells</button><span class="hint" id="tells-key"></span></div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>B</b>: start from the most characteristic thing the product has (here, the timetable) and let palette, type and the main action come from it. Spend boldness in one place.</li><li><b>A</b>'s parts each have a use somewhere. Together, by reflex, they say "nobody chose this".</li></ul></div>
+        <div class="skill-says"><h3>Skill says</h3><p>Fail the review if these appear without a stated reason. Antidote: derive the direction from the product's own artifact, and reread it before each revision, because iterating on your own output drifts to the average.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="cards" data-short="Uniform cards">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§11 tells 3, 7, 9</span><h2>Every card the same, or a clear lead</h2><p>Three updates about a booking.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Uniform: border, heavy shadow, left stripe, eyebrow</figcaption><div class="stage top"><div class="cardset"><div class="u-card"><span class="eb">01 · Update</span><b>Your sailing is delayed 20 minutes</b></div><div class="u-card"><span class="eb">02 · Info</span><b>Check-in opens at 13:30</b></div><div class="u-card"><span class="eb">03 · Tip</span><b>Café on deck 4 is open</b></div></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>One lead, the rest as a list</figcaption><div class="stage top"><div class="cardset"><div class="r-main"><b>Your sailing is delayed 20 minutes</b><span class="muted" style="font-size:.88rem">Now leaves at 14:30. Your booking still stands.</span></div><div class="r-list"><div><span>Check-in opens</span><b>13:30</b></div><div><span>Café on deck 4</span><span class="muted">Open</span></div></div></div></div></figure>
+      </div>
+      <div class="verdict"><div><h3>When to use which</h3><ul><li><b>B</b>: hierarchy from what matters to the person, rhythm from varied spacing, one surface with depth and the rest flat.</li><li><b>A</b> makes the delay look as important as the café.</li></ul></div><div class="skill-says"><h3>Skill says</h3><p>Same radius, padding and card everywhere, border plus heavy shadow, colored left stripes, mono eyebrows and 01/02/03 numbering by reflex all fail.</p></div></div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="motion" data-short="Same motion everywhere">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§11 tell 11</span><h2>The same fade-up on everything</h2><p>Press Load on each. A animates every block the same way, one after another. B only moves what changed.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Fade-up on every section</figcaption><div class="stage top"><div class="sec-mock" id="sm-a"><div>Next boat in 38 minutes</div><div>Timetable</div><div>Prices</div><div>Accessibility on board</div><div>Contact</div></div></div><div class="stage-bar"><button class="btn sm" data-load="a" type="button">Load</button><span class="hint" id="lt-a"></span></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Content is just there; the live part updates</figcaption><div class="stage top"><div class="sec-mock" id="sm-b"><div>Next boat in <b id="mins">38</b> minutes</div><div>Timetable</div><div>Prices</div><div>Accessibility on board</div><div>Contact</div></div></div><div class="stage-bar"><button class="btn sm" data-load="b" type="button">Load</button><span class="hint" id="lt-b"></span></div></figure>
+      </div>
+      <div class="verdict"><div><h3>When to use which</h3><ul><li><b>B</b>: content is ready when the page is. Motion explains a change (the countdown ticks), marks one signature moment, or follows a person's action.</li><li><b>A</b> makes people wait over a second to read something that was already loaded. Page-load reveals over about 500ms fail.</li></ul></div><div class="skill-says"><h3>Skill says</h3><p>No identical fade-ups, no hover-lift on every card, no bounce on everything, no endless decorative loops without a pause.</p></div></div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="copy" data-short="Weightless copy">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§11 tell 12</span><h2>Copy that could be about anything</h2><p>Swap the product name in A for any other and it still reads fine. That's the problem.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Weightless</figcaption><div class="stage"><div class="copy-mock"><h5>Elevate your travel experience</h5><p>Seamless, powerful and intuitive. Trusted by 10,000+ teams worldwide.</p><span class="btn sm">Get started</span></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Specific</figcaption><div class="stage"><div class="copy-mock"><h5>Change your crossing up to an hour before</h5><p>No fee for changes made in the app. If the boat is full, we hold your fare for the next one.</p><span class="btn sm">Change a booking</span></div></div></figure>
+      </div>
+      <div class="verdict"><div><h3>When to use which</h3><ul><li><b>B</b>: a real benefit, a real condition, and a button named for what it does.</li><li>Never invent numbers, logos or testimonials, even as placeholders that might ship.</li></ul></div><div class="skill-says"><h3>Skill says</h3><p>Specific verbs, plain words, no invented facts.</p></div></div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="dark" data-short="Pure black dark mode">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§11 dated</span><h2>Dark mode as an inverted page</h2><p>Pure black with pure white text glares and smears on many screens. A tinted dark with lighter surfaces for elevation reads more calmly.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>#000 and #fff</figcaption><div class="stage"><div class="dm pure"><b>Booking YL-4821</b><small>Saturday 09:15, car and two adults</small><div class="c"><b>Boarding from 08:45</b><small>Lane 3</small></div></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Tinted, raised by lightness</figcaption><div class="stage"><div class="dm tinted"><b>Booking YL-4821</b><small>Saturday 09:15, car and two adults</small><div class="c"><b>Boarding from 08:45</b><small>Lane 3</small></div></div></div></figure>
+      </div>
+      <div class="verdict"><div><h3>When to use which</h3><ul><li><b>B</b>: background around L 0.18 to 0.22 in OKLCH with a hint of the brand hue, text around 0.93, and higher surfaces lighter instead of shadowed.</li><li><b>A</b> only for OLED-specific modes where people asked for true black.</li></ul></div><div class="skill-says"><h3>Skill says</h3><p>Dark mode is designed, not inverted. See the Color page for the tokens.</p></div></div>
+    </div>
+  </section>
+
+  <section class="tech" id="all" data-short="All 13 tells">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§11</span><h2>The full list, in short</h2><p>Each fails a review unless there's a written reason for it.</p></div>
+      <ol class="tells-list">
+        <li>Indigo or violet accent, purple-to-blue gradients, gradient headline text.</li>
+        <li>Centered hero, pill badge, two buttons, three icon cards, the stock section order.</li>
+        <li>The same radius, padding and card everywhere; border plus heavy shadow; black shadows.</li>
+        <li>A system font with no display face, or a fashionable font picked by reflex.</li>
+        <li>Glass, blur, glows, orbs and bokeh as decoration.</li>
+        <li>Emoji or sparkle icons; icons in tinted rounded squares; five-star rows.</li>
+        <li>Colored left-border cards; mono all-caps eyebrows everywhere; decorative numbering.</li>
+        <li>Too many badges and pills; pulsing "live" dots that aren't live.</li>
+        <li>Uniform section spacing; bento grids of equal tiles.</li>
+        <li>Muted text below 4.5:1; missing focus, empty, loading or error states.</li>
+        <li>The same entrance on every section, hover-lift on every card, bounce on everything, motion that ignores reduced motion, endless loops without a pause, long page-load reveals.</li>
+        <li>Weightless copy, invented numbers and logos.</li>
+        <li>Second-wave defaults by reflex: cream and terracotta, near-black with one acid accent, hairline broadsheet styling, fake window dots.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  const key = { 1: 'indigo gradient text', 2: 'two CTAs', 3: 'three uniform icon cards', 5: 'decorative orb', 6: 'icon in tinted square', 8: 'pill badge', 10: 'muted text below 4.5:1, weightless copy', 12: 'invented social proof' };
+  const btn = document.getElementById('tells'), gen = document.getElementById('gen'), k = document.getElementById('tells-key');
+  btn.addEventListener('click', () => { const on = !gen.classList.contains('tells'); gen.classList.toggle('tells', on); btn.setAttribute('aria-pressed', on); btn.textContent = on ? 'Hide the tells' : 'Spot the tells'; k.textContent = on ? Object.entries(key).map(([n, t]) => `${n}: ${t}`).join('; ') : ''; });
+
+  /* motion compare */
+  document.querySelectorAll('[data-load]').forEach(b => b.addEventListener('click', () => {
+    const k2 = b.dataset.load, box = document.getElementById('sm-' + k2), lt = document.getElementById('lt-' + k2), t0 = performance.now();
+    const kids = [...box.children];
+    if (k2 === 'a') {
+      const anims = kids.map((el, i) => C.animate(el, [{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: i * 250, easing: 'cubic-bezier(.16,1,.3,1)' }));
+      lt.textContent = 'Loading…'; Promise.all(anims.map(a => a.finished)).then(() => lt.textContent = `Readable after ${Math.round((performance.now() - t0) / C.t())} ms`);
+    } else {
+      lt.textContent = 'Readable after 0 ms';
+      const m = document.getElementById('mins'); let v = +m.textContent;
+      setTimeout(() => { v = v > 1 ? v - 1 : 38; m.textContent = v; C.animate(m, [{ opacity: 0, transform: 'translateY(-40%)' }, { opacity: 1, transform: 'none' }], { duration: 220 }); }, 900 * C.t());
+    }
+  }));
+}
+</script>
+</body>
+</html>

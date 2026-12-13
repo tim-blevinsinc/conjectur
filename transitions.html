@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>View and layout transitions, Conjectur</title>
+<meta name="claude:search" content="View transitions and layout animation working live: a list that opens into a detail view with a shared image and direction types, the four transition patterns chosen by relationship, a FLIP-animated filter and reorder compared with an instant jump, and a view transition compared with FLIP when you click during the animation. Explains how this site's own page-to-page transitions work.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.app { width: 100%; max-width: 420px; margin: auto; border-radius: var(--r4); background: var(--raised); border: 1px solid var(--line); overflow: hidden; min-height: 330px; }
+.app-list { list-style: none; margin: 0; padding: 8px; display: grid; gap: 6px; }
+.app-list button { width: 100%; display: flex; gap: 12px; align-items: center; padding: 8px; border: 0; border-radius: var(--r3); background: none; text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
+.app-list button:hover { background: var(--paper); }
+.thumb { width: 56px; height: 56px; border-radius: var(--r2); flex: none; }
+.app-list b { display: block; font-family: var(--f-display); }
+.app-list small { color: var(--muted); }
+.detail { padding: 0 0 16px; }
+.detail .hero-img { width: 100%; height: 150px; border-radius: 0; }
+.detail h3 { margin: 14px 16px 4px; font: 800 1.5rem var(--f-display); }
+.detail p { margin: 0 16px 12px; color: var(--muted); }
+.detail .btn { margin-left: 16px; }
+::view-transition-group(dt-img), ::view-transition-group(dt-title) { animation-duration: calc(380ms * var(--t)); animation-timing-function: var(--ease-in-out); }
+:root:active-view-transition-type(detail-in) { &::view-transition-new(dt-rest) { animation: dt-up calc(300ms * var(--t)) var(--ease-out) calc(80ms * var(--t)) both; } &::view-transition-old(dt-rest) { animation: dt-fade calc(120ms * var(--t)) ease both; } }
+:root:active-view-transition-type(detail-out) { &::view-transition-old(dt-rest) { animation: dt-fade calc(120ms * var(--t)) ease both; } &::view-transition-new(dt-rest) { animation: dt-up-rev calc(280ms * var(--t)) var(--ease-out) both; } }
+@keyframes dt-up { from { opacity: 0; translate: 0 16px; } }
+@keyframes dt-up-rev { from { opacity: 0; translate: 0 -12px; } }
+@keyframes dt-fade { to { opacity: 0; } }
+
+.rel { width: 100%; display: grid; gap: 12px; }
+.rel-screen { position: relative; height: 180px; border-radius: var(--r3); background: var(--paper); overflow: hidden; }
+.rel-card { position: absolute; left: 14px; top: 14px; width: 110px; height: 70px; border-radius: var(--r2); background: var(--teal); }
+.rel-full { position: absolute; inset: 0; background: var(--teal); padding: 16px; color: var(--paper); font: 800 1.2rem var(--f-display); }
+.rel-page { position: absolute; inset: 0; padding: 16px; display: grid; align-content: start; gap: 6px; }
+.rel-page b { font: 800 1.15rem var(--f-display); }
+.rel-page span { color: var(--muted); font-size: .9rem; }
+.rel-over { position: absolute; left: 50%; top: 50%; width: 180px; padding: 14px; border-radius: var(--r3); background: var(--raised); box-shadow: var(--shadow-3); translate: -50% -50%; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { border: 1px solid var(--line-2); background: var(--raised); border-radius: 999px; padding: 6px 12px; min-height: 36px; font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; }
+.chips button[aria-pressed=true] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.grid-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; width: 100%; }
+.gi { padding: 10px; border-radius: var(--r2); background: var(--paper); font-size: .85rem; display: grid; gap: 4px; }
+.gi i { display: block; height: 34px; border-radius: 6px; }
+.gi b { font-family: var(--f-display); }
+.gi small { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.counter-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.tally { font: 700 .9rem var(--f-mono); }
+</style>
+</head>
+<body data-page="transitions">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Skill §6.8 and §6.10</p>
+    <h1>View and layout transitions</h1>
+    <p class="lede">When something changes place, size or screen, motion should show how the before and after are related. View transitions do it for navigation; FLIP does it for things that move inside a page and must stay usable while they move.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+
+  <section class="tech" id="shared" data-short="List to detail">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.8 Same-document</span><h2>List to detail with a shared element</h2><p>Open a crossing. The picture and the title travel to their new places; the rest fades and rises. Back reverses it with its own type.</p></div>
+      <div class="tech-body">
+        <div class="stage"><div class="app" id="app"></div></div>
+        <div class="why"><h3>Why</h3><p>A shared element tells people "this is the same thing, bigger now", which keeps their place in the app. The browser snapshots before and after and morphs between them; your code just swaps the DOM.</p>
+          <ul><li>Give each moving element a unique <code>view-transition-name</code>, only for this transition.</li><li>Fetch data first, then start the transition: the page freezes while it runs.</li><li>Move focus to the new heading when it's done.</li></ul></div>
+      </div>
+      <script type="text/plain" data-lang="js">
+        async function openDetail(item, thumb) {
+          const data = await load(item.id);                        // fetch BEFORE the transition
+          thumb.style.viewTransitionName = "dt-img";
+          const update = () => { thumb.style.viewTransitionName = ""; renderDetail(data); };
+          if (!document.startViewTransition) return update();      // feature-detect
+          const t = document.startViewTransition({ update, types: ["detail-in"] });
+          await t.finished;
+          document.querySelector("#detail h2").focus();
+        }
+      </script>
+    </div>
+  </section>
+
+  <section class="tech" id="relationship" data-short="By relationship">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.5, §6.8</span><h2>Choose the transition by relationship</h2><p>Four relationships, four patterns. Press each one.</p></div>
+      <div class="tech-body">
+        <div><div class="stage top"><div class="rel"><div class="rel-screen" id="rel"><div class="rel-page"><b>Trips</b><span>Three upcoming crossings</span></div></div></div></div>
+          <div class="stage-bar"><div class="seg" role="radiogroup" aria-label="Relationship" id="rel-seg"><label><input type="radio" name="rel" value="container"><span>Becomes a screen</span></label><label><input type="radio" name="rel" value="axis"><span>Sibling</span></label><label><input type="radio" name="rel" value="through"><span>Unrelated</span></label><label><input type="radio" name="rel" value="over"><span>Overlay</span></label></div></div></div>
+        <div class="why"><h3>Why</h3><ul><li><b>Element becomes a screen:</b> container transform. The card grows into the page it opens.</li><li><b>Siblings</b> such as tabs and steps: shared axis slide, in the direction of travel.</li><li><b>Unrelated destinations</b>, like bottom navigation: fade through, old out then new in, with no movement that implies a connection.</li><li><b>In-place overlays:</b> fade with a small scale.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="flip" data-short="FLIP filter">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.10 Layout animation</span><h2>Filtering with FLIP, or letting it jump</h2><p>Toggle the filters and sort. In one grid you can follow each crossing to its new spot.</p></div>
+      <div class="chips" id="flip-chips" style="margin-bottom:12px"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="ferry" aria-pressed="false">Ferry</button><button type="button" data-f="rail" aria-pressed="false">Rail</button><button type="button" data-sort aria-pressed="false">Cheapest first</button></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Instant</figcaption><div class="stage top"><div class="grid-items" id="grid-a"></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>FLIP with Web Animations</figcaption><div class="stage top"><div class="grid-items" id="grid-b"></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>FLIP (B)</b> whenever items reorder, filter or resize in place and people need to keep track of one of them.</li><li><b>Instant (A)</b> for results that change with every keystroke, where following items adds nothing and motion would lag behind typing.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>FLIP for anything that changes size or position in place: Motion's layout animations, GSAP Flip, or AutoAnimate for lists that just need to stop jumping. Read all positions before writing any.</p></div>
+      </div>
+      <script type="text/plain" data-lang="js" data-title="FLIP in a dozen lines">
+        function flip(container, change) {
+          const first = new Map([...container.children].map(el => [el.dataset.id, el.getBoundingClientRect()]));
+          change();                                                   // update the DOM
+          for (const el of container.children) {                      // read all, then write
+            const a = first.get(el.dataset.id), b = el.getBoundingClientRect();
+            if (!a) { el.animate({ opacity: [0, 1], scale: [.9, 1] }, 220); continue; }
+            const dx = a.left - b.left, dy = a.top - b.top;
+            if (dx || dy) el.animate({ translate: [`${dx}px ${dy}px`, "0 0"] }, { duration: 300, easing: "cubic-bezier(.23,1,.32,1)" });
+          }
+        }
+      </script>
+    </div>
+  </section>
+
+  <section class="tech compare" id="vt-vs-flip" data-short="VT vs FLIP">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.8, §6.10</span><h2>A view transition or FLIP for in-page UI</h2><p>Press Shuffle, then try to press Count as many times as you can while the shuffle runs. Slow motion makes the difference obvious.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>View transition</figcaption><div class="stage top"><div style="width:100%;display:grid;gap:10px"><div class="grid-items" id="grid-vt"></div><div class="counter-row"><button class="btn sm" data-shuffle="vt" type="button">Shuffle</button><button class="btn sm" data-count="vt" type="button">Count</button><span class="tally" id="tally-vt">0</span></div></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>FLIP</figcaption><div class="stage top"><div style="width:100%;display:grid;gap:10px"><div class="grid-items" id="grid-fl"></div><div class="counter-row"><button class="btn sm" data-shuffle="fl" type="button">Shuffle</button><button class="btn sm" data-count="fl" type="button">Count</button><span class="tally" id="tally-fl">0</span></div></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>View transitions (A)</b> for navigation and discrete swaps: a route change, a tab, a theme flip. The page is a snapshot while it runs, so clicks land on nothing.</li><li><b>FLIP (B)</b> for UI inside a page that must stay interactive and interruptible while it moves: lists, boards, expanding cards.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>View transitions are snapshot-based and not cleanly interruptible: use them for navigation and discrete swaps, and layout animation for in-page UI that must stay interactive.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="cross-doc" data-short="Between pages">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.8 Cross-document</span><h2>Between pages, with no framework</h2><p>This site is plain HTML pages. Use the Next link at the bottom, then Back: the header stays still, the title morphs, and the page slides the way you went.</p></div>
+      <div class="tech-body">
+        <div><script type="text/plain" data-lang="css" data-title="site.css">
+          @view-transition { navigation: auto; }
+          header.site { view-transition-name: site-header; }
+          main { view-transition-name: page; }
+          :root:active-view-transition-type(forwards) {
+            &::view-transition-old(page) { animation: out-left 200ms var(--ease-exit) both; }
+            &::view-transition-new(page) { animation: in-right 280ms var(--ease-out) both; }
+          }
+        </script>
+        <script type="text/plain" data-lang="js" data-title="site.js">
+          addEventListener("pageswap", e => {
+            if (!e.viewTransition) return;
+            const to = PAGES.findIndex(p => e.activation.entry.url.endsWith(p.href));
+            const dir = to >= here ? "forwards" : "backwards";
+            e.viewTransition.types.add(dir); localStorage.setItem("vt-dir", dir);
+          });
+          addEventListener("pagereveal", e => e.viewTransition?.types.add(localStorage.getItem("vt-dir") || "forwards"));
+        </script></div>
+        <div class="why"><h3>Why</h3><p>Cross-document view transitions became Baseline in December 2026. Multi-page sites get app-like continuity with a few lines of CSS, and browsers without support simply navigate. Under this site's reduced setting, the slide becomes a short crossfade.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  const ease = 'cubic-bezier(.23,1,.32,1)';
+  const vt = (update, types) => { if (!document.startViewTransition || C.reduced()) { update(); return null; } try { return document.startViewTransition({ update, types }); } catch (e) { return document.startViewTransition(update); } };
+
+  /* list to detail */
+  const items = [
+    { id: 'y', name: 'Yarmouth to Lymington', when: 'Fri 18:40, 40 min', hue: 195, body: 'Seat 14C, window. Bike space booked. Boarding closes 15 minutes before departure.' },
+    { id: 'p', name: 'Portsmouth to Fishbourne', when: 'Sat 09:15, 45 min', hue: 33, body: 'Car deck, lane 4. Arrive at check-in 30 minutes early.' },
+    { id: 's', name: 'Southampton to Cowes', when: 'Sun 12:30, 28 min', hue: 140, body: 'Fast cat, seat 3B. No vehicles on this crossing.' }
+  ];
+  const app = document.getElementById('app'); let openId = null;
+  const grad = h => `linear-gradient(135deg, oklch(70% .12 ${h}), oklch(45% .1 ${h + 30}))`;
+  const renderList = () => { app.innerHTML = `<ul class="app-list">${items.map(i => `<li><button type="button" data-open="${i.id}"><span class="thumb" style="background:${grad(i.hue)}" data-img="${i.id}"></span><span><b data-title="${i.id}">${i.name}</b><small>${i.when}</small></span></button></li>`).join('')}</ul>`; };
+  const renderDetail = i => { app.innerHTML = `<div class="detail"><div class="hero-img" style="background:${grad(i.hue)};view-transition-name:dt-img"></div><h3 tabindex="-1" style="view-transition-name:dt-title">${i.name}</h3><div style="view-transition-name:dt-rest"><p>${i.when}. ${i.body}</p><button class="btn sm" type="button" data-back>Back to trips</button></div></div>`; };
+  renderList();
+  app.addEventListener('click', async e => {
+    const o = e.target.closest('[data-open]'), b = e.target.closest('[data-back]');
+    if (o) {
+      const it = items.find(i => i.id === o.dataset.open); openId = it.id;
+      app.querySelector(`[data-img="${it.id}"]`).style.viewTransitionName = 'dt-img';
+      app.querySelector(`[data-title="${it.id}"]`).style.viewTransitionName = 'dt-title';
+      app.querySelector('ul').style.viewTransitionName = 'dt-rest';
+      const t = vt(() => renderDetail(it), ['detail-in']); if (t) await t.finished.catch(() => {}); app.querySelector('h3')?.focus();
+    }
+    if (b) {
+      const it = items.find(i => i.id === openId);
+      const t = vt(() => { renderList(); app.querySelector(`[data-img="${it.id}"]`).style.viewTransitionName = 'dt-img'; app.querySelector(`[data-title="${it.id}"]`).style.viewTransitionName = 'dt-title'; app.querySelector('ul').style.viewTransitionName = 'dt-rest'; }, ['detail-out']);
+      const clear = () => { app.querySelectorAll('[style*="view-transition-name"]').forEach(el => el.style.viewTransitionName = ''); app.querySelector(`[data-open="${it.id}"]`)?.focus(); };
+      if (t) t.finished.finally(clear); else clear();
+    }
+  });
+
+  /* relationships */
+  const rel = document.getElementById('rel');
+  const home = '<div class="rel-page"><b>Trips</b><span>Three upcoming crossings</span></div>';
+  document.getElementById('rel-seg').addEventListener('change', e => {
+    const k = e.target.value; rel.innerHTML = home;
+    const run = (el, kf, o) => C.animate(el, kf, { easing: ease, ...o });
+    if (k === 'container') { const c = document.createElement('div'); c.className = 'rel-card'; rel.append(c);
+      setTimeout(() => { const f = document.createElement('div'); f.className = 'rel-full'; f.textContent = 'Yarmouth to Lymington'; rel.append(f); const r = rel.getBoundingClientRect();
+        run(f, [{ clipPath: `inset(14px ${r.width - 124}px ${r.height - 84}px 14px round 8px)` }, { clipPath: 'inset(0 0 0 0 round 0)' }], { duration: 400, easing: 'cubic-bezier(.77,0,.175,1)' }); }, 250 * C.t()); }
+    if (k === 'axis') { const old = rel.firstChild, nw = document.createElement('div'); nw.className = 'rel-page'; nw.innerHTML = '<b>Return</b><span>Sun 16:05 from Lymington</span>'; rel.append(nw);
+      run(old, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-40px)' }], { duration: 200 }); run(nw, [{ opacity: 0, transform: 'translateX(40px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 60 }); }
+    if (k === 'through') { const old = rel.firstChild, nw = document.createElement('div'); nw.className = 'rel-page'; nw.innerHTML = '<b>Account</b><span>Payment cards and settings</span>'; rel.append(nw);
+      run(old, [{ opacity: 1 }, { opacity: 0 }], { duration: 90, spatial: false }); run(nw, [{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 210, delay: 90 }); }
+    if (k === 'over') { const o = document.createElement('div'); o.className = 'rel-over'; o.innerHTML = '<b>Seat 14C</b><br><span class="muted">Window, port side</span>'; rel.append(o);
+      run(o, [{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 160 }); }
+  });
+
+  /* FLIP grid */
+  const trips = [['Bergen', 'ferry', 42, 200], ['Oslo', 'rail', 29, 30], ['Kiel', 'ferry', 88, 250], ['Ålesund', 'ferry', 51, 170], ['Trondheim', 'rail', 33, 90], ['Bodø', 'rail', 64, 120], ['Narvik', 'rail', 71, 300], ['Florø', 'ferry', 37, 60]];
+  let filter = 'all', sorted = false;
+  const html = () => trips.filter(t => filter === 'all' || t[1] === filter).slice().sort((a, b) => sorted ? a[2] - b[2] : 0).map(t => `<div class="gi" data-id="${t[0]}"><i style="background:oklch(72% .1 ${t[3]})"></i><b>${t[0]}</b><small>${t[1]} · €${t[2]}</small></div>`).join('');
+  const ga = document.getElementById('grid-a'), gb = document.getElementById('grid-b');
+  const flip = (box, change) => {
+    const first = new Map([...box.children].map(el => [el.dataset.id, el.getBoundingClientRect()]));
+    change();
+    [...box.children].forEach(el => {
+      const a = first.get(el.dataset.id), b = el.getBoundingClientRect();
+      if (!a) { C.animate(el, [{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 220, delay: 80, easing: ease }); return; }
+      const dx = a.left - b.left, dy = a.top - b.top;
+      if ((dx || dy) && !C.reduced()) el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 320 * C.t(), easing: ease });
+    });
+  };
+  ga.innerHTML = gb.innerHTML = html();
+  document.getElementById('flip-chips').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.sort !== undefined) { sorted = !sorted; b.setAttribute('aria-pressed', sorted); }
+    else { filter = b.dataset.f; document.querySelectorAll('#flip-chips [data-f]').forEach(x => x.setAttribute('aria-pressed', x === b)); }
+    ga.innerHTML = html(); flip(gb, () => gb.innerHTML = html());
+  });
+
+  /* VT vs FLIP interactivity */
+  const base = trips.slice(0, 6), order = { vt: base.slice(), fl: base.slice() }, tallies = { vt: 0, fl: 0 };
+  const draw = k => document.getElementById('grid-' + k).innerHTML = order[k].map(t => `<div class="gi" data-id="${t[0]}" style="view-transition-name:${k}-${t[0].normalize('NFD').replace(/[^a-z]/gi, '')}"><i style="background:oklch(72% .1 ${t[3]})"></i><b>${t[0]}</b></div>`).join('');
+  draw('vt'); draw('fl');
+  document.getElementById('grid-fl').querySelectorAll('.gi').forEach(el => el.style.viewTransitionName = '');
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } };
+  document.querySelectorAll('[data-shuffle]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.shuffle; shuffle(order[k]);
+    if (k === 'vt') vt(() => draw('vt'), ['grid-shuffle']);
+    else flip(document.getElementById('grid-fl'), () => { draw('fl'); document.getElementById('grid-fl').querySelectorAll('.gi').forEach(el => el.style.viewTransitionName = ''); });
+  }));
+  document.querySelectorAll('[data-count]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.count; document.getElementById('tally-' + k).textContent = ++tallies[k]; }));
+}
+</script>
+</body>
+</html>

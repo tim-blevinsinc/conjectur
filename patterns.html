@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>States, feedback and copy, Conjectur</title>
+<meta name="claude:search" content="Interaction pattern demos: every state a button and a list need, which waiting feedback fits how long something takes, optimistic delete with Undo compared with a confirmation dialog, loading buttons that keep their width, specific button and error copy compared with vague copy, empty states, and sorted bars compared with a pie chart.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.states { display: grid; gap: 16px; width: 100%; justify-items: center; }
+.sbtn { min-width: 170px; }
+.sbtn.s-hover { background: color-mix(in oklch, var(--accent) 88%, black); }
+.sbtn.s-focus { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sbtn.s-pressed { transform: scale(.97); background: color-mix(in oklch, var(--accent) 80%, black); }
+.sbtn.s-disabled { background: var(--paper-2); color: var(--muted); cursor: not-allowed; box-shadow: none; }
+.sbtn.s-selected { background: var(--ink); color: var(--paper); }
+.sbtn.s-error { background: var(--bad); }
+.sbtn .sp { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; margin-left: 8px; vertical-align: -2px; animation: r calc(700ms * var(--t)) linear infinite; }
+@keyframes r { to { rotate: 1turn; } }
+[data-motion=reduced] .sbtn .sp { animation-duration: 2.4s; }
+.cont { width: 100%; max-width: 340px; min-height: 170px; border-radius: var(--r3); background: var(--raised); border: 1px solid var(--line); padding: 12px; display: grid; gap: 8px; align-content: start; }
+.cont .itm { padding: 10px; border-radius: var(--r2); background: var(--paper); font-size: .9rem; display: flex; justify-content: space-between; }
+.skel { height: 40px; border-radius: var(--r2); background: linear-gradient(90deg, var(--paper) 30%, var(--paper-2) 50%, var(--paper) 70%); background-size: 300% 100%; animation: shimmer calc(1.4s * var(--t)) linear infinite; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+[data-motion=reduced] .skel { animation: none; }
+.cont .center { display: grid; justify-items: center; text-align: center; gap: 8px; padding: 18px 8px; }
+.cont .center b { font-family: var(--f-display); font-size: 1.05rem; }
+.cont .center p { margin: 0; color: var(--muted); font-size: .9rem; }
+
+.wait { width: 100%; display: grid; gap: 12px; }
+.wait-box { min-height: 130px; border-radius: var(--r3); background: var(--raised); border: 1px solid var(--line); padding: 14px; display: grid; align-content: center; gap: 10px; }
+.pbar { height: 8px; border-radius: 4px; background: var(--paper-2); overflow: hidden; }
+.pbar i { display: block; height: 100%; background: var(--accent); transform-origin: left; scale: 0 1; }
+.tier { font: 600 .85rem var(--f-mono); color: var(--muted); }
+
+.trips { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; width: 100%; }
+.trips li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--r2); background: var(--paper); font-size: .9rem; }
+.undo-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 12px; border-radius: var(--r2); background: var(--ink); color: var(--paper); font-size: .88rem; }
+.undo-bar button { background: none; border: 0; color: var(--paper); font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; min-height: 32px; }
+dialog.confirm { border: 0; border-radius: var(--r4); padding: 20px; background: var(--raised); color: var(--ink); box-shadow: var(--shadow-3); width: min(90vw, 360px); }
+dialog.confirm::backdrop { background: oklch(20% .02 215 / .4); }
+dialog.confirm h3 { margin: 0 0 6px; }
+dialog.confirm p { margin: 0 0 14px; color: var(--muted); }
+
+.lbtn .sp { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: r calc(700ms * var(--t)) linear infinite; }
+
+.copy-card { width: 100%; max-width: 320px; padding: 16px; border-radius: var(--r3); background: var(--raised); border: 1px solid var(--line); display: grid; gap: 10px; }
+.copy-card .alert { padding: 10px 12px; border-radius: var(--r2); background: color-mix(in oklch, var(--bad) 10%, var(--raised)); color: var(--ink); font-size: .9rem; border: 1px solid color-mix(in oklch, var(--bad) 45%, transparent); }
+
+.bars { width: 100%; display: grid; gap: 8px; }
+.bar-row { display: grid; grid-template-columns: 6.5em minmax(0, 1fr) 3em; gap: 8px; align-items: center; font-size: .88rem; }
+.bar-row .b { height: 18px; border-radius: 4px; background: var(--teal); transform-origin: left; }
+.bar-row .n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+.pie { width: 170px; height: 170px; border-radius: 50%; margin: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: center; font-size: .8rem; margin-top: 10px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; }
+</style>
+</head>
+<body data-page="patterns">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Skill §7.1, 7.2, 7.5–7.7</p>
+    <h1>States, feedback and copy</h1>
+    <p class="lede">Most of an interface's quality hides in the moments nobody designs on purpose: the empty list, the slow request, the mistake, the button label. Each of these is a small decision. Together they are the experience.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+
+  <section class="tech" id="states" data-short="Every state">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§7.1 States</span><h2>Every state, designed</h2><p>Step through the states of a button and of the list it fills. Each one has to look deliberate.</p></div>
+      <div class="tech-body">
+        <div><div class="stage top"><div class="states">
+          <button class="btn primary sbtn" id="sbtn" type="button">Book crossing</button>
+          <div class="cont" id="cont" aria-live="polite"></div>
+        </div></div>
+          <div class="stage-bar" style="display:grid;gap:10px">
+            <div class="seg" role="radiogroup" aria-label="Button state" id="bstate"></div>
+            <div class="seg" role="radiogroup" aria-label="List state" id="cstate"></div>
+          </div></div>
+        <div class="why"><h3>Why</h3><p>An element is only finished when every state is: default, hover (fine pointers only), focus-visible, pressed, disabled, loading, selected, error. Containers add empty, loading, error, partial and full. Hover and pressed should increase contrast, and loading keeps the label so people know what's happening.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="waiting" data-short="Waiting">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§7.2 Feedback and waiting</span><h2>Match the feedback to the wait</h2><p>Set how long the work takes, then run it.</p></div>
+      <div class="tech-body">
+        <div><div class="stage top"><div class="wait"><div class="wait-box" id="wbox"><span class="muted">Ready</span></div><p class="tier" id="tier"></p></div></div>
+          <div class="stage-bar"><label class="field" style="flex:1"><span>Takes <b class="out" id="wl-out"></b></span><input type="range" id="wl" min="0" max="5" step="1" value="2"></label><button class="btn primary sm" id="wrun" type="button">Run</button></div></div>
+        <div class="why"><h3>Why</h3><ul><li><b>Under 100ms:</b> just respond.</li><li><b>Under about 1 second:</b> no loader at all; it would only flash.</li><li><b>1–10 seconds:</b> a skeleton for a page or structured content, a spinner for one small module.</li><li><b>Over 10 seconds:</b> a progress bar with an estimate and a Cancel button, and let people keep working.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="undo" data-short="Undo or confirm">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§7.2 Optimistic updates</span><h2>Undo, or "Are you sure?"</h2><p>Remove a few trips from each list.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Confirm every time</figcaption><div class="stage top"><div style="width:100%;display:grid;gap:8px"><ul class="trips" id="tr-a"></ul><span class="tier" id="cl-a">Clicks: 0</span></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Remove at once, offer Undo</figcaption><div class="stage top"><div style="width:100%;display:grid;gap:8px"><ul class="trips" id="tr-b"></ul><div id="undo-slot" aria-live="polite"></div><span class="tier" id="cl-b">Clicks: 0</span></div></div></figure>
+      </div>
+      <dialog class="confirm" id="conf" aria-labelledby="conf-h"><h3 id="conf-h">Remove this trip?</h3><p id="conf-p"></p><div class="row" style="justify-content:flex-end"><button class="btn" type="button" value="no">Keep trip</button><button class="btn primary" type="button" value="yes">Remove trip</button></div></dialog>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Undo (B)</b> for anything that can be put back: removing, archiving, moving, marking. It's one click instead of two, and people who slip get their trip back.</li><li><b>Confirm (A)</b> only for destructive actions that can't be undone, and then name the thing in the button ("Cancel booking", not "OK").</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Prefer optimistic updates with rollback and Undo over confirmation dialogs.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="loading-btn" data-short="Loading buttons">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§7.1 Loading</span><h2>A loading button that keeps its shape</h2><p>Press both. Watch the layout around them.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Label replaced by a spinner</figcaption><div class="stage"><div class="row"><button class="btn primary lbtn" data-lb="a" type="button">Pay €84</button><button class="btn" type="button">Back</button></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Label stays, spinner added, width fixed</figcaption><div class="stage"><div class="row"><button class="btn primary lbtn" data-lb="b" type="button" style="min-width:9.5em">Pay €84</button><button class="btn" type="button">Back</button></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>B</b> always: the label tells people what is happening, and nothing next to it jumps.</li><li>Change the label to say what is happening ("Paying…") only if the width is held, and announce the result in a live region.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Loading buttons keep their label and width and add an indicator. Disable repeat presses while it runs.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="copy" data-short="Copy">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§7.6 Copy</span><h2>Specific words, or friendly noise</h2><p>The same failed payment, written twice.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Vague</figcaption><div class="stage"><div class="copy-card"><div class="alert"><b>Oops! Something went wrong.</b><br>Please try again later.</div><div class="row"><button class="btn primary" type="button">OK</button><button class="btn" type="button">Cancel</button></div></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Specific</figcaption><div class="stage"><div class="copy-card"><div class="alert"><b>Your bank declined the payment.</b><br>No money was taken. Try another card, or check with your bank.</div><div class="row"><button class="btn primary" type="button">Use another card</button><button class="btn" type="button">Keep seat for 15 min</button></div></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Specific (B)</b> every time: what happened, what it means for them, and what to do next, in plain words. Buttons are verbs that say what they do.</li><li>"Oops" and blame-free cheeriness don't help anyone fix anything, and read as flippant when money is involved.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Sentence case; specific verbs ("Save changes"), the same word follows through ("Publish" then "Published"); errors say what happened and how to fix it, without blame or "Oops"; every screen has a next step.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="data" data-short="Charts">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§7.7 Data</span><h2>Sorted bars, or a pie</h2><p>Which route carried the third most passengers last week?</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Pie</figcaption><div class="stage"><div><div class="pie" id="pie" role="img" aria-label="Pie chart of passengers by route"></div><div class="legend" id="pie-l"></div></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Sorted bars, tabular numbers</figcaption><div class="stage"><div class="bars" id="bars"></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Sorted bars (B)</b> for comparing amounts: people judge length and position far better than angle and area.</li><li><b>A pie</b> only for "one part versus the whole" with two or three slices, and even then a single stacked bar usually reads better.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Position and length over angle and area. Tabular numbers, right-aligned. Design empty, sparse and dense states.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  const ease = 'cubic-bezier(.23,1,.32,1)';
+  /* states */
+  const bStates = ['Default', 'Hover', 'Focus', 'Pressed', 'Disabled', 'Loading', 'Selected', 'Error'];
+  const cStates = ['Empty', 'Loading', 'Error', 'Partial', 'Full'];
+  const seg = (el, name, arr, first) => el.innerHTML = arr.map(s => `<label><input type="radio" name="${name}" value="${s}"${s === first ? ' checked' : ''}><span>${s}</span></label>`).join('');
+  seg(document.getElementById('bstate'), 'bs', bStates, 'Default'); seg(document.getElementById('cstate'), 'cs', cStates, 'Full');
+  const sb = document.getElementById('sbtn'), cont = document.getElementById('cont');
+  const setB = s => { sb.className = 'btn primary sbtn s-' + s.toLowerCase(); sb.disabled = false; sb.removeAttribute('aria-disabled'); sb.innerHTML = { Loading: 'Booking<span class="sp" aria-hidden="true"></span>', Selected: 'Booked', Error: 'Try booking again' }[s] || 'Book crossing'; if (s === 'Disabled') sb.setAttribute('aria-disabled', 'true'); };
+  const rows = n => ['Bergen · Fri 07:10', 'Ålesund · Fri 09:25', 'Bodø · Sat 11:40', 'Tromsø · Sun 08:00'].slice(0, n).map(r => `<div class="itm"><span>${r}</span><b>€${40 + r.length}</b></div>`).join('');
+  const setC = s => { cont.innerHTML = { Empty: '<div class="center"><b>No trips yet</b><p>Crossings you book appear here, with your tickets.</p><button class="btn sm" type="button">Find a crossing</button></div>', Loading: '<div class="skel"></div><div class="skel"></div><div class="skel"></div><span class="vh">Loading trips</span>', Error: '<div class="center"><b>Trips didn\'t load</b><p>Your connection dropped. Your bookings are safe.</p><button class="btn sm" type="button">Try again</button></div>', Partial: rows(1) + '<p class="muted" style="margin:4px 0 0;font-size:.85rem">One trip. Add a return to save 10%.</p>', Full: rows(4) }[s]; };
+  document.getElementById('bstate').addEventListener('change', e => setB(e.target.value));
+  document.getElementById('cstate').addEventListener('change', e => setC(e.target.value));
+  setB('Default'); setC('Full');
+
+  /* waiting */
+  const durs = [0.08, 0.6, 2.5, 6, 14, 20], wl = document.getElementById('wl'), wbox = document.getElementById('wbox'), tier = document.getElementById('tier');
+  const tierOf = s => s < .1 ? 'Instant response, nothing to show' : s < 1 ? 'Under a second: no loader' : s <= 10 ? (s < 4 ? '1–10s: spinner for a small module' : '1–10s: skeleton for structured content') : 'Over 10s: progress, estimate and Cancel';
+  const lab = () => { const s = durs[+wl.value]; document.getElementById('wl-out').textContent = s < 1 ? Math.round(s * 1000) + ' ms' : s + ' s'; tier.textContent = tierOf(s); };
+  wl.addEventListener('input', lab); lab();
+  let wt, wraf;
+  document.getElementById('wrun').addEventListener('click', () => {
+    clearTimeout(wt); cancelAnimationFrame(wraf); const s = durs[+wl.value], ms = s * 1000;
+    const done = () => { wbox.innerHTML = '<b>Timetable loaded</b><span class="muted">Fri 18:40 · Sat 09:15 · Sun 12:30</span>'; C.animate(wbox.firstChild, [{ opacity: 0 }, { opacity: 1 }], { duration: 150, spatial: false }); };
+    if (s < 1) { wbox.innerHTML = ''; wt = setTimeout(done, ms); return; }
+    if (s <= 10) { wbox.innerHTML = s < 4 ? '<div style="display:grid;place-items:center"><span class="sp" style="display:inline-block;width:24px;height:24px;border-radius:50%;border:3px solid var(--line-2);border-top-color:var(--accent);animation:r 700ms linear infinite" role="img" aria-label="Loading"></span></div>' : '<div class="skel"></div><div class="skel" style="width:70%"></div>'; wt = setTimeout(done, ms); return; }
+    wbox.innerHTML = '<b>Exporting 4,200 bookings</b><div class="pbar"><i id="pb"></i></div><div class="row" style="justify-content:space-between"><span class="muted" id="pb-t"></span><button class="btn sm" id="pb-c" type="button">Cancel</button></div>';
+    const t0 = performance.now(), pb = document.getElementById('pb'), pt = document.getElementById('pb-t');
+    const step = now => { const p = Math.min(1, (now - t0) / ms); pb.style.scale = `${p} 1`; pt.textContent = `About ${Math.ceil((1 - p) * s)} s left`; if (p < 1) wraf = requestAnimationFrame(step); else done(); };
+    wraf = requestAnimationFrame(step);
+    document.getElementById('pb-c').addEventListener('click', () => { cancelAnimationFrame(wraf); wbox.innerHTML = '<span class="muted">Export cancelled. Nothing was changed.</span>'; });
+  });
+
+  /* undo vs confirm */
+  const base = ['Bergen · Fri 07:10', 'Ålesund · Fri 09:25', 'Bodø · Sat 11:40', 'Tromsø · Sun 08:00'];
+  const lists = { a: base.slice(), b: base.slice() }, clicks = { a: 0, b: 0 };
+  const draw = k => document.getElementById('tr-' + k).innerHTML = lists[k].map((t, i) => `<li><span>${t}</span><button class="btn sm quiet" type="button" data-rm="${i}" aria-label="Remove ${t}">Remove</button></li>`).join('') || '<li class="muted">No trips</li>';
+  draw('a'); draw('b');
+  const conf = document.getElementById('conf');
+  let pending = null;
+  document.getElementById('tr-a').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; clicks.a++; pending = +b.dataset.rm; document.getElementById('conf-p').textContent = lists.a[pending]; conf.showModal(); document.getElementById('cl-a').textContent = `Clicks: ${clicks.a}`; });
+  conf.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; clicks.a++; if (b.value === 'yes') { lists.a.splice(pending, 1); draw('a'); } conf.close(); document.getElementById('cl-a').textContent = `Clicks: ${clicks.a}`; });
+  let undoT, last;
+  document.getElementById('tr-b').addEventListener('click', e => {
+    const b = e.target.closest('[data-rm]'); if (!b) return; clicks.b++; const i = +b.dataset.rm; last = [i, lists.b[i]]; lists.b.splice(i, 1); draw('b');
+    const slot = document.getElementById('undo-slot'); slot.innerHTML = `<div class="undo-bar"><span>Removed ${last[1].split(' ·')[0]}</span><button type="button" id="undo-btn">Undo</button></div>`;
+    C.animate(slot.firstChild, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 180 });
+    document.getElementById('undo-btn').addEventListener('click', () => { clicks.b++; lists.b.splice(last[0], 0, last[1]); draw('b'); slot.innerHTML = ''; clearTimeout(undoT); document.getElementById('cl-b').textContent = `Clicks: ${clicks.b}`; C.say('Trip restored'); });
+    clearTimeout(undoT); undoT = setTimeout(() => slot.innerHTML = '', 6000); document.getElementById('cl-b').textContent = `Clicks: ${clicks.b}`;
+  });
+
+  /* loading buttons */
+  document.querySelectorAll('[data-lb]').forEach(b => b.addEventListener('click', () => {
+    if (b.getAttribute('aria-busy') === 'true') return; b.setAttribute('aria-busy', 'true');
+    b.innerHTML = b.dataset.lb === 'a' ? '<span class="sp" aria-hidden="true"></span><span class="vh">Paying</span>' : 'Paying <span class="sp" aria-hidden="true" style="margin-left:6px"></span>';
+    setTimeout(() => { b.removeAttribute('aria-busy'); b.textContent = 'Paid'; C.say('Payment complete'); setTimeout(() => b.textContent = 'Pay €84', 1500); }, 1800 * C.t());
+  }));
+
+  /* charts */
+  const data = [['Yarmouth', 4820], ['Fishbourne', 4410], ['Cowes', 4130], ['Ryde', 3970], ['East Cowes', 2210]];
+  const hues = [195, 33, 140, 280, 80], total = data.reduce((a, d) => a + d[1], 0);
+  let acc = 0;
+  document.getElementById('pie').style.background = `conic-gradient(${data.map((d, i) => { const a = acc; acc += d[1] / total * 360; return `oklch(68% .12 ${hues[i]}) ${a}deg ${acc}deg`; }).join(', ')})`;
+  document.getElementById('pie-l').innerHTML = data.map((d, i) => `<span><i style="background:oklch(68% .12 ${hues[i]})"></i>${d[0]}</span>`).join('');
+  const max = data[0][1];
+  document.getElementById('bars').innerHTML = data.map(d => `<div class="bar-row"><span>${d[0]}</span><div class="b" style="width:${d[1] / max * 100}%"></div><span class="n">${d[1].toLocaleString('en-GB')}</span></div>`).join('');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text fields and forms, Conjectur</title>
+<meta name="claude:search" content="Text field and form techniques compared live: labels above, floating, beside and placeholder-only; validating on every keystroke compared with on blur; an error summary that takes focus; the right type, inputmode and autocomplete for each field; auto-growing textareas with field-sizing; marking required and optional fields; and text entry with a gamepad on a TV, with a press counter.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.f { display: grid; gap: 6px; width: 100%; max-width: 320px; }
+.f label, .f .lbl { font-weight: 700; font-size: .92rem; }
+.f .hint-t { font-size: .85rem; color: var(--muted); margin-top: -2px; }
+.inp { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: var(--r2); border: 1px solid var(--line-2); background: var(--raised); color: var(--ink); font: inherit; font-size: 16px; transition: border-color calc(120ms * var(--t)) ease, box-shadow calc(120ms * var(--t)) ease; }
+.inp:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.inp[aria-invalid=true] { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad); }
+.msg { font-size: .85rem; font-weight: 600; color: var(--bad); display: flex; gap: 6px; align-items: start; min-height: 1.3em; }
+.msg:empty { display: none; }
+.msg.ok { color: var(--good); }
+.stack-f { display: grid; gap: 14px; width: 100%; }
+
+.float { position: relative; }
+.float .inp { padding-top: 20px; padding-bottom: 4px; min-height: 52px; }
+.float label { position: absolute; left: 13px; top: 15px; font-weight: 500; color: var(--muted); pointer-events: none; transform-origin: left top; transition: translate calc(150ms * var(--t)) var(--ease-out), scale calc(150ms * var(--t)) var(--ease-out), color calc(150ms * var(--t)) ease; }
+.float .inp:focus + label, .float .inp:not(:placeholder-shown) + label { translate: 0 -9px; scale: .78; color: var(--ink); font-weight: 700; }
+.inline-f { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 8px 12px; align-items: center; width: 100%; max-width: 360px; }
+.inline-f label { font-weight: 700; font-size: .92rem; text-align: right; }
+.ph-only .inp::placeholder { color: var(--muted); }
+
+.err-sum { padding: 12px 14px; border-radius: var(--r2); border: 2px solid var(--bad); background: color-mix(in oklch, var(--bad) 8%, var(--raised)); }
+.err-sum h4 { margin: 0 0 6px; font-size: 1rem; }
+.err-sum ul { margin: 0; padding-left: 1.2em; }
+.err-sum a { color: var(--bad); font-weight: 600; }
+.err-sum:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.kbd-list { display: grid; gap: 10px; width: 100%; }
+.kbd-list .row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 12px; align-items: center; }
+.kbd-list code { font-size: .78rem; color: var(--muted); display: block; }
+@media (max-width: 520px) { .kbd-list .row2 { grid-template-columns: 1fr; } }
+
+textarea.inp { resize: vertical; line-height: 1.5; }
+textarea.grow { field-sizing: content; min-height: 3lh; max-height: 10lh; resize: none; }
+textarea.fixed { height: 5.5em; }
+
+.req { color: var(--bad); }
+.opt-t { font-weight: 500; color: var(--muted); }
+
+.osk { display: grid; gap: 10px; width: 100%; max-width: 440px; padding: 14px; border-radius: var(--r3); background: var(--hero); color: var(--hero-ink); }
+.osk .field-v { min-height: 44px; padding: 10px 12px; border-radius: 8px; background: var(--hero-2); font: 700 1.1rem var(--f-ui); letter-spacing: .04em; }
+.osk .keys { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+.osk .keys span { aspect-ratio: 1; display: grid; place-items: center; border-radius: 6px; background: var(--hero-2); font: 700 .85rem var(--f-ui); }
+.osk .keys span.wide { grid-column: span 3; aspect-ratio: auto; }
+.osk .keys span.f { background: var(--hero-ink); color: var(--hero); scale: 1.08; transition: scale calc(100ms * var(--t)) var(--ease-out); }
+.osk .meta { display: flex; justify-content: space-between; font: 600 .8rem var(--f-mono); color: var(--hero-muted); gap: 10px; flex-wrap: wrap; }
+.osk:focus-visible { outline: 3px solid var(--hero-accent); outline-offset: 3px; }
+.sugg { display: flex; gap: 6px; flex-wrap: wrap; }
+.sugg button { border: 0; border-radius: 999px; padding: 8px 14px; min-height: 40px; font: 700 .85rem var(--f-ui); background: var(--hero-2); color: var(--hero-ink); cursor: pointer; }
+</style>
+</head>
+<body data-page="text-fields">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Skill §7.3</p>
+    <h1>Text fields and forms</h1>
+    <p class="lede">The humble text box is where most interfaces ask people for something. Where the label sits, when errors appear and which keyboard opens all decide whether a form feels quick or hostile.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+
+  <section class="tech compare" id="labels" data-short="Label placement">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§7.3 Labels</span><h2>Four ways to label a text box</h2><p>Type something into each, then look away and back: can you still tell what every field is for?</p></div>
+      <div class="options">
+        <figure class="opt"><figcaption><span class="letter">A</span>Label above</figcaption><div class="stage"><div class="stack-f"><div class="f"><label for="la1">Full name</label><input class="inp" id="la1" autocomplete="name"></div><div class="f"><label for="la2">Email</label><input class="inp" id="la2" type="email" autocomplete="email"></div></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Floating label</figcaption><div class="stage"><div class="stack-f"><div class="f float"><input class="inp" id="lb1" placeholder=" " autocomplete="name"><label for="lb1">Full name</label></div><div class="f float"><input class="inp" id="lb2" type="email" placeholder=" " autocomplete="email"><label for="lb2">Email</label></div></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">C</span>Label beside</figcaption><div class="stage"><div class="inline-f"><label for="lc1">Full name</label><input class="inp" id="lc1" autocomplete="name"><label for="lc2">Email</label><input class="inp" id="lc2" type="email" autocomplete="email"></div></div></figure>
+        <figure class="opt bad"><figcaption><span class="letter">D</span>Placeholder only</figcaption><div class="stage"><div class="stack-f ph-only"><div class="f"><input class="inp" placeholder="Full name" aria-label="Full name" autocomplete="name"></div><div class="f"><input class="inp" type="email" placeholder="Email" aria-label="Email" autocomplete="email"></div></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Above (A)</b> by default: fastest to scan, works at any width and zoom, room for a hint underneath, and long translated labels just wrap.</li><li><b>Floating (B)</b> when vertical space is tight, such as a dense sign-in card. The label must stay visible after typing, and it must not shrink below about 12px.</li><li><b>Beside (C)</b> for wide settings screens and data-entry tools where people compare many short fields. It collapses to A on narrow screens.</li><li><b>Placeholder only (D)</b> never. The label vanishes as soon as you type, placeholder gray rarely passes contrast, and autofill hides it completely.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Single column, labels above fields, always visible; never placeholder-only.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="validation" data-short="When to validate">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§7.3 Validation</span><h2>Validate on every keystroke, or when you leave the field</h2><p>Type an email address into each slowly. Then fix a mistake.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>On every keystroke</figcaption><div class="stage"><div class="f"><label for="va">Email</label><input class="inp" id="va" type="email" autocomplete="email" aria-describedby="va-m"><span class="msg" id="va-m" aria-live="polite"></span></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>On blur, cleared the moment it's fixed</figcaption><div class="stage"><div class="f"><label for="vb">Email</label><input class="inp" id="vb" type="email" autocomplete="email" aria-describedby="vb-m"><span class="msg" id="vb-m" aria-live="polite"></span></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>On blur (B)</b> for nearly every field: people aren't told off for an address they haven't finished, and once there is an error, it clears as soon as the input is valid.</li><li><b>Live (A)</b> only for checks that guide rather than judge, like a password strength meter or a character count, phrased as progress, not errors.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Validate on blur, not on each keystroke; clear an error the moment it's fixed; keep what was typed; say what to do ("Enter an email like name@example.com").</p></div>
+      </div>
+      <script type="text/plain" data-lang="js">
+        input.addEventListener("blur", () => validate(input));               // judge when they leave
+        input.addEventListener("input", () => {                             // forgive as soon as it's right
+          if (input.getAttribute("aria-invalid") === "true" && input.checkValidity()) clearError(input);
+        });
+      </script>
+    </div>
+  </section>
+
+  <section class="tech" id="summary" data-short="Error summary">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§7.3 Errors</span><h2>Errors beside the field, plus a summary that takes focus</h2><p>Press Continue with the form empty. Focus jumps to the summary; each link takes you to its field.</p></div>
+      <div class="tech-body">
+        <div class="stage"><form class="stack-f" id="sf" novalidate style="max-width:340px">
+          <div class="err-sum" id="sf-sum" tabindex="-1" hidden aria-labelledby="sf-sum-h"><h4 id="sf-sum-h">Two things to fix</h4><ul id="sf-list"></ul></div>
+          <div class="f"><label for="sf-name">Name on the booking</label><input class="inp" id="sf-name" required autocomplete="name" aria-describedby="sf-name-m"><span class="msg" id="sf-name-m"></span></div>
+          <div class="f"><label for="sf-date">Travel date</label><span class="hint-t" id="sf-date-h">Crossings can be booked up to 6 months ahead.</span><input class="inp" id="sf-date" type="date" required aria-describedby="sf-date-h sf-date-m"><span class="msg" id="sf-date-m"></span></div>
+          <div class="row"><button class="btn primary" type="submit">Continue</button><span class="msg ok" id="sf-ok" role="status"></span></div>
+        </form></div>
+        <div class="why"><h3>Why</h3><p>Messages next to fields help sighted people fix them; the summary helps everyone know how many problems there are and gets screen reader users there in one step. Keep everything they typed. Message text says what to do, not what they did wrong.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="keyboards" data-short="Right keyboard">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§7.3 type, inputmode, autocomplete</span><h2>Open the right keyboard, fill from memory</h2><p>On a phone, tap each field: every one opens a different keyboard. On a computer, try autofill.</p></div>
+      <div class="tech-body">
+        <div class="stage"><div class="kbd-list">
+          <div class="row2"><div class="f"><label for="k1">Email</label><input class="inp" id="k1" type="email" autocomplete="email"></div><code>type="email" autocomplete="email"</code></div>
+          <div class="row2"><div class="f"><label for="k2">Mobile number</label><input class="inp" id="k2" type="tel" autocomplete="tel"></div><code>type="tel" autocomplete="tel"</code></div>
+          <div class="row2"><div class="f"><label for="k3">Booking reference</label><input class="inp" id="k3" autocapitalize="characters" autocomplete="off" spellcheck="false"></div><code>autocapitalize="characters" spellcheck="false"</code></div>
+          <div class="row2"><div class="f"><label for="k4">Verification code</label><input class="inp" id="k4" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*"></div><code>inputmode="numeric" autocomplete="one-time-code"</code></div>
+          <div class="row2"><div class="f"><label for="k5">Postcode</label><input class="inp" id="k5" autocomplete="postal-code" autocapitalize="characters"></div><code>autocomplete="postal-code"</code></div>
+        </div></div>
+        <div class="why"><h3>Why</h3><p>Each attribute removes a step: the number pad for codes, the @ key for email, the code from a text message offered above the keyboard, the address filled from the browser. Never block paste and never break password managers; both are how people get long values right.</p>
+          <div class="use"><p><b>Use type="number"</b> only for real quantities. Codes, card numbers and phone numbers are text with a numeric keyboard.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="grow" data-short="Auto-growing textarea">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§7.3 field-sizing</span><h2>A textarea that grows with what you write</h2><p>Paste or type a few lines into each.</p></div>
+      <div class="options">
+        <figure class="opt"><figcaption><span class="letter">A</span>Fixed height, scrolls</figcaption><div class="stage"><div class="f"><label for="ta1">Notes for the crew</label><textarea class="inp fixed" id="ta1">Travelling with a wheelchair.</textarea></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>field-sizing: content</figcaption><div class="stage"><div class="f"><label for="ta2">Notes for the crew</label><textarea class="inp grow" id="ta2">Travelling with a wheelchair.</textarea></div></div></figure>
+      </div>
+      <p class="muted" id="fs-note"></p>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Growing (B)</b> for comments, messages and notes: people see everything they wrote. Set a min and max height so it stays in proportion.</li><li><b>Fixed (A)</b> where layout must not shift, like a field inside a fixed-height card, with a resize handle.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p><code>textarea { field-sizing: content; }</code> for auto-growing inputs. Where unsupported, it falls back to a normal textarea.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="required" data-short="Required and optional">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§7.3</span><h2>Marking required and optional fields</h2><p>Which fields can you skip in each version?</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Asterisks only</figcaption><div class="stage"><div class="stack-f"><div class="f"><label for="ra1">Name <span class="req" aria-hidden="true">*</span></label><input class="inp" id="ra1" required></div><div class="f"><label for="ra2">Company</label><input class="inp" id="ra2"></div></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Both marked in words</figcaption><div class="stage"><div class="stack-f"><div class="f"><label for="rb1">Name <span class="opt-t">(required)</span></label><input class="inp" id="rb1" required></div><div class="f"><label for="rb2">Company <span class="opt-t">(optional)</span></label><input class="inp" id="rb2"></div></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Words (B)</b> by default: nobody has to remember what the star means, and screen readers say it.</li><li><b>Only the minority marked</b> on long forms: if nearly everything is required, mark just the optional ones, and say so at the top.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Mark required and optional fields. Cut fields hard: checkouts average around 11, about 8 is achievable.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="by-medium" data-short="Text entry by medium">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Media research</span><h2>Typing without a keyboard</h2><p>A text field on a TV or console costs far more than on a laptop. Spell <b>ODIN</b> on the on-screen keyboard with the arrow keys and Enter, and watch the press count.</p></div>
+      <div class="variants" data-label="Medium">
+        <div data-variant="TV and gamepad">
+          <div class="tech-body"><div class="stage"><div class="osk" id="osk" tabindex="0" role="application" aria-label="On-screen keyboard. Use arrow keys to move and Enter to type." aria-describedby="osk-help">
+            <div class="field-v" id="osk-v" aria-live="polite">&nbsp;</div>
+            <div class="keys" id="osk-keys"></div>
+            <div class="meta"><span id="osk-n">Presses: 0</span><span id="osk-help">Arrows move · Enter types</span></div>
+            <div class="sugg" aria-label="Suggestions"><button type="button" data-s="ODIN">ODIN</button><button type="button" data-s="ODYSSEY">ODYSSEY</button></div>
+          </div></div>
+          <div class="why"><p>A ten-letter word can take dozens of d-pad presses. So on a TV: ask for text only when there is no alternative, offer suggestions after one or two letters, put the most likely keys near the start, let voice and a phone app type for the player, and keep the keyboard's focus where it was after each letter.</p></div></div>
+        </div>
+        <div data-variant="Phone">
+          <div class="tech-body"><div class="stage"><div class="f"><label for="ph1">Booking reference</label><input class="inp" id="ph1" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="go"></div></div>
+          <div class="why"><p>On phones, inputs must be at least 16px or iOS zooms the page on focus. Use <code>enterkeyhint</code> so the return key says Go, Next or Send, and keep the field above the keyboard when it opens.</p></div></div>
+        </div>
+        <div data-variant="Game">
+          <div class="tech-body"><div class="stage"><div class="osk" style="max-width:340px"><div class="field-v">Captain Maren</div><div class="sugg"><button type="button">Random name</button><button type="button">Keep default</button></div></div></div>
+          <div class="why"><p>Games often sidestep text entry entirely: a sensible default name, a "random" button, and the platform's own keyboard only if the player chooses to edit. Never put a required text field between a player and the first minute of play.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  const isEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+  const setErr = (inp, m, msg) => { inp.setAttribute('aria-invalid', !!msg); m.textContent = msg || ''; };
+  /* A: keystroke */
+  const va = document.getElementById('va'), vam = document.getElementById('va-m');
+  va.addEventListener('input', () => setErr(va, vam, va.value && !isEmail(va.value) ? 'Enter a valid email address' : ''));
+  /* B: blur + forgive */
+  const vb = document.getElementById('vb'), vbm = document.getElementById('vb-m');
+  vb.addEventListener('blur', () => setErr(vb, vbm, vb.value && !isEmail(vb.value) ? 'Enter an email like name@example.com' : ''));
+  vb.addEventListener('input', () => { if (vb.getAttribute('aria-invalid') === 'true' && isEmail(vb.value)) setErr(vb, vbm, ''); });
+
+  /* summary form */
+  const sf = document.getElementById('sf'), sum = document.getElementById('sf-sum'), list = document.getElementById('sf-list');
+  const checks = [['sf-name', v => v.trim() ? '' : 'Enter the name on the booking'], ['sf-date', v => { if (!v) return 'Enter a travel date'; const d = new Date(v), now = new Date(); now.setHours(0, 0, 0, 0); return d < now ? 'Enter a date from today onwards' : ''; }]];
+  sf.addEventListener('submit', e => {
+    e.preventDefault(); const errs = [];
+    checks.forEach(([id, fn]) => { const inp = document.getElementById(id), msg = fn(inp.value); setErr(inp, document.getElementById(id + '-m'), msg); if (msg) errs.push([id, msg]); });
+    document.getElementById('sf-ok').textContent = '';
+    if (errs.length) { list.innerHTML = errs.map(([id, m]) => `<li><a href="#${id}">${m}</a></li>`).join(''); document.getElementById('sf-sum-h').textContent = errs.length === 1 ? 'One thing to fix' : 'Two things to fix'; sum.hidden = false; sum.focus(); }
+    else { sum.hidden = true; document.getElementById('sf-ok').textContent = 'Details saved'; }
+  });
+  list.addEventListener('click', e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); document.querySelector(a.getAttribute('href')).focus(); } });
+  checks.forEach(([id, fn]) => { const inp = document.getElementById(id); inp.addEventListener('input', () => { if (inp.getAttribute('aria-invalid') === 'true' && !fn(inp.value)) setErr(inp, document.getElementById(id + '-m'), ''); }); });
+
+  document.getElementById('fs-note').textContent = CSS.supports('field-sizing', 'content') ? 'Your browser supports field-sizing.' : 'Your browser does not support field-sizing yet, so B behaves like a normal textarea.';
+
+  /* on-screen keyboard */
+  const keys = [...'QWERTYUIOPASDFGHJKL⌫ZXCVBNM'].concat(['Space']);
+  const keyEl = document.getElementById('osk-keys'), osk = document.getElementById('osk'), val = document.getElementById('osk-v'), cnt = document.getElementById('osk-n');
+  keyEl.innerHTML = keys.map((k, i) => `<span data-i="${i}" class="${k === 'Space' ? 'wide' : ''}${i === 0 ? ' f' : ''}" aria-hidden="true">${k}</span>`).join('');
+  let fi = 0, presses = 0, text = '';
+  const cols = 10, total = keys.length;
+  const show = () => { [...keyEl.children].forEach((s, i) => s.classList.toggle('f', i === fi)); cnt.textContent = `Presses: ${presses}`; val.textContent = text || ' '; };
+  const type = k => { if (k === '⌫') text = text.slice(0, -1); else if (k === 'Space') text += ' '; else text += k; if (text === 'ODIN') C.say(`ODIN in ${presses} presses`); };
+  osk.addEventListener('keydown', e => {
+    const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key];
+    if (mv !== undefined) { e.preventDefault(); presses++; fi = Math.max(0, Math.min(total - 1, fi + mv)); show(); }
+    else if (e.key === 'Enter' || e.key === ' ') { if (e.target !== osk) return; e.preventDefault(); presses++; type(keys[fi]); show(); }
+  });
+  keyEl.addEventListener('click', e => { const s = e.target.closest('[data-i]'); if (!s) return; fi = +s.dataset.i; presses++; type(keys[fi]); show(); });
+  osk.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => { presses++; text = b.dataset.s; show(); C.say(`Filled ${text} in ${presses} presses`); }));
+  show();
+}
+</script>
+</body>
+</html>

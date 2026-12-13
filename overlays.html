@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlays, enter and exit, Conjectur</title>
+<meta name="claude:search" content="Overlay techniques working live: a native popover that animates in and out with @starting-style, a modal dialog with an animated backdrop, accordion height animation with interpolate-size compared with the grid 0fr trick, an anchored menu that flips when it runs out of room, a draggable bottom sheet compared with a centered dialog, and overlays for games and TV.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.demo-pop { margin: 0; inset: auto; position-area: bottom span-right; margin-top: 8px; width: 240px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r3); background: var(--raised); color: var(--ink); box-shadow: var(--shadow-3);
+  opacity: 0; scale: .96; transform-origin: top left;
+  transition-property: opacity, scale, display, overlay; transition-duration: calc(150ms * var(--t)); transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete; }
+.demo-pop:popover-open { opacity: 1; scale: 1; }
+@starting-style { .demo-pop:popover-open { opacity: 0; scale: .96; } }
+@supports not (position-area: bottom) { .demo-pop { position: fixed; top: 30%; left: 50%; translate: -50% 0; } }
+[data-motion=reduced] .demo-pop, [data-motion=reduced] .demo-pop:popover-open { scale: 1; }
+
+dialog.demo-dlg { width: min(92vw, 420px); border: 0; padding: 22px; border-radius: var(--r4); background: var(--raised); color: var(--ink); box-shadow: var(--shadow-3);
+  opacity: 0; scale: .96; translate: 0 8px;
+  transition-property: opacity, scale, translate, display, overlay; transition-duration: calc(200ms * var(--t)); transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete; }
+dialog.demo-dlg[open] { opacity: 1; scale: 1; translate: 0 0; }
+@starting-style { dialog.demo-dlg[open] { opacity: 0; scale: .96; translate: 0 8px; } }
+dialog.demo-dlg::backdrop { background: oklch(0% 0 0 / 0); transition: background-color calc(200ms * var(--t)), display calc(200ms * var(--t)) allow-discrete, overlay calc(200ms * var(--t)) allow-discrete; }
+dialog.demo-dlg[open]::backdrop { background: oklch(20% .02 215 / .45); }
+@starting-style { dialog.demo-dlg[open]::backdrop { background: oklch(0% 0 0 / 0); } }
+[data-motion=reduced] dialog.demo-dlg { scale: 1; translate: 0 0; }
+dialog.demo-dlg h3 { margin: 0 0 6px; font: 800 1.3rem var(--f-display); }
+dialog.demo-dlg p { margin: 0 0 16px; color: var(--muted); }
+.dlg-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+
+.acc { width: 100%; display: grid; gap: 6px; }
+.acc details { border-radius: var(--r2); background: var(--paper); }
+.acc summary { padding: 12px 14px; font-weight: 700; cursor: pointer; list-style: none; display: flex; justify-content: space-between; min-height: 44px; align-items: center; }
+.acc summary::-webkit-details-marker { display: none; }
+.acc summary::after { content: "+"; font-size: 1.2rem; transition: rotate calc(200ms * var(--t)) var(--ease-out); }
+.acc details[open] summary::after { rotate: 45deg; }
+.acc .body { padding: 0 14px 12px; color: var(--muted); font-size: .9rem; }
+.acc.isz { interpolate-size: allow-keywords; }
+.acc.isz details::details-content { height: 0; overflow: clip; transition: height calc(250ms * var(--t)) var(--ease-out), content-visibility calc(250ms * var(--t)) allow-discrete; }
+.acc.isz details[open]::details-content { height: auto; }
+.grid-acc { border-radius: var(--r2); background: var(--paper); }
+.grid-acc > button { width: 100%; text-align: left; padding: 12px 14px; font: inherit; font-weight: 700; border: 0; background: none; cursor: pointer; display: flex; justify-content: space-between; min-height: 44px; color: var(--ink); }
+.grid-acc > button::after { content: "+"; font-size: 1.2rem; transition: rotate calc(200ms * var(--t)) var(--ease-out); }
+.grid-acc > button[aria-expanded=true]::after { rotate: 45deg; }
+.grid-acc .rows { display: grid; grid-template-rows: 0fr; transition: grid-template-rows calc(250ms * var(--t)) var(--ease-out); }
+.grid-acc .rows > div { overflow: hidden; }
+.grid-acc.open .rows { grid-template-rows: 1fr; }
+[data-motion=reduced] .acc.isz details::details-content, [data-motion=reduced] .grid-acc .rows { transition-duration: 1ms; }
+
+.anchor-box { position: relative; width: 100%; height: 220px; overflow: auto; border-radius: var(--r2); background: var(--paper); border: 1px dashed var(--line-2); }
+.anchor-inner { height: 520px; padding: 16px; display: grid; align-content: start; justify-items: center; gap: 140px; }
+.amenu { margin: 0; inset: auto; position-area: bottom; position-try-fallbacks: flip-block; margin-block: 6px; width: 180px; padding: 6px; border: 1px solid var(--line); border-radius: var(--r3); background: var(--raised); color: var(--ink); box-shadow: var(--shadow-3); }
+.amenu div { padding: 7px 10px; border-radius: 6px; font-size: .9rem; }
+@supports not (position-area: bottom) { .amenu { position: fixed; top: 40%; left: 50%; translate: -50% 0; } }
+
+.phone { position: relative; width: 240px; height: 380px; margin: auto; border-radius: 30px; border: 8px solid var(--ink); background: var(--paper); overflow: hidden; }
+.phone .scrn { padding: 18px 14px; font-size: .85rem; display: grid; gap: 8px; }
+.phone .scrn b { font-family: var(--f-display); font-size: 1rem; }
+.phone .scrim { position: absolute; inset: 0; background: oklch(20% .02 215 / .4); opacity: 0; pointer-events: none; transition: opacity calc(300ms * var(--t)) ease; }
+.phone.open .scrim { opacity: 1; pointer-events: auto; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 16px 20px; border-radius: 20px 20px 0 0; background: var(--raised); box-shadow: var(--shadow-3); translate: 0 105%; transition: translate calc(420ms * var(--t)) var(--ease-drawer); display: grid; gap: 10px; touch-action: none; }
+.phone.open .sheet { translate: 0 0; }
+.sheet.drag { transition: none; }
+.sheet .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line-2); margin: 0 auto 6px; }
+.phone .cdlg { position: absolute; left: 14px; right: 14px; top: 50%; padding: 16px; border-radius: var(--r3); background: var(--raised); box-shadow: var(--shadow-3); translate: 0 -50%; opacity: 0; scale: .96; pointer-events: none; transition: opacity calc(200ms * var(--t)) var(--ease-out), scale calc(200ms * var(--t)) var(--ease-out); display: grid; gap: 10px; }
+.phone.open .cdlg { opacity: 1; scale: 1; pointer-events: auto; }
+[data-motion=reduced] .sheet { transition: opacity calc(130ms * var(--t)) ease; translate: 0 0; opacity: 0; visibility: hidden; }
+[data-motion=reduced] .phone.open .sheet { opacity: 1; visibility: visible; }
+
+.game-scene { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--r3); overflow: hidden; background: radial-gradient(circle at 30% 40%, oklch(45% .12 200), oklch(18% .04 230) 70%); }
+.game-scene .ship { position: absolute; left: 40%; top: 45%; width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; border-bottom: 30px solid oklch(85% .12 70); animation: drift calc(4s * var(--t)) ease-in-out infinite alternate; }
+@keyframes drift { to { translate: 40px -20px; rotate: 20deg; } }
+.game-scene.paused .ship { animation-play-state: paused; }
+[data-motion=reduced] .game-scene .ship { animation: none; }
+.game-scene .pause { position: absolute; inset: 0; display: grid; place-items: center; background: oklch(15% .03 230 / .6); backdrop-filter: blur(3px) saturate(.6); opacity: 0; pointer-events: none; transition: opacity calc(150ms * var(--t)) ease; }
+.game-scene.paused .pause { opacity: 1; pointer-events: auto; }
+.pause ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 200px; }
+.pause li { padding: 10px 16px; border-radius: 8px; background: oklch(25% .04 230 / .9); color: oklch(96% .01 200); font: 700 1rem var(--f-display); text-transform: uppercase; letter-spacing: .03em; }
+.pause li.f { outline: 3px solid oklch(85% .12 70); outline-offset: 2px; }
+.prompt { position: absolute; right: 12px; bottom: 10px; color: oklch(96% .01 200); font: 600 .8rem var(--f-ui); display: flex; gap: 6px; align-items: center; }
+.prompt kbd { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: oklch(96% .01 200); color: oklch(20% .02 230); font: 800 .75rem var(--f-ui); }
+</style>
+</head>
+<body data-page="overlays">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Skill §6.7 and §7.4</p>
+    <h1>Overlays, enter and exit</h1>
+    <p class="lede">Menus, dialogs, sheets and disclosures are where most interface motion happens. The platform now animates them in and out with plain CSS, including the hard part: animating something as it is removed.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+
+  <section class="tech" id="popover" data-short="Popover">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.7 Popover</span><h2>A native popover that animates both ways</h2><p>No JavaScript. Opening uses <code>@starting-style</code>; closing animates because <code>display</code> and <code>overlay</code> are transitioned discretely. Click outside or press Escape to dismiss.</p></div>
+      <div class="tech-body">
+        <div class="stage top"><div style="padding:8px"><button class="btn" popovertarget="fare-pop" style="anchor-name:--fare" type="button">Fare rules</button>
+          <div popover id="fare-pop" class="demo-pop" style="position-anchor:--fare"><b>Flexible fare</b><p style="margin:6px 0 0;color:var(--muted);font-size:.9rem">Change for free until 2 hours before departure. Refunds go back to your card in 5 working days.</p></div></div></div>
+        <div class="why"><h3>Why</h3><p><code>popover</code> gives you top layer, light dismiss, Escape and focus return for free. Animating its exit used to need JavaScript; now the browser keeps it displayed until the transition ends. In Firefox the exit is instant for now, which is acceptable.</p></div>
+      </div>
+      <script type="text/plain" data-lang="css">
+        [popover] {
+          opacity: 0; scale: .96;
+          transition-property: opacity, scale, display, overlay;
+          transition-duration: var(--dur-fast); transition-timing-function: var(--ease-out);
+          transition-behavior: allow-discrete;
+        }
+        [popover]:popover-open { opacity: 1; scale: 1; }
+        @starting-style { [popover]:popover-open { opacity: 0; scale: .96; } }   /* after the open rule */
+      </script>
+    </div>
+  </section>
+
+  <section class="tech" id="dialog" data-short="Dialog">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.7, §7.4 Dialog</span><h2>A modal dialog for a blocking decision</h2><p>The dialog and its backdrop fade together. Focus moves into it, Tab stays inside, Escape closes, and focus returns to the button.</p></div>
+      <div class="tech-body">
+        <div class="stage"><button class="btn primary" id="open-dlg" type="button">Change my seat</button>
+          <dialog class="demo-dlg" id="dlg" aria-labelledby="dlg-h"><h3 id="dlg-h">Move to seat 9A?</h3><p>Seat 14C goes back on sale. Your fare stays the same.</p><div class="dlg-actions"><button class="btn" type="button" data-close>Keep 14C</button><button class="btn primary" type="button" data-close="moved">Move to 9A</button></div></dialog>
+          <p class="muted" id="dlg-out" aria-live="polite" style="margin:10px 0 0"></p></div>
+        <div class="why"><h3>Why</h3><p>Use <code>&lt;dialog&gt;</code> with <code>showModal()</code> when the person has to answer before going on. It makes the rest of the page inert and handles focus. Keep a visible way out; name buttons by what they do.</p>
+          <div class="use"><p><b>Don't</b> use a modal for information, choices that could wait, or anything that could be inline.</p></div></div>
+      </div>
+      <script type="text/plain" data-lang="html">
+        <button commandfor="seat" command="show-modal">Change my seat</button>
+        <dialog id="seat" aria-labelledby="seat-h">
+          <h2 id="seat-h">Move to seat 9A?</h2>
+          <button commandfor="seat" command="close">Keep 14C</button>
+        </dialog>
+      </script>
+    </div>
+  </section>
+
+  <section class="tech compare" id="height" data-short="Animating height">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.7 height: auto</span><h2>Animating to height: auto, two ways</h2><p>Both accordions open smoothly in Chromium. Open them in another browser and only one still animates.</p></div>
+      <div class="options">
+        <figure class="opt"><figcaption><span class="letter">A</span>details + interpolate-size</figcaption><div class="stage top"><div class="acc isz"><details><summary>Luggage</summary><div class="body">Two bags up to 23kg each, plus one item under the seat.</div></details><details><summary>Pets</summary><div class="body">Dogs travel in the car deck lounge. Book a space with your ticket.</div></details></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Button + grid rows 0fr to 1fr</figcaption><div class="stage top"><div class="acc"><div class="grid-acc"><button type="button" aria-expanded="false" aria-controls="ga1">Luggage</button><div class="rows" id="ga1"><div><div class="body">Two bags up to 23kg each, plus one item under the seat.</div></div></div></div><div class="grid-acc"><button type="button" aria-expanded="false" aria-controls="ga2">Pets</button><div class="rows" id="ga2"><div><div class="body">Dogs travel in the car deck lounge. Book a space with your ticket.</div></div></div></div></div></div></figure>
+      </div>
+      <p class="muted" id="isz-note"></p>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>details + interpolate-size (A)</b> when the animation is polish: native semantics, find-in-page opens it, and other browsers simply snap open.</li><li><b>Grid rows (B)</b> when the animation matters in every browser today, for example a key disclosure in a marketing page. It needs a button with <code>aria-expanded</code>.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p><code>interpolate-size: allow-keywords</code> as an enhancement, or the cross-browser <code>grid-template-rows: 0fr → 1fr</code> trick.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="anchor" data-short="Anchored and flipping">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§7.4 Anchor positioning</span><h2>A menu that flips when it runs out of room</h2><p>Open the menu, then scroll the box so the button nears the bottom edge. The menu moves above the button by itself.</p></div>
+      <div class="tech-body">
+        <div><div class="stage top"><div class="anchor-box"><div class="anchor-inner"><span class="muted">Scroll down</span><button class="btn" popovertarget="amenu" style="anchor-name:--amenu" type="button">Sort by</button><span class="muted">Scroll up</span></div></div>
+          <div popover id="amenu" class="amenu" style="position-anchor:--amenu"><div>Departure</div><div>Price</div><div>Duration</div></div></div>
+          <div class="stage-bar"><span class="hint" id="anchor-support"></span></div></div>
+        <div class="why"><h3>Why</h3><p>Anchor positioning ties a popover to its trigger in CSS, and <code>position-try-fallbacks</code> picks another side when the first doesn't fit. It reached Baseline in December 2026, so keep a usable fallback, like a fixed centered menu, for older browsers.</p></div>
+      </div>
+      <script type="text/plain" data-lang="css">
+        .menu {
+          position-anchor: --sort; position-area: bottom;
+          position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+        }
+        @supports not (position-area: bottom) { .menu { position: fixed; inset: 40% auto auto 50%; translate: -50% 0; } }
+      </script>
+    </div>
+  </section>
+
+  <section class="tech compare" id="sheet" data-short="Sheet or dialog">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§7.4, §7.5</span><h2>A bottom sheet or a centered dialog on a phone</h2><p>Open each. Drag the sheet's handle down to dismiss it; there is also a button, because every gesture needs one.</p></div>
+      <div class="options">
+        <figure class="opt"><figcaption><span class="letter">A</span>Centered dialog</figcaption><div class="stage"><div class="phone" id="ph-a"><div class="scrn"><b>Friday 18:40</b><span>Yarmouth to Lymington</span><button class="btn sm" data-ph="a" type="button">Options</button></div><div class="scrim" data-phclose="a"></div><div class="cdlg" role="dialog" aria-label="Crossing options" inert><b>Crossing options</b><button class="btn sm" type="button">Change time</button><button class="btn sm" type="button">Add a bike</button><button class="btn sm quiet" data-phclose="a" type="button">Close</button></div></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Bottom sheet</figcaption><div class="stage"><div class="phone" id="ph-b"><div class="scrn"><b>Friday 18:40</b><span>Yarmouth to Lymington</span><button class="btn sm" data-ph="b" type="button">Options</button></div><div class="scrim" data-phclose="b"></div><div class="sheet" id="sheet-ui" role="dialog" aria-label="Crossing options" inert><div class="grab"></div><b>Crossing options</b><button class="btn sm" type="button">Change time</button><button class="btn sm" type="button">Add a bike</button><button class="btn sm quiet" data-phclose="b" type="button">Close</button></div></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Bottom sheet (B)</b> for short tasks related to what's on screen, on phones: it sits within thumb reach and keeps context visible. Never stack two.</li><li><b>Centered dialog (A)</b> for a decision that blocks everything, and on large screens, where a sheet from the bottom edge is a long way from the eye.</li><li><b>A full page</b> once the task is long or has several steps.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Bottom sheets for short related tasks, never stacked; full pages for long or multi-step work. The drawer curve for sheets, a visible close button, and a button for every gesture.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="by-medium" data-short="By medium">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Media research</span><h2>Overlays beyond the web page</h2><p>An overlay always answers two questions: what is behind it now, and how do I get back.</p></div>
+      <div class="variants" data-label="Medium">
+        <div data-variant="Game pause menu">
+          <div class="tech-body"><div><div class="stage"><div class="game-scene" id="gs"><div class="ship"></div><div class="pause" id="gs-pause"><ul><li class="f">Resume</li><li>Settings</li><li>Quit to title</li></ul></div><div class="prompt"><kbd>B</kbd> Back</div></div></div>
+            <div class="stage-bar"><button class="btn sm" id="gs-btn" type="button" aria-pressed="false">Pause</button></div></div>
+          <div class="why"><p>The pause menu freezes the world behind it, dims and desaturates it so the menu reads, and opens instantly: a player reaching for pause is often in trouble. The cursor starts on Resume, and the Back button always closes it, shown in the corner with the controller's own glyph.</p></div></div>
+        </div>
+        <div data-variant="TV app">
+          <div class="tech-body"><div class="stage"><div class="game-scene" style="background:var(--hero)"><div class="pause" style="opacity:1;background:oklch(15% .03 230 / .75)"><ul><li class="f">Play from start</li><li>Resume at 42:10</li></ul></div><div class="prompt"><kbd>B</kbd> Back</div></div></div>
+          <div class="why"><p>On a TV there is no pointer to dismiss by clicking outside, so the remote's Back button must close every overlay, and focus has to land on the most likely choice the moment it opens. Keep dialogs to two or three large options inside the title-safe area (see <a href="games.html">Games and TV screens</a>).</p></div></div>
+        </div>
+        <div data-variant="Touch">
+          <div class="tech-body"><div class="stage"><p style="max-width:34ch">Sheets suit thumbs, but a swipe-down to dismiss is invisible. Show the handle, keep a Close button, and let the scrim close it too. Avoid placing sheet actions in the bottom 20px, where the system's home gesture lives.</p></div>
+          <div class="why"><p>See the bottom sheet compared above, and <a href="inputs.html">Keyboard, pointer, touch, gamepad</a> for gestures and their alternatives.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  /* dialog */
+  const dlg = document.getElementById('dlg'), out = document.getElementById('dlg-out');
+  document.getElementById('open-dlg').addEventListener('click', () => dlg.showModal());
+  dlg.addEventListener('click', e => { const b = e.target.closest('[data-close]'); if (b) { dlg.close(b.dataset.close || 'kept'); } });
+  dlg.addEventListener('close', () => { out.textContent = dlg.returnValue === 'moved' ? 'Moved to seat 9A.' : 'Kept seat 14C.'; });
+
+  /* height support note */
+  document.getElementById('isz-note').textContent = CSS.supports('interpolate-size', 'allow-keywords') ? 'Your browser supports interpolate-size, so both animate here.' : 'Your browser does not support interpolate-size yet, so A snaps open and B animates.';
+  document.querySelectorAll('.grid-acc > button').forEach(b => b.addEventListener('click', () => { const o = b.parentElement.classList.toggle('open'); b.setAttribute('aria-expanded', o); }));
+
+  document.getElementById('anchor-support').textContent = CSS.supports('position-area', 'bottom') ? 'Anchor positioning is supported here.' : 'No anchor positioning here, so the menu uses its fallback position.';
+
+  /* phones */
+  const openPh = (k, open) => {
+    const ph = document.getElementById('ph-' + k), panel = ph.querySelector('.cdlg, .sheet');
+    ph.classList.toggle('open', open); panel.inert = !open; panel.style.translate = '';
+    if (open) panel.querySelector('button').focus(); else ph.querySelector('[data-ph]').focus();
+  };
+  document.querySelectorAll('[data-ph]').forEach(b => b.addEventListener('click', () => openPh(b.dataset.ph, true)));
+  document.querySelectorAll('[data-phclose]').forEach(b => b.addEventListener('click', () => openPh(b.dataset.phclose, false)));
+  document.querySelectorAll('.phone').forEach(ph => ph.addEventListener('keydown', e => { if (e.key === 'Escape' && ph.classList.contains('open')) openPh(ph.id.slice(3), false); }));
+  const sheet = document.getElementById('sheet-ui'), grab = sheet.querySelector('.grab');
+  let sy = 0, dy = 0, lt = 0, ly = 0, v = 0;
+  grab.style.cursor = 'grab'; grab.style.padding = '8px 0'; grab.style.backgroundClip = 'content-box'; grab.style.height = '21px';
+  grab.addEventListener('pointerdown', e => { sy = ly = e.clientY; lt = e.timeStamp; dy = 0; grab.setPointerCapture(e.pointerId); sheet.classList.add('drag'); });
+  grab.addEventListener('pointermove', e => { if (!sheet.classList.contains('drag')) return; v = (e.clientY - ly) / Math.max(1, e.timeStamp - lt); ly = e.clientY; lt = e.timeStamp; dy = Math.max(0, e.clientY - sy); sheet.style.translate = `0 ${dy}px`; });
+  grab.addEventListener('pointerup', () => { sheet.classList.remove('drag'); if (dy > 80 || v > .5) openPh('b', false); else sheet.style.translate = ''; });
+
+  /* game pause */
+  const gs = document.getElementById('gs'), gb = document.getElementById('gs-btn');
+  gb.addEventListener('click', () => { const p = gs.classList.toggle('paused'); gb.setAttribute('aria-pressed', p); gb.textContent = p ? 'Resume' : 'Pause'; });
+}
+</script>
+</body>
+</html>

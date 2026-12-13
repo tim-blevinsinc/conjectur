@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Games and TV screens, Conjectur</title>
+<meta name="claude:search" content="Game and TV interface techniques live: title-safe and action-safe areas on a 1080p frame with overscan, text sizes for a couch at 26px, text over busy game scenes with plate, outline and shadow, 10-foot focus with scale and border rather than color alone, and game feel with hit flash, shake, hitstop and damage numbers versus calm app menus.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+/* a 1920x1080 frame drawn at any size: 1 "frame pixel" = 100cqw/1920 */
+.tv { --px: calc(100cqw / 1920); container-type: inline-size; width: 100%; aspect-ratio: 16 / 9; position: relative; overflow: hidden; border-radius: 10px; color: white;
+  background: radial-gradient(60% 80% at 70% 40%, oklch(0.55 0.14 160), transparent 70%), radial-gradient(50% 60% at 20% 80%, oklch(0.45 0.16 40), transparent 70%), linear-gradient(160deg, oklch(0.35 0.08 250), oklch(0.18 0.05 260)); }
+.tv-wrap { width: 100%; container-type: inline-size; }
+.tv .scene i { position: absolute; border-radius: 50%; background: oklch(0.9 0.05 90 / .5); }
+.tv.overscan .inner { transform: scale(1.06); }
+.tv .inner { position: absolute; inset: 0; transition: transform calc(300ms * var(--t)) var(--ease-out); }
+.safe { position: absolute; border: calc(3 * var(--px)) dashed; pointer-events: none; display: none; }
+.safe.action { inset: 2.5% 2.5%; border-color: oklch(0.85 0.15 90); }
+.safe.title { inset: 5% 5%; border-color: oklch(0.75 0.17 145); }
+.safe span { position: absolute; top: calc(6 * var(--px)); left: calc(10 * var(--px)); font: 700 calc(22 * var(--px)) var(--f-mono); }
+.show-safe .safe { display: block; }
+.hud { position: absolute; font: 700 calc(var(--fs, 26) * var(--px)) var(--f-ui); text-shadow: 0 calc(2 * var(--px)) calc(6 * var(--px)) oklch(0 0 0 / .7); }
+.hud.tl { top: var(--m); left: var(--m); } .hud.tr { top: var(--m); right: var(--m); text-align: right; } .hud.bl { bottom: var(--m); left: var(--m); } .hud.br { bottom: var(--m); right: var(--m); }
+.hud .bar { width: calc(320 * var(--px)); height: calc(18 * var(--px)); background: oklch(1 0 0 / .25); border-radius: 99px; margin-top: calc(6 * var(--px)); }
+.hud .bar i { display: block; height: 100%; width: 72%; background: oklch(0.72 0.19 145); border-radius: inherit; }
+.tv-out { font: 600 .82rem var(--f-mono); color: var(--muted); }
+
+.busy .scene-b { position: absolute; inset: 0; background:
+  repeating-linear-gradient(45deg, oklch(0.85 0.1 90) 0 calc(14 * var(--px)), oklch(0.3 0.08 260) calc(14 * var(--px)) calc(30 * var(--px))),
+  radial-gradient(circle at 30% 50%, white, transparent 40%); background-blend-mode: overlay; }
+.cap { position: absolute; left: 50%; bottom: 10%; translate: -50% 0; font: 700 calc(var(--fs, 40) * var(--px)) var(--f-ui); max-width: 80%; text-align: center; line-height: 1.3; color: white; }
+.cap.plate span { background: oklch(0 0 0 / var(--op, .75)); padding: calc(6 * var(--px)) calc(16 * var(--px)); box-decoration-break: clone; -webkit-box-decoration-break: clone; border-radius: calc(6 * var(--px)); }
+.cap.outline { -webkit-text-stroke: calc(5 * var(--px)) black; paint-order: stroke fill; }
+.cap.shadow { text-shadow: 0 calc(3 * var(--px)) calc(8 * var(--px)) black; }
+
+.row10 { display: flex; gap: calc(28 * var(--px)); position: absolute; left: 5%; right: 5%; top: 35%; }
+.tile { flex: 1; aspect-ratio: 16/10; border-radius: calc(16 * var(--px)); background: oklch(0.32 0.04 260); display: grid; place-items: end start; padding: calc(16 * var(--px)); font: 700 calc(26 * var(--px)) var(--f-ui); transition: transform calc(180ms * var(--t)) var(--ease-out), background calc(180ms * var(--t)) ease, outline-color calc(180ms * var(--t)) ease; outline: calc(6 * var(--px)) solid transparent; outline-offset: calc(6 * var(--px)); }
+.tv.color-only .tile.on { background: oklch(0.38 0.06 260); }
+.tv.scale .tile.on { transform: scale(1.1); outline-color: white; background: oklch(0.45 0.1 260); box-shadow: 0 calc(20 * var(--px)) calc(40 * var(--px)) oklch(0 0 0 / .5); }
+[data-motion=reduced] .tv.scale .tile.on { transform: none; }
+.tv:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+.arena { position: relative; width: 100%; height: 220px; border-radius: var(--r3); overflow: hidden; background: linear-gradient(oklch(0.3 0.05 260), oklch(0.2 0.04 260)); }
+.enemy { position: absolute; left: 50%; top: 50%; width: 70px; height: 70px; margin: -35px; border-radius: 18px; background: oklch(0.62 0.19 25); cursor: crosshair; display: grid; place-items: center; color: white; font: 800 1.4rem var(--f-display); border: 0; }
+.enemy.flash { filter: brightness(3) saturate(0); }
+.dmg { position: absolute; font: 900 1.4rem var(--f-display); color: oklch(0.9 0.16 90); text-shadow: 0 2px 0 black; pointer-events: none; }
+.juice-row { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.menu-g { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; width: 220px; }
+.menu-g li button { width: 100%; text-align: left; padding: 10px 14px; border-radius: var(--r2); border: 1px solid var(--line); background: var(--raised); color: var(--ink); font: 700 1rem var(--f-display); cursor: pointer; }
+.opt.loud .menu-g li button:hover, .opt.loud .menu-g li button:focus-visible { animation: wob calc(500ms * var(--t)) var(--ease-out); background: var(--accent); color: var(--on-accent); }
+@keyframes wob { 0% { transform: scale(1) rotate(0); } 30% { transform: scale(1.15) rotate(-4deg); } 60% { transform: scale(.95) rotate(3deg); } 100% { transform: scale(1.05) rotate(0); } }
+.opt.calm .menu-g li button:hover, .opt.calm .menu-g li button:focus-visible { background: var(--accent-soft); translate: 4px 0; transition: translate calc(120ms * var(--t)) var(--ease-out), background calc(120ms * var(--t)) ease; }
+[data-motion=reduced] .opt.loud .menu-g li button:hover, [data-motion=reduced] .opt.loud .menu-g li button:focus-visible { animation: none; }
+[data-motion=reduced] .opt.calm .menu-g li button:hover { translate: none; }
+.menu-n { font: 600 .8rem var(--f-mono); color: var(--muted); margin-top: 8px; }
+</style>
+</head>
+<body data-page="games">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Beyond the browser</p>
+    <h1>Games and TV screens</h1>
+    <p class="lede">A television is far away, often cropped at the edges, and driven by a remote or a pad. A game is played for hours, where feedback is the product. Both change the rules for size, safe space, focus and how much motion is right. Every frame below is a real 1920×1080 layout drawn to scale.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+
+  <section class="tech" id="safe" data-short="Title-safe area">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">TV layout</span><h2>Keep the HUD inside title-safe</h2><p>Some TVs still crop the edges of the picture. Toggle overscan and watch what happens to HUD placed at the very edge versus inside the inner 90%.</p></div>
+      <div class="tech-body">
+        <div><div class="tv-wrap"><div class="tv show-safe" id="tv-safe"><div class="inner">
+          <div class="safe action"><span>Action-safe 95%</span></div><div class="safe title"><span style="top:auto;bottom:calc(6 * var(--px))">Title-safe 90%</span></div>
+          <div class="hud tl">Health<div class="bar"><i></i></div></div><div class="hud tr">Score 12 840</div><div class="hud bl">Ammo 24 / 90</div><div class="hud br">Objective: reach the gate</div>
+        </div></div></div>
+        <div class="stage-bar"><div class="seg" role="radiogroup" aria-label="HUD margin"><label><input type="radio" name="m" value="edge"><span>At the edge</span></label><label><input type="radio" name="m" value="safe" checked><span>Inside title-safe</span></label></div><label class="check"><input type="checkbox" id="os"> Overscan TV</label><label class="check"><input type="checkbox" id="sg" checked> Show safe areas</label></div></div>
+        <div class="why"><h3>Why</h3><ul><li><b>Title-safe</b> is the inner 90% of the picture. Xbox's guidance gives it as 1720×1000 at 1080p: 96px in from the sides and 40px from the top and bottom. All text and important UI goes inside it.</li><li><b>Action-safe</b>, the inner 95%, is for anything that may be cut but shouldn't be ugly when it is.</li><li>Let players nudge the HUD inward in settings, because TVs differ.</li></ul><p class="use"><span class="tag">Use on</span> console, TV apps, kiosks, streams and broadcast graphics.</p></div>
+      </div>
+      <script type="text/plain" data-lang="css" data-title="Safe margins as tokens">:root {
+  --title-safe-x: 5vw;   /* 96px at 1920 */
+  --title-safe-y: 5vh;   /* 54px at 1080; Xbox allows 40px */
+}
+.hud { position: fixed; inset: var(--title-safe-y) var(--title-safe-x); }
+/* player setting: pull the HUD further in */
+.hud { inset: calc(var(--title-safe-y) + var(--hud-inset, 0px)) calc(var(--title-safe-x) + var(--hud-inset, 0px)); }</script>
+    </div>
+  </section>
+
+  <section class="tech" id="size" data-short="Text for a couch">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">TV type</span><h2>How big is body text from the couch?</h2><p>The frame below is 1080p drawn at your screen's size. Move the slider and judge at arm's length, then step back two meters.</p></div>
+      <div class="tech-body">
+        <div><div class="tv-wrap"><div class="tv" id="tv-size"><div class="inner" style="padding:5%;display:grid;align-content:center;gap:calc(20 * var(--px))">
+          <div style="font:800 calc(64 * var(--px)) var(--f-display)">Chapter 3: The Lighthouse</div>
+          <div id="body-t" style="font:500 calc(var(--fs,26) * var(--px))/1.5 var(--f-ui);max-width:80%">Follow the coast road north until the fog lifts. The keeper left a lamp burning in the window, and the gate key is under the third stone on the left.</div>
+        </div></div></div>
+        <div class="stage-bar"><label class="field" style="flex:1;min-width:220px">Body size at 1080p: <output id="fs-out" class="out">26px</output><input type="range" id="fs" min="14" max="52" value="26"></label></div><p class="tv-out" id="fs-note"></p></div>
+        <div class="why"><h3>Why</h3><ul><li><b>26px at 1080p</b> is the minimum body text for console and TV (52px at 4K). PC is 18px because the screen is closer.</li><li>Let players scale text to <b>200%</b> without losing anything.</li><li>Lines of 80 characters or fewer, line height 1.5, and a plain font option.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="busy" data-short="Text over scenes">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Clarity</span><h2>Text over a busy scene</h2><p>The same subtitle over the worst part of the picture. Contrast has to be measured against the lowest-contrast spot, not the average.</p></div>
+      <div class="options" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Nothing</figcaption><div class="tv-wrap"><div class="tv busy"><div class="scene-b"></div><div class="cap"><span>Get to the boat before the tide turns.</span></div></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Shadow</figcaption><div class="tv-wrap"><div class="tv busy"><div class="scene-b"></div><div class="cap shadow"><span>Get to the boat before the tide turns.</span></div></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">C</span>Outline</figcaption><div class="tv-wrap"><div class="tv busy"><div class="scene-b"></div><div class="cap outline"><span>Get to the boat before the tide turns.</span></div></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">D</span>Plate, opacity adjustable</figcaption><div class="tv-wrap"><div class="tv busy" id="plate-tv"><div class="scene-b"></div><div class="cap plate"><span>Get to the boat before the tide turns.</span></div></div></div><label class="field" style="margin-top:8px">Background opacity <output id="op-out" class="out">75%</output><input type="range" id="op" min="0" max="100" value="75"></label></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Plate (D)</b> is the only one that guarantees contrast over anything. Default it on for subtitles and let players set the opacity.</li><li><b>Outline (C)</b> for short world-space labels and damage numbers, where a box would hide the scene.</li><li><b>Shadow (B)</b> only over scenes you control, like a dark menu backdrop.</li><li>Never A.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Text over imagery gets a scrim or a plate. In games, offer a solid backing with adjustable opacity (XAG 102).</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="focus10" data-short="10-foot focus">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">TV input</span><h2>Where is the focus, from across the room?</h2><p>Click a frame, then use the left and right arrow keys. On a TV there is no pointer: the focused item is the cursor.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>A slightly lighter tile</figcaption><div class="tv-wrap"><div class="tv color-only" tabindex="0" aria-label="Row with color-only focus. Use left and right arrows" data-row><div class="row10"><div class="tile on">Drama</div><div class="tile">Comedy</div><div class="tile">Nature</div><div class="tile">Sport</div></div></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Scale, ring and lift</figcaption><div class="tv-wrap"><div class="tv scale" tabindex="0" aria-label="Row with scale and ring focus. Use left and right arrows" data-row><div class="row10"><div class="tile on">Drama</div><div class="tile">Comedy</div><div class="tile">Nature</div><div class="tile">Sport</div></div></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>B</b> on any 10-foot screen: combine two or more of scale, a thick ring, inversion and a shadow. Color alone fails at a distance and for color-blind players.</li><li>Move fast (about 150 to 200ms) so held arrows don't lag behind the remote.</li><li>One axis moves between rows, the other within a row, and Back always has a quick way home.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Focus must be obvious without color, and never hidden by motion.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="juice" data-short="Game feel">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Frequency</span><h2>Where motion should be loud, and where it shouldn't</h2><p>An app's rule is "the more often you see it, the less it should move". In a game the hit is the product, so it earns a lot. The menu you open 200 times still doesn't.</p></div>
+      <div class="options">
+        <figure class="opt"><figcaption><span class="letter">A</span>Hit feedback: turn each part on</figcaption><div class="stage top" style="display:grid;gap:10px"><div class="arena" id="arena"><button class="enemy" id="enemy" type="button" aria-label="Hit the target">!</button></div>
+          <div class="juice-row"><label class="check"><input type="checkbox" data-j="flash" checked> Flash</label><label class="check"><input type="checkbox" data-j="shake" checked> Shake</label><label class="check"><input type="checkbox" data-j="stop" checked> Hitstop 60ms</label><label class="check"><input type="checkbox" data-j="num" checked> Damage number</label><label class="check"><input type="checkbox" data-j="squash" checked> Squash</label></div></div></figure>
+        <figure class="opt loud bad"><figcaption><span class="letter">B</span>Menu with the same energy</figcaption><div class="stage"><div><ul class="menu-g"><li><button type="button">Continue</button></li><li><button type="button">Inventory</button></li><li><button type="button">Map</button></li><li><button type="button">Settings</button></li></ul></div></div></figure>
+        <figure class="opt calm"><figcaption><span class="letter">C</span>Menu, quick and quiet</figcaption><div class="stage"><div><ul class="menu-g"><li><button type="button">Continue</button></li><li><button type="button">Inventory</button></li><li><button type="button">Map</button></li><li><button type="button">Settings</button></li></ul></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Juice (A)</b> on the core loop: hits, pickups, level-ups. Stack small effects that each last under 150ms, and let the camera shake be turned down in settings.</li><li><b>Calm (C)</b> on menus, inventories and anything opened many times a session. Players are trying to get back to the game.</li><li><b>B</b> looks fun once and tiring by the tenth time.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>The frequency gate still applies inside a game, but to each surface on its own. Shake and flash need a setting to reduce or turn them off, and flashes stay under 3 a second.</p></div>
+      </div>
+      <script type="text/plain" data-lang="js" data-title="A hit, in layers">async function hit(target, dmg) {
+  flash(target, 60);                      // white for a few frames
+  await hitstop(60);                      // freeze the world briefly
+  shake(camera, { amp: settings.shake * 8, ms: 140 });
+  squash(target, { x: 1.2, y: 0.8, spring: '0.3s, bounce 0.4' });
+  floatNumber(target, dmg, { rise: 40, ms: 600 });
+}</script>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  /* safe areas */
+  const tvS = document.getElementById('tv-safe');
+  const setM = () => { const v = document.querySelector('input[name=m]:checked').value; tvS.style.setProperty('--m', v === 'edge' ? 'calc(12 * var(--px))' : '5%'); };
+  document.querySelectorAll('input[name=m]').forEach(r => r.addEventListener('change', setM)); setM();
+  document.getElementById('os').addEventListener('change', e => tvS.classList.toggle('overscan', e.target.checked));
+  document.getElementById('sg').addEventListener('change', e => tvS.classList.toggle('show-safe', e.target.checked));
+
+  /* text size */
+  const fs = document.getElementById('fs'), tvz = document.getElementById('tv-size');
+  const setFs = () => { const v = +fs.value; tvz.style.setProperty('--fs', v); document.getElementById('fs-out').textContent = v + 'px';
+    document.getElementById('fs-note').textContent = v < 18 ? 'Too small even for a PC monitor.' : v < 26 ? 'Fine for PC at desk distance (18px minimum), too small for a TV.' : v < 52 ? 'Meets the console and TV minimum of 26px at 1080p.' : 'Large text at 52px: 3:1 contrast is enough at this size.'; };
+  fs.addEventListener('input', setFs); setFs();
+
+  /* plate opacity */
+  const op = document.getElementById('op');
+  op.addEventListener('input', () => { document.getElementById('plate-tv').style.setProperty('--op', op.value / 100); document.getElementById('op-out').textContent = op.value + '%'; });
+
+  /* 10-foot rows */
+  document.querySelectorAll('[data-row]').forEach(tv => {
+    const tiles = [...tv.querySelectorAll('.tile')]; let i = 0;
+    tv.addEventListener('keydown', e => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault();
+      i = Math.max(0, Math.min(tiles.length - 1, i + d)); tiles.forEach((t, k) => t.classList.toggle('on', k === i)); C.say(tiles[i].textContent);
+    });
+  });
+
+  /* juice */
+  const enemy = document.getElementById('enemy'), arena = document.getElementById('arena');
+  const on = k => document.querySelector(`[data-j=${k}]`).checked;
+  enemy.addEventListener('click', async e => {
+    const dmg = 20 + Math.floor(Math.random() * 30);
+    if (on('flash') && !C.reduced()) { enemy.classList.add('flash'); setTimeout(() => enemy.classList.remove('flash'), 60 * C.t()); }
+    if (on('stop')) await new Promise(r => setTimeout(r, 60 * C.t()));
+    if (on('shake') && !C.reduced()) arena.animate([0, 1, 2, 3, 4, 5].map(k => ({ transform: k === 5 ? 'none' : `translate(${(Math.random() - .5) * 12}px, ${(Math.random() - .5) * 8}px)` })), { duration: 140 * C.t() });
+    if (on('squash')) C.animate(enemy, [{ transform: 'scale(1.25, .8)' }, { transform: 'scale(1)' }], { duration: C.spring(0.3, 0.4).settle, easing: C.spring(0.3, 0.4).linear });
+    if (on('num')) {
+      const n = document.createElement('span'); n.className = 'dmg'; n.textContent = dmg; n.setAttribute('aria-hidden', 'true');
+      n.style.left = `calc(50% + ${(Math.random() - .5) * 60}px)`; n.style.top = 'calc(50% - 50px)'; arena.append(n);
+      C.animate(n, [{ transform: 'translateY(0) scale(.6)', opacity: 0 }, { transform: 'translateY(-10px) scale(1.2)', opacity: 1, offset: .2 }, { transform: 'translateY(-40px) scale(1)', opacity: 0 }], { duration: 600 }).finished.then(() => n.remove());
+    }
+    C.say(`Hit for ${dmg}`);
+  });
+}
+</script>
+</body>
+</html>

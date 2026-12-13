@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Typography, Conjectur</title>
+<meta name="claude:search" content="Live typography techniques: a type scale with a ratio slider, fluid type with clamp inside a resizable box, balanced headings and pretty paragraphs compared, tabular numbers on a ticking timer, weight contrast, system font stacks with character, and minimum text sizes for web, phone, PC games and TV. Why and code for each.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.ts { width: 100%; display: grid; gap: 4px; }
+.ts div { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); align-items: baseline; gap: 12px; }
+.ts span { font: 12px var(--f-mono); color: var(--muted); }
+.ts b { font-family: var(--f-display); font-weight: 700; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: font-size var(--dur-base) var(--ease-out); }
+.fluid-box { container-type: inline-size; resize: horizontal; overflow: hidden; width: 100%; min-width: 240px; max-width: 100%; border: 2px dashed var(--line-2); border-radius: var(--r3); padding: 16px; }
+.fluid-h { margin: 0; font-family: var(--f-display); font-weight: 800; font-stretch: 110%; line-height: 1.05; letter-spacing: -.02em; font-size: clamp(1.6rem, 1rem + 4.5cqi, 4rem); text-wrap: balance; }
+.fluid-read { font: 12px var(--f-mono); color: var(--muted); margin-top: 8px; }
+.hl { font-family: var(--f-display); font-weight: 750; font-size: 1.55rem; line-height: 1.15; margin: 0; width: 100%; max-width: 21ch; }
+.hl.bal { text-wrap: balance; }
+.hl.nobal { text-wrap: wrap; }
+.para { margin: 0; max-width: 34ch; font-size: .98rem; }
+.para.pr { text-wrap: pretty; }
+.para.nopr { text-wrap: wrap; }
+.timer { font-family: var(--f-display); font-size: clamp(2.4rem, 2rem + 2vw, 3.4rem); font-weight: 700; font-stretch: 100%; letter-spacing: -.01em; }
+.timer.tab { font-variant-numeric: tabular-nums; }
+.timer.prop { font-variant-numeric: proportional-nums; }
+.timer-wrap { display: grid; justify-items: start; gap: 4px; }
+.timer-wrap small { color: var(--muted); }
+.wt { display: grid; gap: 4px; }
+.wt h4 { margin: 0; font-family: var(--f-display); font-size: 1.4rem; }
+.wt p { margin: 0; color: var(--muted); }
+.stacks { width: 100%; display: grid; gap: 14px; }
+.stacks div { display: grid; gap: 2px; }
+.stacks span { font: 12px var(--f-mono); color: var(--muted); }
+.stacks b { font-size: 1.45rem; font-weight: 700; line-height: 1.2; }
+.minsize { width: 100%; display: grid; gap: 12px; }
+.screen { position: relative; border-radius: var(--r3); background: var(--hero); color: var(--hero-ink); padding: 18px; overflow: hidden; }
+.screen .lbl { color: var(--hero-muted); font: 12px var(--f-mono); }
+.screen p { margin: 6px 0 0; line-height: 1.4; }
+.ruler { display: flex; gap: 6px; align-items: end; flex-wrap: wrap; }
+.ruler div { display: grid; justify-items: center; gap: 4px; font: 12px var(--f-mono); color: var(--muted); }
+.ruler i { display: block; width: 46px; background: var(--accent); border-radius: 3px 3px 0 0; }
+.ruler .now i { background: var(--teal); }
+.quote-demo { font-size: 1.3rem; line-height: 1.5; margin: 0; }
+.track-demo { display: grid; gap: 14px; justify-items: start; }
+.big-tight { font-family: var(--f-display); font-weight: 800; font-size: 2.6rem; line-height: 1; margin: 0; }
+.small-caps { font-size: .75rem; font-weight: 700; text-transform: uppercase; margin: 0; }
+</style>
+</head>
+<body data-page="type">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Skill §3</p>
+    <h1>Typography</h1>
+    <p class="lede">Most of an interface is words. A short scale, sizes that flow with the screen, lines that break well, numbers that hold still, and a minimum size that depends on how far away the reader sits.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+
+  <section class="tech" id="scale" data-short="Type scale">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§3 Scale</span><h2>A short scale with a ratio that fits the mode</h2><p>About 1.2–1.25 for product UI, 1.333–1.5 for marketing and editorial. Five to seven steps in total.</p></div>
+      <div class="tech-body">
+        <div><div class="stage top"><div class="ts" id="ts"></div></div>
+          <div class="stage-bar"><label class="field" style="flex:1"><span>Ratio <b class="out" id="r-out">1.25</b></span><input type="range" id="ratio" min="1.125" max="1.5" step="0.005" value="1.25"></label></div></div>
+        <div class="why"><h3>Why</h3>
+          <p>A ratio makes every size related to the others, so hierarchy reads as deliberate. Small ratios keep dense screens calm; large ones give marketing pages drama. Fewer sizes means each one has a job.</p>
+          <div class="use"><p><b>Operate surfaces:</b> 1.2 or 1.25. <b>Persuade and Read:</b> 1.333 to 1.5.</p><p><b>Avoid:</b> ten sizes that differ by one pixel.</p></div></div>
+      </div>
+      <script type="text/plain" data-lang="css">
+        :root {                    /* 16px base, ratio 1.25 */
+          --text-sm: 0.8rem;  --text-base: 1rem;   --text-lg: 1.25rem;
+          --text-xl: 1.563rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+        }
+        body { font-size: var(--text-base); line-height: 1.5; }
+        h1, h2, h3 { line-height: 1.1; }
+      </script>
+    </div>
+  </section>
+
+  <section class="tech" id="fluid" data-short="Fluid type">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§3 Fluid type</span><h2>Sizes that flow between a floor and a ceiling</h2><p>Drag the box's corner. The headline grows with the space, stops at its limits, and stays zoomable.</p></div>
+      <div class="tech-body">
+        <div><div class="stage top"><div class="fluid-box" id="fb"><p class="fluid-h" id="fh">The last ferry leaves before dark</p><p class="fluid-read" id="fr"></p></div></div></div>
+        <div class="why"><h3>Why</h3>
+          <p><code>clamp()</code> replaces a pile of breakpoints with one line. The bounds are in rem so browser text-size settings still apply, and keeping the maximum within 2.5× the minimum means 200% zoom still enlarges text (WCAG 1.4.4). A size made only of <code>vw</code> ignores zoom completely.</p>
+          <div class="use"><p><b>Use for:</b> headings and display text. Body text can stay fixed at 16–19px.</p><p><b>Here</b> the demo uses <code>cqi</code> (container width) so you can try it without resizing the window.</p></div></div>
+      </div>
+      <script type="text/plain" data-lang="css">
+        h1 { font-size: clamp(2rem, 1.2rem + 3.5vw, 4.5rem); line-height: 1.05;
+             text-wrap: balance; letter-spacing: -0.02em; }
+        /* inside a component: size from its container instead */
+        .card { container-type: inline-size; }
+        .card h2 { font-size: clamp(1.25rem, 1rem + 2cqi, 2rem); }
+      </script>
+    </div>
+  </section>
+
+  <section class="tech compare" id="wrap" data-short="Balance and pretty">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§3, §9 Platform</span><h2>Line breaks that look set by hand</h2><p>Same text, same width. Only the wrapping rule differs.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Default wrapping</figcaption><div class="stage top" style="display:grid;gap:16px"><h3 class="hl nobal">Crossing times change for the winter season this weekend</h3><p class="para nopr">From Saturday the first boat leaves at eight, and the evening sailings stop at six until the clocks go forward in spring again.</p></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>balance on headings, pretty on text</figcaption><div class="stage top" style="display:grid;gap:16px"><h3 class="hl bal">Crossing times change for the winter season this weekend</h3><p class="para pr">From Saturday the first boat leaves at eight, and the evening sailings stop at six until the clocks go forward in spring again.</p></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>balance</b> on headings, captions and short centered text: it evens out line lengths so no line is a stub. It only works on a few lines, by design.</li><li><b>pretty</b> on paragraphs: it avoids a single word alone on the last line. It costs a little layout time, so use it on reading text, not on thousands of table cells.</li><li><b>Default</b> for anything that updates as the user types, where lines jumping around would distract.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p><code>text-wrap: balance</code> on headings is safe everywhere. <code>pretty</code> is an enhancement (no Firefox yet), so it can't carry anything important.</p></div>
+      </div>
+      <script type="text/plain" data-lang="css">
+        h1, h2, h3, figcaption { text-wrap: balance; }
+        p, li { text-wrap: pretty; }
+      </script>
+    </div>
+  </section>
+
+  <section class="tech compare" id="tabular" data-short="Tabular numbers">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§3 Details</span><h2>Numbers that hold still</h2><p>Both timers are ticking. In proportional figures a 1 is narrower than an 8, so the whole line shuffles every tenth of a second.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Proportional figures</figcaption><div class="stage"><div class="timer-wrap"><div class="timer prop" data-timer>00:00.0</div><small>Watch the colon jump</small></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>tabular-nums</figcaption><div class="stage"><div class="timer-wrap"><div class="timer tab" data-timer>00:00.0</div><small>Every digit has the same width</small></div></div></figure>
+      </div>
+      <div class="stage-bar"><button class="btn sm" id="tpause" type="button" aria-pressed="false">Pause timers</button><span class="hint">Anything that moves on its own for more than 5 seconds gets a pause control (§6.13)</span></div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Tabular</b> for timers, counters, prices in columns, tables, scores and anything that changes or lines up.</li><li><b>Proportional</b> for numbers inside running text (a year, a page count), where even spacing looks better and nothing moves.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Tabular numbers for tables, prices, timers and counters, right-aligned in columns.</p></div>
+      </div>
+      <script type="text/plain" data-lang="css">
+        .timer, td.num, .price, .score { font-variant-numeric: tabular-nums; }
+        td.num { text-align: right; }
+      </script>
+    </div>
+  </section>
+
+  <section class="tech compare" id="weight" data-short="Weight contrast">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§3 Pairing</span><h2>Real weight contrast</h2><p>One family can carry a whole interface if the weights are far enough apart.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>400 and 500</figcaption><div class="stage"><div class="wt"><h4 style="font-weight:500">Harbour pilot</h4><p style="font-weight:400;color:var(--ink)">Guides ships through the inner channel.</p></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>400 and 750</figcaption><div class="stage"><div class="wt"><h4 style="font-weight:750">Harbour pilot</h4><p style="font-weight:400">Guides ships through the inner channel.</p></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>B:</b> a step of about 300 in weight (400 vs 700) reads as a decision. 400 vs 500 reads as a mistake.</li><li>Light and thin weights are for large display sizes only, never body text.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>A display face with character plus a quiet text face, or one variable family with real weight contrast. Max two families.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="stacks" data-short="System stacks">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§3 No web fonts</span><h2>System font stacks with character</h2><p>Offline, single file, strict security policy: you still have more than plain sans.</p></div>
+      <div class="tech-body">
+        <div class="stage top"><div class="stacks">
+          <div><span>ui-serif, Charter, "Iowan Old Style", Georgia, serif</span><b style="font-family:ui-serif,Charter,'Iowan Old Style',Georgia,serif">The almanac of tides</b></div>
+          <div><span>ui-rounded, "SF Pro Rounded", system-ui</span><b style="font-family:ui-rounded,'SF Pro Rounded',system-ui">Ready when you are</b></div>
+          <div><span>ui-monospace, "SF Mono", Menlo, monospace</span><b style="font-family:ui-monospace,'SF Mono',Menlo,monospace;font-variant-numeric:tabular-nums">07:40  212 / 240</b></div>
+          <div><span>system-ui (the reflex choice)</span><b style="font-family:system-ui">The almanac of tides</b></div>
+        </div></div>
+        <div class="why"><h3>Why</h3>
+          <p>Each <code>ui-*</code> keyword asks the operating system for its own serif, rounded or mono face, so you get a designed font without downloading anything. Where one isn't available the next name in the stack takes over. Weight, size and tracking carry the rest of the personality.</p>
+          <div class="use"><p><b>What you see depends on your system:</b> on Apple devices all four lines differ; elsewhere some fall back.</p></div></div>
+      </div>
+      <script type="text/plain" data-lang="css">
+        :root {
+          --font-serif: ui-serif, Charter, "Iowan Old Style", Georgia, serif;
+          --font-round: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+          --font-mono:  ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        }
+      </script>
+    </div>
+  </section>
+
+  <section class="tech" id="tracking" data-short="Tracking and characters">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§3 Details</span><h2>Tighten big type, loosen small caps, use real characters</h2></div>
+      <div class="tech-body">
+        <div class="stage top"><div class="track-demo">
+          <p class="big-tight" style="letter-spacing:0">Tide tables</p>
+          <p class="big-tight" style="letter-spacing:-.03em">Tide tables</p>
+          <p class="small-caps" style="letter-spacing:0">Next departure</p>
+          <p class="small-caps" style="letter-spacing:.08em">Next departure</p>
+          <p class="quote-demo">"It's 5-10 minutes..." <span style="color:var(--muted)">vs</span> “It’s 5–10 minutes…”</p>
+        </div></div>
+        <div class="why"><h3>Why</h3>
+          <p>Fonts are spaced for reading sizes. At display sizes the gaps look too wide, so pull them in (−0.02 to −0.03em). Small all-caps labels look cramped, so open them up (about +0.06 to +0.1em). Curly quotes, real apostrophes, en dashes for ranges and a single ellipsis character are the difference between typeset and typed.</p>
+          <div class="use"><p><b>Use sparingly:</b> the skill lists tracked all-caps eyebrows on every section as an anti-pattern. One per screen at most.</p></div></div>
+      </div>
+      <script type="text/plain" data-lang="css">
+        .display { letter-spacing: -0.025em; }
+        .label-caps { text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.08em; }
+      </script>
+    </div>
+  </section>
+
+  <section class="tech" id="min-size" data-short="Size by medium">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§3 Body size, and media research</span><h2>The minimum body size depends on distance</h2><p>Pick the medium. What counts as readable changes with how far the screen is from the eye.</p></div>
+      <div class="variants" data-label="Medium">
+        <div data-variant="Web">
+          <div class="tech-body"><div class="stage top"><div class="minsize"><div class="screen"><span class="lbl">Desktop browser, ~60cm away</span><p style="font-size:16px">16px body text. The ferry leaves the north quay at twenty to eight.</p></div></div></div>
+          <div class="why"><p><b>16px minimum</b> on the web, line height 1.5. GOV.UK uses 19px. Inputs are at least 16px on phones so iOS doesn't zoom the page when they get focus.</p></div></div>
+        </div>
+        <div data-variant="Phone">
+          <div class="tech-body"><div class="stage top"><div class="minsize"><div class="screen" style="max-width:340px"><span class="lbl">Phone, ~30cm away</span><p style="font-size:17px">17px body text matches iOS. The ferry leaves the north quay at twenty to eight.</p></div></div></div>
+          <div class="why"><p><b>17px</b> matches the iOS default body size. Held closer than a monitor but with a smaller, sharper screen, phone text sits at or a touch above web size.</p></div></div>
+        </div>
+        <div data-variant="PC game">
+          <div class="tech-body"><div class="stage top"><div class="minsize"><div class="screen"><span class="lbl">PC or VR game at 1080p</span><p style="font-size:18px">18px minimum. Shields at 40%. Dock at the station to repair.</p></div></div></div>
+          <div class="why"><p><b>18px at 1080p</b> (36px at 4K) is the Xbox Accessibility Guidelines' minimum default for PC and VR (XAG 101). Players should be able to scale it to 200%, and a non-stylized font option should exist alongside any themed one.</p></div></div>
+        </div>
+        <div data-variant="TV and console">
+          <div class="tech-body"><div class="stage top"><div class="minsize"><div class="screen"><span class="lbl">Console on a TV, ~3m away, at 1080p</span><p style="font-size:26px;line-height:1.35">26px minimum. Shields at 40%.</p></div></div></div>
+          <div class="why"><p><b>26px at 1080p</b> (52px at 4K) is the XAG 101 minimum for console. TV design guides start body text around 24px against 16–18px on the web. This box shows 26 CSS pixels, so on a laptop it looks big; on a TV across the room it is the smallest that stays readable.</p></div></div>
+        </div>
+        <div data-variant="Print">
+          <div class="tech-body"><div class="stage top"><div class="minsize"><div class="screen" style="background:oklch(97% .01 90);color:oklch(20% .01 90)"><span class="lbl" style="color:oklch(40% .01 90)">Label held in the hand</span><p style="font-size:13px;font-family:ui-serif,Georgia,serif">Print is set in points (1pt = 1/72 inch). The U.S. Nutrition Facts panel sets its floors in law: 6pt for some lines, 8pt for others, 16pt for the word Calories and 22pt for the number.</p></div></div></div>
+          <div class="why"><p><b>Points, not pixels.</b> A regulated food label is a useful floor: 21 CFR 101.9 asks for 6pt minimum on some lines and 8pt on others, at least 1pt of leading, letters that never touch, and no reverse type for emphasis. Magazine body text usually sits well above those floors. See <a href="print.html">Print, packaging and signage</a>.</p></div></div>
+        </div>
+        <div data-variant="Billboard">
+          <div class="tech-body"><div class="stage top"><div class="minsize"><div class="screen" style="padding:10px 18px"><span class="lbl">Highway bulletin, 500–600ft away, about 7 seconds to read</span><p style="font-size:clamp(28px,6vw,52px);font-family:var(--f-display);font-weight:800;line-height:1">Ferry. Exit 9.</p></div></div></div>
+          <div class="why"><p><b>Size follows distance.</b> Oregon DOT's billboard guide pairs 20–24 inch letters with 500–600ft, about 7 seconds of viewing, and 9 words or fewer. There is no body text on a billboard. See <a href="print.html#billboard">the distance calculator</a>.</p></div></div>
+        </div>
+        <div data-variant="Film subtitles">
+          <div class="tech-body"><div class="stage top"><div class="minsize"><div class="screen" style="background:oklch(15% .02 230);text-align:center;padding:40px 18px 16px"><span class="lbl" style="position:absolute;left:18px;top:12px">16:9 frame</span><p style="font-size:clamp(15px,2.4vw,22px);text-shadow:0 1px 2px #000,0 0 6px #000">The last boat leaves at six.<br>After that, we swim.</p></div></div></div>
+          <div class="why"><p><b>Size is relative to the frame</b>, set so 42 characters fit across the picture, two lines at most, read at up to 20 characters a second for adults and 17 for children (Netflix English timed text guide). See <a href="film.html">Film, titles and subtitles</a>.</p></div></div>
+        </div>
+      </div>
+      <div class="stage-bar"><div class="ruler" aria-hidden="true"><div><i style="height:32px"></i>16</div><div><i style="height:34px"></i>17</div><div><i style="height:36px"></i>18</div><div class="now"><i style="height:52px"></i>26</div></div><span class="hint">Minimum body size in px at 1080p</span></div>
+      <script type="text/plain" data-lang="css">
+        :root { --body: 16px; }                         /* web */
+        @media (pointer: coarse) { :root { --body: 17px; } }
+        [data-platform=pc-game] { --body: 18px; }        /* at 1080p; scale with resolution */
+        [data-platform=tv]      { --body: 26px; }        /* XAG 101 console minimum */
+        body { font-size: calc(var(--body) * var(--user-text-scale, 1)); } /* let players go to 200% */
+      </script>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  const ts = document.getElementById('ts'), rIn = document.getElementById('ratio');
+  const names = ['Caption', 'Body', 'Large', 'Heading 3', 'Heading 2', 'Heading 1', 'Display'];
+  const draw = () => { const r = +rIn.value; document.getElementById('r-out').textContent = r.toFixed(3) + (r <= 1.25 ? ', product UI' : r >= 1.333 ? ', marketing or editorial' : ''); ts.innerHTML = names.map((n, i) => { const px = 16 * r ** (i - 1); return `<div><span>${px.toFixed(1)}px</span><b style="font-size:${px}px">${n}</b></div>`; }).join(''); };
+  rIn.addEventListener('input', draw); draw();
+
+  const fb = document.getElementById('fb'), fh = document.getElementById('fh'), fr = document.getElementById('fr');
+  new ResizeObserver(() => { fr.textContent = `Box ${Math.round(fb.clientWidth)}px wide, headline ${parseFloat(getComputedStyle(fh).fontSize).toFixed(1)}px`; }).observe(fb);
+
+  const timers = document.querySelectorAll('[data-timer]'); const t0 = performance.now();
+  let raf; const tick = now => { const s = (now - t0) / 1000; const txt = `${String(Math.floor(s / 60)).padStart(2, '0')}:${(s % 60).toFixed(1).padStart(4, '0')}`; timers.forEach(t => t.textContent = txt); raf = setTimeout(() => tick(performance.now()), 100); };
+  tick(t0);
+  const tp = document.getElementById('tpause'); let paused = false;
+  tp.addEventListener('click', () => { paused = !paused; tp.setAttribute('aria-pressed', paused); tp.textContent = paused ? 'Resume timers' : 'Pause timers'; paused ? clearTimeout(raf) : tick(performance.now()); });
+}
+</script>
+</body>
+</html>

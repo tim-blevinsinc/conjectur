@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Micro-interactions, Conjectur</title>
+<meta name="claude:search" content="Live micro-interaction recipes: press feedback with an adjustable scale, card hover that lifts without moving neighbors, a spring switch and a drawn checkbox tick, tooltip delay groups, a toast stack that pauses on hover and swipes away, rolling digits, hold to confirm, and loaders that wait before showing.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.press-btn { transition: transform calc(100ms * var(--t)) var(--ease-out), background-color calc(150ms * var(--t)) ease; }
+.press-btn:active { transform: scale(var(--press, .97)); }
+[data-motion=reduced] .press-btn:active { transform: none; filter: brightness(.92); }
+
+.cards3 { display: flex; gap: 10px; flex-wrap: wrap; width: 100%; }
+.hcard { flex: 1 1 110px; padding: 14px; border-radius: var(--r3); background: var(--raised); border: 1px solid var(--line); font-size: .9rem; min-height: 90px; }
+.hcard b { display: block; font-family: var(--f-display); font-size: 1.05rem; }
+.lift .hcard { transition: translate calc(220ms * var(--t)) var(--ease-out), box-shadow calc(220ms * var(--t)) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .lift .hcard:hover { translate: 0 -3px; box-shadow: var(--shadow-3); }
+  .shift .hcard:hover { margin: -4px; padding: 18px; font-weight: 700; border-width: 2px; }
+}
+[data-motion=reduced] .lift .hcard:hover { translate: none; }
+
+.switch { --w: 52px; width: var(--w); height: 32px; border-radius: 999px; border: 0; padding: 3px; background: var(--line-2); cursor: pointer; transition: background-color calc(180ms * var(--t)) ease; display: inline-flex; }
+.switch .thumb { width: 26px; height: 26px; border-radius: 50%; background: white; box-shadow: var(--shadow-1); transition: translate calc(320ms * var(--t)) var(--spring-snappy); }
+.switch[aria-checked=true] { background: var(--teal); }
+.switch[aria-checked=true] .thumb { translate: 20px 0; }
+.tickbox { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; }
+.tickbox input { position: absolute; opacity: 0; width: 24px; height: 24px; margin: 0; }
+.tickbox svg { width: 24px; height: 24px; border-radius: 6px; border: 2px solid var(--line-2); background: var(--raised); transition: background-color calc(120ms * var(--t)) ease, border-color calc(120ms * var(--t)) ease; }
+.tickbox path { fill: none; stroke: white; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset calc(160ms * var(--t)) var(--ease-out) calc(40ms * var(--t)); }
+.tickbox input:checked + svg { background: var(--teal); border-color: var(--teal); }
+.tickbox input:checked + svg path { stroke-dashoffset: 0; }
+.tickbox input:focus-visible + svg { outline: 2px solid var(--focus); outline-offset: 2px; }
+[data-motion=reduced] .switch .thumb, [data-motion=reduced] .tickbox path { transition-duration: 1ms; transition-delay: 0s; }
+
+.toolbar { display: flex; gap: 4px; padding: 6px; border-radius: var(--r3); background: var(--raised); border: 1px solid var(--line); position: relative; }
+.toolbar button { width: 40px; height: 40px; border: 0; border-radius: 8px; background: none; display: grid; place-items: center; cursor: pointer; color: var(--ink); }
+.toolbar button:hover, .toolbar button:focus-visible { background: var(--paper-2); }
+.toolbar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.tip { position: absolute; top: calc(100% + 6px); padding: 5px 9px; border-radius: 6px; background: var(--ink); color: var(--paper); font-size: .8rem; white-space: nowrap; pointer-events: none; translate: -50% 0; }
+
+.toast-stage { position: relative; width: 100%; height: 230px; overflow: hidden; border-radius: var(--r2); }
+.tstack { position: absolute; inset: auto 0 12px 0; display: grid; justify-items: center; }
+.ts { grid-area: 1 / 1; width: min(90%, 300px); padding: 12px 14px; border-radius: var(--r3); background: var(--ink); color: var(--paper); box-shadow: var(--shadow-3); font-size: .9rem; display: grid; gap: 6px; touch-action: pan-y; cursor: grab; transition: translate calc(300ms * var(--t)) var(--ease-out), scale calc(300ms * var(--t)) var(--ease-out), opacity calc(300ms * var(--t)) var(--ease-out); }
+.ts .bar { height: 3px; border-radius: 2px; background: color-mix(in oklch, var(--paper) 30%, transparent); overflow: hidden; }
+.ts .bar i { display: block; height: 100%; background: var(--paper); transform-origin: left; }
+.ts.dragging { transition: none; cursor: grabbing; }
+[data-motion=reduced] .ts { transition: opacity calc(130ms * var(--t)) ease; }
+
+.price { font: 800 clamp(2.2rem, 6vw, 3.4rem) var(--f-display); font-variant-numeric: tabular-nums; display: inline-flex; overflow: hidden; line-height: 1.1; }
+.digit { display: inline-block; height: 1.1em; overflow: hidden; }
+.digit span { display: block; }
+
+.hold { position: relative; overflow: hidden; min-width: 200px; }
+.hold .fill { position: absolute; inset: 0; background: color-mix(in oklch, var(--bad) 35%, transparent); transform-origin: left; scale: 0 1; }
+.hold span { position: relative; }
+
+.load-box { width: 100%; min-height: 120px; display: grid; place-items: center; border-radius: var(--r2); background: var(--paper); }
+.spin { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--line-2); border-top-color: var(--accent); animation: spin calc(700ms * var(--t)) linear infinite; }
+@keyframes spin { to { rotate: 1turn; } }
+[data-motion=reduced] .spin { animation-duration: 2s; }
+.flashes { font: 600 .8rem var(--f-mono); color: var(--muted); }
+</style>
+</head>
+<body data-page="micro">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Skill §6.6</p>
+    <h1>Micro-interactions</h1>
+    <p class="lede">Small responses to small actions. Each one is quick, and each one is the difference between a control that feels alive and one that feels painted on.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+
+  <section class="tech" id="press" data-short="Press">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.6 Press</span><h2>Press feedback</h2><p>Hold the button down. Drag the slider to feel where the scale stops being responsive and starts being cartoonish.</p></div>
+      <div class="tech-body">
+        <div><div class="stage"><button class="btn primary press-btn" id="press-btn" type="button" style="font-size:1.05rem;padding-inline:28px">Book crossing</button></div>
+          <div class="stage-bar"><label class="field" style="flex:1"><span>Pressed scale <b class="out" id="press-out">0.97</b></span><input type="range" id="press-r" min="0.85" max="1" step="0.01" value="0.97"></label></div></div>
+        <div class="why"><h3>Why</h3><p>A press should register within a frame or two. Scaling by 0.95–0.98 on <code>:active</code> reads as a physical push; 1 feels dead, below about 0.93 the button looks like it is collapsing. Under reduced motion this site darkens the button instead of moving it.</p></div>
+      </div>
+      <script type="text/plain" data-lang="css">
+        .btn { transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-fast) ease; }
+        .btn:active { transform: scale(.97); }
+      </script>
+    </div>
+  </section>
+
+  <section class="tech compare" id="hover" data-short="Hover without shift">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.6 Hover</span><h2>Hover that lifts, or hover that shoves</h2><p>Move the pointer across each row of cards. Only one leaves its neighbors alone. (Hover only shows with a mouse or trackpad.)</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Padding, border and weight change</figcaption><div class="stage"><div class="cards3 shift"><div class="hcard"><b>Bergen</b>Fri 07:10</div><div class="hcard"><b>Ålesund</b>Fri 09:25</div><div class="hcard"><b>Bodø</b>Sat 11:40</div></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Translate and shadow</figcaption><div class="stage"><div class="cards3 lift"><div class="hcard"><b>Bergen</b>Fri 07:10</div><div class="hcard"><b>Ålesund</b>Fri 09:25</div><div class="hcard"><b>Bodø</b>Sat 11:40</div></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Transform and shadow (B)</b> always. They never touch layout, so nothing else moves and nothing reflows.</li><li><b>A</b> is never right: changing weight, padding or borders on hover makes text rewrap and neighbors jump.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Hover must never move neighbors or change font weight. Gate hover effects behind <code>(hover: hover) and (pointer: fine)</code> so touch screens don't get stuck hovers.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="toggles" data-short="Switch and tick">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.6 Toggles</span><h2>A spring switch and a drawn tick</h2><p>The switch thumb lands with a hint of overshoot; the tick draws itself after a 40ms pause so the box fills first.</p></div>
+      <div class="tech-body">
+        <div class="stage"><div style="display:grid;gap:18px;justify-items:start">
+          <label class="row" style="gap:12px;font-weight:600"><button class="switch" role="switch" aria-checked="false" id="sw" type="button" aria-labelledby="sw-l"><span class="thumb"></span></button><span id="sw-l">Notify me before departure</span></label>
+          <label class="tickbox"><input type="checkbox"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M6 12.5l4 4 8-9"/></svg>Bike space</label>
+          <label class="tickbox"><input type="checkbox"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M6 12.5l4 4 8-9"/></svg>Window seat</label>
+        </div></div>
+        <div class="why"><h3>Why</h3><p>Toggles are pressed often, so the motion is short. A small spring on the thumb makes it feel physical; drawing the tick confirms that the box is now on, which color alone would not.</p></div>
+      </div>
+      <script type="text/plain" data-lang="css">
+        .switch .thumb { transition: translate 180ms var(--spring-snappy); }
+        .switch[aria-checked="true"] .thumb { translate: 20px 0; }
+        .tick path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 160ms var(--ease-out) 40ms; }
+        input:checked + svg .tick path { stroke-dashoffset: 0; }   /* <path pathLength="1"> */
+      </script>
+    </div>
+  </section>
+
+  <section class="tech compare" id="tooltips" data-short="Tooltip delay group">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.6 Tooltips</span><h2>Tooltip timing</h2><p>Sweep the pointer along each toolbar, or tab through it.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Instant, every time</figcaption><div class="stage"><div class="toolbar" data-tips="naive"></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>First waits 600ms, neighbors are instant</figcaption><div class="stage"><div class="toolbar" data-tips="group"></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Delay group (B)</b> for icon toolbars: a pointer passing over on its way somewhere doesn't spray labels, but once someone is exploring, each label appears at once.</li><li><b>Instant (A)</b> only for keyboard focus, where moving focus is itself a request to know what this is.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>About 500–700ms for the first tooltip, then instant with no animation while moving between neighbors for about 300ms.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="toasts" data-short="Toast stack">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.6 Toasts</span><h2>A toast stack that behaves</h2><p>Add a few quickly. Hover or focus the stack to pause every timer; drag a toast sideways to dismiss it.</p></div>
+      <div class="tech-body">
+        <div><div class="stage top"><div class="toast-stage" id="toast-stage"><div class="tstack" id="tstack" aria-live="polite"></div></div></div>
+          <div class="stage-bar"><button class="btn primary sm" id="add-toast" type="button">Add toast</button><span class="hint" id="toast-state">Timers running</span></div></div>
+        <div class="why"><h3>Why</h3><ul><li><b>Stacked</b> with a small offset and scale step, so several don't cover the page.</li><li><b>Transitions, not keyframes</b>, so a new toast arriving mid-animation retargets the others smoothly.</li><li><b>Pause</b> on hover, on focus and when the tab is hidden: nobody should miss a message while reading it.</li><li><b>Swipe</b> past a distance or a flick speed to dismiss; otherwise it springs back.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="digits" data-short="Rolling digits">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.6 Numbers</span><h2>Digits that roll</h2><p>Change the passengers. Each digit rolls in the direction the number moved; tabular figures keep the width still.</p></div>
+      <div class="tech-body">
+        <div><div class="stage"><div style="display:grid;justify-items:center;gap:8px"><span class="price" id="price" aria-hidden="true"></span><span class="vh" id="price-sr" aria-live="polite"></span><span class="muted" id="pax-l">1 passenger</span></div></div>
+          <div class="stage-bar"><button class="btn sm" id="pax-m" type="button" aria-label="Fewer passengers">−</button><button class="btn sm" id="pax-p" type="button" aria-label="More passengers">+</button><span class="hint">Under reduced motion the digits crossfade.</span></div></div>
+        <div class="why"><h3>Why</h3><p>A total that changes in place should show that it changed, and which way. Rolling digits do both without a separate "updated" message. Libraries like NumberFlow handle this; the demo is a dozen lines of Web Animations.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="hold" data-short="Hold to confirm">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.6 Hold</span><h2>Hold to confirm</h2><p>Press and hold for 1.5 seconds, or hold Space or Enter. Let go early and it rushes back.</p></div>
+      <div class="tech-body">
+        <div class="stage"><div style="display:grid;gap:10px;justify-items:center"><button class="btn hold" id="hold-btn" type="button"><span class="fill" id="hold-fill"></span><span id="hold-l">Hold to cancel booking</span></button><span class="muted" id="hold-msg" aria-live="polite"></span></div></div>
+        <div class="why"><h3>Why</h3><p>For a destructive action that should be deliberate but not nagging. The fill is linear while you decide, because steady progress is the message, and the release is a quick ease-out so letting go feels instant.</p>
+          <div class="use"><p><b>Use sparingly.</b> An undo is usually kinder (see <a href="patterns.html">States, feedback and copy</a>). Hold suits actions that can't be undone, like wiping a save slot.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="loaders" data-short="Loader delay">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.6 Loading</span><h2>When a spinner should appear</h2><p>Run a fast load (120ms) and a slow one (900ms) in each box. Count the flashes.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Spinner immediately</figcaption><div class="stage"><div class="load-box" id="lb-a">Ready</div></div><div class="stage-bar"><button class="btn sm" data-load="a" data-ms="120" type="button">Fast</button><button class="btn sm" data-load="a" data-ms="900" type="button">Slow</button><span class="flashes" id="fl-a">Flashes: 0</span></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Wait 200ms, then show for at least 400ms</figcaption><div class="stage"><div class="load-box" id="lb-b">Ready</div></div><div class="stage-bar"><button class="btn sm" data-load="b" data-ms="120" type="button">Fast</button><button class="btn sm" data-load="b" data-ms="900" type="button">Slow</button><span class="flashes" id="fl-b">Flashes: 0</span></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Delayed loader (B)</b> by default: fast responses feel instant, slow ones still get feedback, and the spinner never blinks for one frame.</li><li><b>Immediate (A)</b> only when the action is always slow, like an upload, where you should show real progress instead.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Never show a loader before about 150–300ms; once shown, keep it at least 300–500ms.</p></div>
+      </div>
+      <script type="text/plain" data-lang="js" data-title="Delayed, minimum-duration loader">
+        async function withLoader(promise, show, hide, { delay = 200, min = 400 } = {}) {
+          let shownAt = 0;
+          const t = setTimeout(() => { shownAt = performance.now(); show(); }, delay);
+          try { return await promise; }
+          finally {
+            clearTimeout(t);
+            if (shownAt) await new Promise(r => setTimeout(r, Math.max(0, min - (performance.now() - shownAt))));
+            if (shownAt) hide();
+          }
+        }
+      </script>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  const ease = 'cubic-bezier(.23,1,.32,1)';
+  /* press */
+  const pr = document.getElementById('press-r'), pb = document.getElementById('press-btn');
+  pr.addEventListener('input', () => { pb.style.setProperty('--press', pr.value); document.getElementById('press-out').textContent = (+pr.value).toFixed(2); });
+
+  /* switch */
+  const sw = document.getElementById('sw');
+  sw.addEventListener('click', e => { e.preventDefault(); sw.setAttribute('aria-checked', sw.getAttribute('aria-checked') !== 'true'); });
+
+  /* tooltips */
+  const icons = [['Bold', '<path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z"/>'], ['Italic', '<path d="M10 5h8M6 19h8M14 5l-4 14"/>'], ['Link', '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>'], ['Quote', '<path d="M5 9h5v6H5zM14 9h5v6h-5zM8 15l-2 4M17 15l-2 4"/>'], ['List', '<path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/>']];
+  document.querySelectorAll('[data-tips]').forEach(tb => {
+    const group = tb.dataset.tips === 'group';
+    tb.innerHTML = icons.map(([n, p]) => `<button type="button" aria-label="${n}"><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg></button>`).join('');
+    let tip, timer, warmUntil = 0;
+    const hide = () => { clearTimeout(timer); if (tip) { tip.remove(); tip = null; warmUntil = performance.now() + 300; } };
+    const show = (b, instant) => {
+      hide(); tip = document.createElement('span'); tip.className = 'tip'; tip.textContent = b.getAttribute('aria-label'); tip.setAttribute('aria-hidden', 'true');
+      tip.style.left = b.offsetLeft + b.offsetWidth / 2 + 'px'; tb.append(tip);
+      if (!instant) C.animate(tip, [{ opacity: 0 }, { opacity: 1 }], { duration: 120, spatial: false });
+    };
+    tb.querySelectorAll('button').forEach(b => {
+      b.addEventListener('pointerenter', () => { clearTimeout(timer); if (!group) return show(b, true); if (tip || performance.now() < warmUntil) show(b, true); else timer = setTimeout(() => show(b, false), 600); });
+      b.addEventListener('pointerleave', hide);
+      b.addEventListener('focus', () => show(b, true)); b.addEventListener('blur', hide);
+    });
+  });
+
+  /* toasts */
+  const stack = document.getElementById('tstack'), stageEl = document.getElementById('toast-stage'), stateEl = document.getElementById('toast-state');
+  const msgs = ['Seat 14C saved', 'Bike space added', 'Return moved to 16:05', 'Receipt sent', 'Reminder set for 17:40'];
+  let toasts = [], paused = false, n = 0, lastTick = performance.now();
+  const life = 5000;
+  const layout = () => toasts.forEach((t, i) => { const r = toasts.length - 1 - i; t.el.style.translate = `${t.dx || 0}px ${-r * 12}px`; t.el.style.scale = 1 - r * .05; t.el.style.opacity = r > 2 ? 0 : 1; t.el.style.zIndex = i; t.el.inert = r > 0; });
+  const remove = t => { toasts = toasts.filter(x => x !== t); t.el.style.opacity = 0; t.el.style.translate = `${t.dx || 0}px 20px`; setTimeout(() => t.el.remove(), 300 * C.t()); layout(); };
+  const add = () => {
+    const el = document.createElement('div'); el.className = 'ts'; el.innerHTML = `<span>${msgs[n++ % msgs.length]}</span><span class="bar"><i></i></span>`;
+    el.style.opacity = 0; el.style.translate = '0 30px'; stack.append(el);
+    const t = { el, left: life, dx: 0 }; toasts.push(t); requestAnimationFrame(() => requestAnimationFrame(layout));
+    /* swipe */
+    let sx = 0, lx = 0, lt = 0, v = 0;
+    el.addEventListener('pointerdown', e => { sx = lx = e.clientX; lt = e.timeStamp; el.setPointerCapture(e.pointerId); el.classList.add('dragging'); });
+    el.addEventListener('pointermove', e => { if (!el.classList.contains('dragging')) return; v = (e.clientX - lx) / Math.max(1, e.timeStamp - lt); lx = e.clientX; lt = e.timeStamp; t.dx = e.clientX - sx; el.style.translate = `${t.dx}px 0`; });
+    el.addEventListener('pointerup', () => { el.classList.remove('dragging'); if (Math.abs(t.dx) > 90 || Math.abs(v) > .5) { t.dx = Math.sign(t.dx || v) * 400; remove(t); } else { t.dx = 0; layout(); } });
+    el.addEventListener('pointercancel', () => { el.classList.remove('dragging'); t.dx = 0; layout(); });
+  };
+  document.getElementById('add-toast').addEventListener('click', add);
+  const setPaused = p => { paused = p; stateEl.textContent = p ? 'Timers paused' : 'Timers running'; };
+  stageEl.addEventListener('pointerenter', () => setPaused(true)); stageEl.addEventListener('pointerleave', () => setPaused(false));
+  stageEl.addEventListener('focusin', () => setPaused(true)); stageEl.addEventListener('focusout', () => setPaused(false));
+  const tick = now => {
+    const dt = now - lastTick; lastTick = now;
+    if (!paused && !document.hidden) toasts.slice().forEach(t => { t.left -= dt / C.t(); t.el.querySelector('.bar i').style.scale = `${Math.max(0, t.left / life)} 1`; if (t.left <= 0) remove(t); });
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+
+  /* digits */
+  const priceEl = document.getElementById('price'), sr = document.getElementById('price-sr');
+  let pax = 1, shown = '';
+  const fmt = p => '£' + String(p * 37).padStart(3, ' ');
+  const render = (str, dir) => {
+    if (!shown) { priceEl.innerHTML = [...str].map(ch => `<span class="digit"><span>${ch === ' ' ? '&nbsp;' : ch}</span></span>`).join(''); shown = str; return; }
+    [...str].forEach((ch, i) => {
+      if (ch === shown[i]) return; const d = priceEl.children[i], old = d.firstChild, nw = document.createElement('span'); nw.innerHTML = ch === ' ' ? '&nbsp;' : ch;
+      d.replaceChildren(nw);
+      C.animate(nw, [{ opacity: 0, transform: `translateY(${dir * 60}%)` }, { opacity: 1, transform: 'none' }], { duration: 280, delay: i * 25, easing: ease });
+    });
+    shown = str;
+  };
+  const upd = dir => { render(fmt(pax), dir); sr.textContent = `£${pax * 37} for ${pax} passenger${pax > 1 ? 's' : ''}`; document.getElementById('pax-l').textContent = `${pax} passenger${pax > 1 ? 's' : ''}`; };
+  upd(1);
+  document.getElementById('pax-p').addEventListener('click', () => { if (pax < 9) { pax++; upd(1); } });
+  document.getElementById('pax-m').addEventListener('click', () => { if (pax > 1) { pax--; upd(-1); } });
+
+  /* hold */
+  const hold = document.getElementById('hold-btn'), fill = document.getElementById('hold-fill'), hmsg = document.getElementById('hold-msg');
+  let anim, done = false, keyDown = false;
+  const start = () => {
+    if (done) return; anim?.cancel();
+    anim = fill.animate([{ scale: getComputedStyle(fill).scale === 'none' ? '0 1' : getComputedStyle(fill).scale }, { scale: '1 1' }], { duration: 1500 * C.t(), easing: 'linear', fill: 'forwards' });
+    anim.onfinish = () => { done = true; document.getElementById('hold-l').textContent = 'Booking cancelled'; hmsg.textContent = 'Booking cancelled. This demo resets in 3 seconds.'; setTimeout(() => { done = false; fill.getAnimations().forEach(a => a.cancel()); document.getElementById('hold-l').textContent = 'Hold to cancel booking'; hmsg.textContent = ''; }, 3000); };
+  };
+  const release = () => { if (done || !anim) return; const cur = getComputedStyle(fill).scale; anim.cancel(); anim = fill.animate([{ scale: cur }, { scale: '0 1' }], { duration: 200 * C.t(), easing: ease, fill: 'forwards' }); };
+  hold.addEventListener('pointerdown', start); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => hold.addEventListener(ev, release));
+  hold.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !keyDown) { e.preventDefault(); keyDown = true; start(); } });
+  hold.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') { keyDown = false; release(); } });
+  hold.addEventListener('click', e => e.preventDefault());
+
+  /* loaders */
+  const flashes = { a: 0, b: 0 };
+  document.querySelectorAll('[data-load]').forEach(b => b.addEventListener('click', async () => {
+    const k = b.dataset.load, ms = +b.dataset.ms, box = document.getElementById('lb-' + k);
+    box.textContent = ''; const work = new Promise(r => setTimeout(r, ms));
+    const spinner = () => { box.innerHTML = '<span class="spin" role="img" aria-label="Loading"></span>'; };
+    if (k === 'a') { spinner(); const t0 = performance.now(); await work; if (performance.now() - t0 < 300) document.getElementById('fl-a').textContent = `Flashes: ${++flashes.a}`; }
+    else { let shownAt = 0; const t = setTimeout(() => { shownAt = performance.now(); spinner(); }, 200); await work; clearTimeout(t); if (shownAt) await new Promise(r => setTimeout(r, Math.max(0, 400 - (performance.now() - shownAt)))); document.getElementById('fl-b').textContent = `Flashes: ${flashes.b}`; }
+    box.textContent = `Loaded in ${ms} ms`;
+  }));
+}
+</script>
+</body>
+</html>

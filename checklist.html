@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review checklist, Conjectur</title>
+<meta name="claude:search" content="The skill's review checklist as a working tool: the accessibility floor that must pass before shipping, craft checks and motion checks, each linked to the page that shows it, with ticks saved in this browser, progress for each group, and a copy-as-Markdown button for pull requests.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.cl-group { margin-bottom: var(--s6); }
+.cl-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; }
+.cl-head h3 { margin: 0; font-size: 1.3rem; }
+.cl-prog { flex: 1 1 100%; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin: 8px 0 12px; }
+.cl-prog i { display: block; height: 100%; width: 0; background: var(--good); transition: width calc(300ms * var(--t)) var(--ease-out); }
+.cl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.cl-list li { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: start; padding: 10px 12px; border-radius: var(--r2); background: var(--raised); border: 1px solid var(--line); }
+.cl-list input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--good); }
+.cl-list label { cursor: pointer; font-size: .95rem; }
+.cl-list li.done label { color: var(--muted); }
+.cl-list a { font-size: .82rem; white-space: nowrap; color: var(--accent); }
+.floor-note { font-size: .85rem; color: var(--muted); margin: 0; }
+.cl-total { font: 700 .9rem var(--f-mono); }
+</style>
+</head>
+<body data-page="checklist">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Skill §12</p>
+    <h1>Review checklist</h1>
+    <p class="lede">The checks the skill runs before anything ships, as a list you can tick while reviewing a page. Ticks are saved in this browser only. Each line links to the page that shows what it means.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+  <section class="tech" id="review" data-short="Checklist">
+    <div class="wrap">
+      <div class="stage-bar" style="margin:0 0 var(--s5)"><span class="cl-total" id="cl-total" aria-live="polite"></span><button class="btn sm" id="cl-copy" type="button">Copy as Markdown</button><button class="btn sm quiet" id="cl-reset" type="button">Clear all ticks</button></div>
+      <div id="cl"></div>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  const groups = [
+    ['Floor', 'Must pass before shipping. One miss here blocks release.', [
+      ['Text contrast at least 4.5:1 (3:1 for large text), UI parts and focus at least 3:1, in light and dark', 'accessibility.html#contrast'],
+      ['Visible focus on every interactive element, a full keyboard path, no keyboard traps', 'accessibility.html#focus'],
+      ['Works at 375px and 320px wide and at 200% zoom, with no sideways scroll', 'layout.html'],
+      ['Targets at least 24px (44px on touch); gestures have button alternatives', 'inputs.html#swipe'],
+      ['Real labels, alt text, landmarks, heading order and a lang attribute', 'text-fields.html#labels'],
+      ['Empty, loading, error and success states exist', 'patterns.html#states'],
+      ['Reduced motion handled by reducing, not removing; nothing flashes more than 3 times a second; long auto-motion can be paused', 'motion-system.html#reduced'],
+      ['No invented facts, numbers, testimonials or logos', 'anti-patterns.html#copy']]],
+    ['Craft', 'What separates considered work from defaults.', [
+      ['Values come from tokens: spacing, type, color, radius, shadow, motion', 'layout.html'],
+      ['Clear hierarchy: one primary action, rhythm in spacing, two type families at most', 'layout.html#hierarchy'],
+      ['Nested radii are concentric; shadows layered and tinted; borders subtle', 'surfaces.html'],
+      ['Tabular numbers in data, balanced headings, body at 60 to 75 characters a line', 'type.html'],
+      ['Copy uses specific verbs and plain error messages', 'patterns.html'],
+      ['None of the anti-patterns without a written reason', 'anti-patterns.html'],
+      ['Modern CSS where it simplifies; newer features degrade cleanly', 'platform.html']]],
+    ['Motion', 'Motion that explains, never motion that waits.', [
+      ['Frequency gate applied: frequent and keyboard actions are instant', 'timing.html'],
+      ['Every overlay, state change and navigation has considered motion; one signature moment per flow', 'overlays.html'],
+      ['Durations and curves from tokens; enters ease out, exits shorter, no scale(0), origin-aware', 'choreography.html'],
+      ['Interruptible: transitions or springs, not keyframes that restart from zero', 'timing.html#interrupt'],
+      ['Only compositor properties each frame; no transition: all; blur 10px or less on big layers', 'motion-system.html'],
+      ['Checked at full speed and slowed down; smooth under 4× CPU throttle', 'motion-system.html']]]
+  ];
+  const KEY = 'checklist-v1';
+  let ticks = {}; try { ticks = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { ticks = {}; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ticks)); } catch (e) {} };
+  const box = document.getElementById('cl');
+  box.innerHTML = groups.map(([g, note, items], gi) => `<div class="cl-group"><div class="cl-head"><h3 id="g${gi}">${g}</h3><span class="muted" data-gc="${gi}"></span><p class="floor-note" style="flex-basis:100%">${note}</p><div class="cl-prog" aria-hidden="true"><i data-gp="${gi}"></i></div></div><ul class="cl-list" aria-labelledby="g${gi}">${items.map(([t, href], i) => { const id = `c${gi}-${i}`; return `<li${ticks[id] ? ' class="done"' : ''}><input type="checkbox" id="${id}"${ticks[id] ? ' checked' : ''}><label for="${id}">${C.esc(t)}</label><a href="${href}">See it</a></li>`; }).join('')}</ul></div>`).join('');
+  const update = () => {
+    let all = 0, done = 0;
+    groups.forEach(([, , items], gi) => {
+      const d = items.filter((_, i) => ticks[`c${gi}-${i}`]).length; all += items.length; done += d;
+      document.querySelector(`[data-gc="${gi}"]`).textContent = `${d} of ${items.length}`;
+      document.querySelector(`[data-gp="${gi}"]`).style.width = (d / items.length * 100) + '%';
+    });
+    const floorDone = groups[0][2].every((_, i) => ticks[`c0-${i}`]);
+    document.getElementById('cl-total').textContent = `${done} of ${all} checked. ${floorDone ? 'The floor passes.' : 'The floor is not complete yet.'}`;
+  };
+  box.addEventListener('change', e => { const c = e.target; if (c.type !== 'checkbox') return; ticks[c.id] = c.checked; if (!c.checked) delete ticks[c.id]; c.closest('li').classList.toggle('done', c.checked); save(); update(); });
+  document.getElementById('cl-reset').addEventListener('click', () => { ticks = {}; save(); box.querySelectorAll('input').forEach(c => { c.checked = false; c.closest('li').classList.remove('done'); }); update(); C.say('All ticks cleared'); });
+  document.getElementById('cl-copy').addEventListener('click', async () => {
+    const md = groups.map(([g, , items], gi) => `**${g}**\n` + items.map(([t], i) => `- [${ticks[`c${gi}-${i}`] ? 'x' : ' '}] ${t}`).join('\n')).join('\n\n');
+    try { await navigator.clipboard.writeText(md); C.say('Checklist copied as Markdown'); } catch (e) { C.say('Copy was blocked by the browser'); }
+  });
+  update();
+}
+</script>
+</body>
+</html>

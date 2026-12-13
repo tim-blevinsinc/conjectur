@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keyboard, pointer, touch, gamepad, Conjectur</title>
+<meta name="claude:search" content="Input methods compared live: roving tabindex keyboard grid versus tab through everything, hover and pointer media queries for hover-only menus, swipe gestures with a visible button alternative, a live Gamepad API menu using the standard mapping with stick deadzone and repeat, and button prompts that follow the last input used.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.grid-kb { display: grid; grid-template-columns: repeat(4, 56px); gap: 8px; }
+.grid-kb button { width: 56px; height: 56px; border-radius: var(--r2); border: 1px solid var(--line-2); background: var(--raised); color: var(--ink); font: 700 1rem var(--f-display); cursor: pointer; }
+.grid-kb button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.grid-kb button[aria-pressed=true] { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+.tabs-n { font: 600 .82rem var(--f-mono); color: var(--muted); margin-top: 10px; }
+.before, .after-pad { font-size: .82rem; }
+
+.card-h { width: 240px; border-radius: var(--r3); background: var(--raised); border: 1px solid var(--line); padding: 14px; position: relative; }
+.card-h h4 { margin: 0 0 4px; }
+.card-h .acts { display: flex; gap: 6px; margin-top: 10px; }
+.opt.hover-only .card-h .acts { opacity: 0; transition: opacity calc(150ms * var(--t)) ease; }
+.opt.hover-only .card-h:hover .acts { opacity: 1; }
+.opt.adaptive .card-h .acts { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .opt.adaptive .card-h .acts { opacity: .0; transition: opacity calc(150ms * var(--t)) ease; }
+  .opt.adaptive .card-h:hover .acts, .opt.adaptive .card-h:focus-within .acts { opacity: 1; }
+}
+.mq { font: 600 .8rem var(--f-mono); }
+.mq b { color: var(--accent); }
+
+.mail { width: 100%; max-width: 360px; display: grid; gap: 6px; }
+.mail-row { position: relative; overflow: hidden; border-radius: var(--r2); background: var(--bad); }
+.mail-row .under { position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end; padding: 0 16px; color: white; font-weight: 700; }
+.mail-row .top { position: relative; background: var(--raised); border: 1px solid var(--line); border-radius: var(--r2); padding: 10px 12px; display: flex; align-items: center; gap: 8px; touch-action: pan-y; user-select: none; }
+.mail-row .top span { flex: 1; font-size: .9rem; }
+.mail-row .top .btn { flex: none; }
+
+.pad-stage { width: 100%; display: grid; gap: 12px; justify-items: center; }
+.pad-menu { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; width: 260px; }
+.pad-menu li { padding: 12px 16px; border-radius: var(--r2); background: var(--raised); border: 1px solid var(--line); font: 700 1.05rem var(--f-display); transition: transform calc(160ms * var(--t)) var(--ease-out), background calc(160ms * var(--t)) ease; }
+.pad-menu li.on { background: var(--accent); color: var(--on-accent); border-color: transparent; transform: scale(1.04); }
+[data-motion=reduced] .pad-menu li.on { transform: none; }
+.pad-status { font: 600 .82rem var(--f-mono); color: var(--muted); text-align: center; }
+.pad-log { font: .8rem var(--f-mono); color: var(--muted); min-height: 1.4em; }
+.prompts { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; font-size: .9rem; }
+.glyph { display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 6px; font: 700 .8rem var(--f-mono); margin-right: 6px; vertical-align: middle; border: 1px solid var(--line-2); background: var(--paper-2); }
+.glyph.round { border-radius: 50%; padding: 0; width: 28px; }
+.glyph.a { background: oklch(0.62 0.17 145); color: white; border: 0; }
+.glyph.b { background: oklch(0.58 0.2 25); color: white; border: 0; }
+.glyph.x { background: oklch(0.58 0.16 250); color: white; border: 0; }
+.glyph.y { background: oklch(0.78 0.15 90); color: oklch(0.25 0.03 90); border: 0; }
+.sim { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+</style>
+</head>
+<body data-page="inputs">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Beyond the browser</p>
+    <h1>Keyboard, pointer, touch, gamepad</h1>
+    <p class="lede">The same menu is a different object under a mouse, a thumb, a keyboard and a gamepad. Hover doesn't exist on a phone, precision doesn't exist on a couch, and a gesture nobody can see doesn't exist for most people. Design for the input in hand, and switch the moment it changes.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+
+  <section class="tech compare" id="roving" data-short="Keyboard grids">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Keyboard</span><h2>One tab stop for a grid, arrows inside it</h2><p>Click into each grid, then press Tab to leave it. Count the presses.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Every cell is a tab stop</figcaption><div class="stage"><div><div class="grid-kb" id="kb-a"></div><p class="tabs-n" id="tn-a">Tab presses inside: 0</p></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Roving tabindex: Tab in, arrows move, Tab out</figcaption><div class="stage"><div><div class="grid-kb" id="kb-b" role="grid" aria-label="Seat picker"></div><p class="tabs-n" id="tn-b">Tab presses inside: 0</p></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Roving tabindex (B)</b> for any composite widget: toolbars, tab lists, grids, menus, carousels, seat maps. One tab stop, arrow keys inside, Home and End to the ends, and focus returns to the last item next time.</li><li><b>Separate tab stops (A)</b> only for a few unrelated controls, like the fields of a form.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Everything reachable and operable by keyboard, with a visible focus ring. Composite widgets follow the ARIA patterns' arrow-key behavior.</p></div>
+      </div>
+      <script type="text/plain" data-lang="js" data-title="Roving tabindex">const cells = [...grid.querySelectorAll('button')];
+cells.forEach((c, i) => c.tabIndex = i === 0 ? 0 : -1);
+grid.addEventListener('keydown', e => {
+  const i = cells.indexOf(document.activeElement), cols = 4;
+  const next = { ArrowRight: i + 1, ArrowLeft: i - 1, ArrowDown: i + cols, ArrowUp: i - cols,
+                 Home: 0, End: cells.length - 1 }[e.key];
+  if (next == null || !cells[next]) return;
+  e.preventDefault();
+  cells[i].tabIndex = -1; cells[next].tabIndex = 0; cells[next].focus();
+});</script>
+    </div>
+  </section>
+
+  <section class="tech compare" id="hover" data-short="Hover and pointer">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Pointer and touch</span><h2>Actions that only appear on hover</h2><p>On a phone, A's actions never appear. B shows them by default and only hides them where a fine pointer can hover. Your device right now: <span class="mq" id="mq-now"></span></p></div>
+      <div class="options">
+        <figure class="opt bad hover-only"><figcaption><span class="letter">A</span>Hover to reveal, everywhere</figcaption><div class="stage"><div class="card-h"><h4>Q3 planning</h4><p class="muted" style="margin:0;font-size:.88rem">Edited 2 hours ago</p><div class="acts"><button class="btn sm" type="button">Share</button><button class="btn sm quiet" type="button">Delete</button></div></div></div></figure>
+        <figure class="opt adaptive"><figcaption><span class="letter">B</span>Visible unless the device can hover</figcaption><div class="stage"><div class="card-h"><h4>Q3 planning</h4><p class="muted" style="margin:0;font-size:.88rem">Edited 2 hours ago</p><div class="acts"><button class="btn sm" type="button">Share</button><button class="btn sm quiet" type="button">Delete</button></div></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Visible by default (B)</b>: start from touch, then tuck secondary actions away with <code>@media (hover: hover) and (pointer: fine)</code>, and always show them on <code>:focus-within</code> for keyboards.</li><li><b>Hover-only (A)</b> never, for anything people need. Hover can add a preview or a tooltip on top, not replace the way in.</li><li>Coarse pointers need 44px targets and more space between them; fine pointers can go denser.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Never rely on hover alone. Match density and target size to the pointer.</p></div>
+      </div>
+      <script type="text/plain" data-lang="css" data-title="Hide only where hover exists">.card .actions { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .card .actions { opacity: 0; transition: opacity 150ms ease; }
+  .card:hover .actions, .card:focus-within .actions { opacity: 1; }
+}
+@media (pointer: coarse) {
+  .btn { min-height: 44px; }   /* thumbs, TV remotes */
+}</script>
+    </div>
+  </section>
+
+  <section class="tech compare" id="swipe" data-short="Gestures with buttons">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Touch</span><h2>A swipe, and the button it stands in for</h2><p>Drag a row left to archive it, past 40% or with a fast flick. With a mouse, keyboard or switch, the visible button does the same thing.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Swipe only</figcaption><div class="stage top"><div class="mail" id="mail-a"></div></div><div class="stage-bar"><button class="btn sm quiet" type="button" data-reset="a">Reset</button></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Swipe, plus a visible Archive button</figcaption><div class="stage top"><div class="mail" id="mail-b"></div></div><div class="stage-bar"><button class="btn sm quiet" type="button" data-reset="b">Reset</button></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>B always.</b> A gesture is a shortcut, never the only way. WCAG 2.5.1 asks for a single-pointer alternative to path gestures, and nobody can discover a gesture they can't see.</li><li>Let the row follow the finger 1:1, commit on distance or velocity, and spring back when they let go early.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Gestures follow the finger and are interruptible, with a visible control for the same action.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="gamepad" data-short="Gamepad, live">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Gamepad</span><h2>A menu you can drive with a real controller</h2><p>Plug in a controller and press any button (browsers only reveal a gamepad after a press). D-pad or left stick moves, A selects, B goes back. No controller? Use the buttons below the menu, or the arrow keys.</p></div>
+      <div class="tech-body">
+        <div class="stage"><div class="pad-stage">
+          <ul class="pad-menu" id="pad-menu" aria-label="Main menu"><li>Continue</li><li>New game</li><li>Settings</li><li>Credits</li></ul>
+          <div class="prompts" id="prompts" aria-hidden="true"></div>
+          <p class="pad-status" id="pad-status">No controller yet. Press a button on one to connect.</p>
+          <p class="pad-log" id="pad-log" aria-live="polite"></p>
+          <div class="sim"><button class="btn sm" type="button" data-sim="up">D-pad up</button><button class="btn sm" type="button" data-sim="down">D-pad down</button><button class="btn sm" type="button" data-sim="a">A</button><button class="btn sm" type="button" data-sim="b">B</button></div>
+        </div></div>
+        <div class="why"><h3>Why</h3><ul><li><b>Standard mapping</b>: button 0 is the bottom face button, 1 the right, 12 to 15 the d-pad, axes 0 and 1 the left stick. Check <code>gamepad.mapping === 'standard'</code>.</li><li><b>Deadzone</b> of about 0.5 on the stick for menus, so a resting thumb doesn't scroll.</li><li><b>Repeat</b>: first move at once, then wait 400ms, then repeat every 120ms while held.</li><li><b>Focus is the cursor</b>: big, high contrast, always one item. There is no hover.</li><li><b>Prompts follow the last input</b>: show A and B glyphs after a pad press, Enter and Esc after a key.</li></ul></div>
+      </div>
+      <script type="text/plain" data-lang="js" data-title="Poll the pad each frame">const held = {}; let last = 'keyboard';
+function poll(now) {
+  for (const pad of navigator.getGamepads()) {
+    if (!pad || pad.mapping !== 'standard') continue;
+    const y = pad.axes[1];
+    press('up',   pad.buttons[12].pressed || y < -0.5, now);
+    press('down', pad.buttons[13].pressed || y >  0.5, now);
+    press('a',    pad.buttons[0].pressed, now, false);  // no repeat on confirm
+    press('b',    pad.buttons[1].pressed, now, false);
+  }
+  requestAnimationFrame(poll);
+}
+function press(name, down, now, repeat = true) {
+  const h = held[name];
+  if (!down) { delete held[name]; return; }
+  if (!h) { held[name] = { next: now + 400 }; act(name); }
+  else if (repeat && now >= h.next) { h.next = now + 120; act(name); }
+}
+addEventListener('gamepadconnected', () => requestAnimationFrame(poll));</script>
+    </div>
+  </section>
+
+  <section class="tech" id="prompts-sec" data-short="Prompts per input">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">All inputs</span><h2>One action, four ways to ask for it</h2><p>The same "Confirm" and "Back" read differently on each input. Pick one to see the prompt bar it gets.</p></div>
+      <div class="variants" data-label="Input">
+        <div data-variant="Mouse"><div class="stage"><div class="row" style="gap:10px"><button class="btn primary" type="button">Confirm</button><button class="btn quiet" type="button">Back</button></div></div><p class="muted">Visible buttons with labels. Hover can preview, but the click target is the label itself.</p></div>
+        <div data-variant="Keyboard"><div class="stage"><div class="prompts"><span><span class="glyph">Enter</span>Confirm</span><span><span class="glyph">Esc</span>Back</span><span><span class="glyph">Tab</span>Next field</span></div></div><p class="muted">Key glyphs only appear after a key is used. Shortcuts are shown in menus and tooltips, not taught by popups.</p></div>
+        <div data-variant="Touch"><div class="stage"><div class="row" style="gap:10px;width:100%;max-width:320px"><button class="btn primary" style="flex:1;min-height:48px" type="button">Confirm</button><button class="btn" style="min-height:48px" type="button">Back</button></div></div><p class="muted">Bigger targets, primary action in thumb reach at the bottom, and a swipe back that matches the platform.</p></div>
+        <div data-variant="Gamepad"><div class="stage"><div class="prompts"><span><span class="glyph round a">A</span>Confirm</span><span><span class="glyph round b">B</span>Back</span><span><span class="glyph">LB</span><span class="glyph">RB</span>Switch tab</span></div></div><p class="muted">Glyphs match the controller family (Xbox letters, PlayStation shapes, Nintendo swaps A and B). The bar sits at the bottom inside the title-safe area.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  /* roving grid */
+  const seats = ['1A','1B','1C','1D','2A','2B','2C','2D','3A','3B','3C','3D'];
+  const mk = (id, roving) => {
+    const g = document.getElementById(id); let n = 0;
+    g.innerHTML = seats.map(s => `<button type="button" aria-pressed="false">${s}</button>`).join('');
+    const cells = [...g.children];
+    cells.forEach(c => c.addEventListener('click', () => { cells.forEach(x => x.setAttribute('aria-pressed', 'false')); c.setAttribute('aria-pressed', 'true'); }));
+    if (roving) {
+      cells.forEach((c, i) => c.tabIndex = i === 0 ? 0 : -1);
+      g.addEventListener('keydown', e => {
+        const i = cells.indexOf(document.activeElement);
+        const next = { ArrowRight: i + 1, ArrowLeft: i - 1, ArrowDown: i + 4, ArrowUp: i - 4, Home: 0, End: cells.length - 1 }[e.key];
+        if (next == null || !cells[next]) return; e.preventDefault();
+        cells[i].tabIndex = -1; cells[next].tabIndex = 0; cells[next].focus();
+      });
+    }
+    g.addEventListener('keydown', e => { if (e.key === 'Tab') { n++; document.getElementById(id === 'kb-a' ? 'tn-a' : 'tn-b').textContent = `Tab presses inside: ${n}`; } });
+    g.addEventListener('focusin', e => { if (!g.contains(e.relatedTarget)) { n = 0; } });
+  };
+  mk('kb-a', false); mk('kb-b', true);
+
+  /* media query readout */
+  const hv = matchMedia('(hover: hover)').matches, fine = matchMedia('(pointer: fine)').matches;
+  document.getElementById('mq-now').innerHTML = `hover: <b>${hv ? 'hover' : 'none'}</b>, pointer: <b>${fine ? 'fine' : 'coarse'}</b>`;
+
+  /* swipe */
+  const subjects = ['Invoice 4821 from Harbor Print', 'Your ferry ticket for Saturday', 'Team lunch on Friday?'];
+  const build = (k, withBtn) => {
+    const box = document.getElementById('mail-' + k);
+    box.innerHTML = subjects.map(s => `<div class="mail-row"><div class="under">Archive</div><div class="top"><span>${s}</span>${withBtn ? '<button class="btn sm" type="button">Archive</button>' : ''}</div></div>`).join('');
+    box.querySelectorAll('.mail-row').forEach(row => {
+      const top = row.querySelector('.top');
+      const archive = () => {
+        const h = row.offsetHeight;
+        C.animate(top, [{ transform: getComputedStyle(top).transform === 'none' ? 'translateX(0)' : getComputedStyle(top).transform }, { transform: 'translateX(-110%)' }], { duration: 200, easing: 'cubic-bezier(.4,0,1,1)' }).finished.then(() => {
+          C.animate(row, [{ height: h + 'px' }, { height: '0px', marginTop: '-6px' }], { duration: 200, spatial: false }).finished.then(() => row.remove());
+        });
+        C.say('Archived');
+      };
+      const b = top.querySelector('.btn'); if (b) b.addEventListener('click', archive);
+      let x0, dx = 0, t0, dragging = false;
+      top.addEventListener('pointerdown', e => { if (e.target.closest('.btn')) return; x0 = e.clientX; t0 = performance.now(); dragging = true; dx = 0; top.setPointerCapture(e.pointerId); top.style.transition = 'none'; });
+      top.addEventListener('pointermove', e => { if (!dragging) return; dx = Math.min(0, e.clientX - x0); top.style.transform = `translateX(${dx}px)`; });
+      const end = () => {
+        if (!dragging) return; dragging = false;
+        const v = Math.abs(dx) / Math.max(1, performance.now() - t0);
+        if (Math.abs(dx) > top.offsetWidth * 0.4 || v > 0.6 && Math.abs(dx) > 30) archive();
+        else { const sp = C.spring(0.3, 0.15); top.style.transition = `transform ${sp.settle * C.t()}ms ${sp.linear}`; top.style.transform = ''; }
+      };
+      top.addEventListener('pointerup', end); top.addEventListener('pointercancel', end);
+    });
+  };
+  build('a', false); build('b', true);
+  document.querySelectorAll('[data-reset]').forEach(b => b.addEventListener('click', () => build(b.dataset.reset, b.dataset.reset === 'b')));
+
+  /* gamepad menu */
+  const menu = [...document.querySelectorAll('#pad-menu li')], status = document.getElementById('pad-status'), log = document.getElementById('pad-log'), prompts = document.getElementById('prompts');
+  let sel = 0, lastInput = 'keyboard';
+  const setPrompts = () => {
+    prompts.innerHTML = lastInput === 'gamepad'
+      ? '<span><span class="glyph round a">A</span>Select</span><span><span class="glyph round b">B</span>Back</span>'
+      : '<span><span class="glyph">Enter</span>Select</span><span><span class="glyph">Esc</span>Back</span>';
+  };
+  const draw = () => menu.forEach((li, i) => li.classList.toggle('on', i === sel));
+  const act = (name, src) => {
+    if (src && src !== lastInput) { lastInput = src; setPrompts(); }
+    if (name === 'up') sel = (sel + menu.length - 1) % menu.length;
+    if (name === 'down') sel = (sel + 1) % menu.length;
+    if (name === 'a') { log.textContent = `Selected ${menu[sel].textContent}`; C.replay(menu[sel], 'on'); }
+    if (name === 'b') { log.textContent = 'Back'; }
+    if (name === 'up' || name === 'down') log.textContent = menu[sel].textContent;
+    draw();
+  };
+  draw(); setPrompts();
+  document.querySelectorAll('[data-sim]').forEach(b => b.addEventListener('click', () => act(b.dataset.sim, 'gamepad')));
+  const padStage = document.querySelector('.pad-stage');
+  padStage.tabIndex = 0; padStage.setAttribute('aria-label', 'Menu demo, use arrow keys');
+  padStage.addEventListener('keydown', e => {
+    const k = { ArrowUp: 'up', ArrowDown: 'down', Enter: 'a', Escape: 'b' }[e.key];
+    if (k && !e.target.closest('button')) { e.preventDefault(); act(k, 'keyboard'); }
+  });
+  const held = {}; let polling = false;
+  const press = (name, down, now, repeat = true) => {
+    const h = held[name];
+    if (!down) { delete held[name]; return; }
+    if (!h) { held[name] = { next: now + 400 }; act(name, 'gamepad'); }
+    else if (repeat && now >= h.next) { h.next = now + 120; act(name, 'gamepad'); }
+  };
+  const poll = now => {
+    let any = false;
+    for (const pad of (navigator.getGamepads ? navigator.getGamepads() : [])) {
+      if (!pad) continue; any = true;
+      if (pad.mapping !== 'standard') { status.textContent = `${pad.id.slice(0, 40)} is connected, but its buttons aren't in the standard layout.`; continue; }
+      const y = pad.axes[1] || 0, bt = i => pad.buttons[i] && pad.buttons[i].pressed;
+      press('up', bt(12) || y < -0.5, now); press('down', bt(13) || y > 0.5, now);
+      press('a', bt(0), now, false); press('b', bt(1), now, false);
+    }
+    if (any && document.visibilityState === 'visible') requestAnimationFrame(poll); else polling = false;
+  };
+  addEventListener('gamepadconnected', e => { status.textContent = `Connected: ${e.gamepad.id.slice(0, 48)}`; if (!polling) { polling = true; requestAnimationFrame(poll); } });
+  addEventListener('gamepaddisconnected', () => { status.textContent = 'Controller disconnected.'; });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !polling && [...(navigator.getGamepads ? navigator.getGamepads() : [])].some(Boolean)) { polling = true; requestAnimationFrame(poll); } });
+}
+</script>
+</body>
+</html>

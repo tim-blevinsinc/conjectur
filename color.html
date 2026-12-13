@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Color, Conjectur</title>
+<meta name="claude:search" content="Live color techniques: OKLCH compared with HSL under a grayscale filter, a 12-step scale generator with jobs for each step, button states derived with relative color, tinted neutrals, a designed dark mode versus an inverted one, a live contrast checker with contrast-color, and status shown by more than color. Why and code for each.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.sw-row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; width: 100%; transition: filter var(--dur-moderate) ease; }
+.sw-row i { aspect-ratio: 1; border-radius: var(--r1); }
+.gray .sw-row { filter: grayscale(1); }
+.sw-label { font: 12px var(--f-mono); color: var(--muted); margin: 10px 0 4px; }
+.scale12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; width: 100%; }
+.scale12 div { display: grid; gap: 4px; }
+.scale12 i { height: 56px; border-radius: 5px; }
+.scale12 span { font: 10px var(--f-mono); color: var(--muted); text-align: center; }
+.jobs { display: grid; grid-template-columns: 2fr 3fr 3fr 2fr 1fr 1fr; gap: 3px; width: 100%; margin-top: 6px; font-size: 11px; color: var(--muted); }
+.jobs span { border-top: 2px solid var(--line-2); padding-top: 3px; }
+.s12-dark { background: oklch(17% .012 250); padding: 10px; border-radius: var(--r2); margin-top: 10px; }
+.rel-btn { --base: oklch(55% .19 var(--h, 33)); min-height: 48px; padding: 0 22px; border-radius: var(--r2); border: 0; background: var(--base); color: white; font-weight: 700; cursor: pointer; transition: background-color var(--dur-fast) ease, transform var(--dur-micro) var(--ease-out); }
+.rel-btn:hover, .rel-btn.f-hover { background: oklch(from var(--base) calc(l - .06) c h); }
+.rel-btn:active, .rel-btn.f-active { background: oklch(from var(--base) calc(l - .12) c h); transform: scale(.97); }
+.rel-soft { background: oklch(from var(--base) .95 calc(c * .25) h); color: oklch(from var(--base) .4 c h); }
+.rel-states { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.panel-n { width: 100%; display: grid; gap: 8px; padding: 14px; border-radius: var(--r3); }
+.panel-n .row2 { display: flex; gap: 8px; }
+.panel-n i { flex: 1; height: 34px; border-radius: 6px; }
+.panel-n p { margin: 0; font-size: .92rem; }
+.dm { width: 100%; padding: 16px; border-radius: var(--r3); display: grid; gap: 10px; }
+.dm .card { padding: 14px; border-radius: var(--r2); }
+.dm h4 { margin: 0 0 4px; font-family: var(--f-display); }
+.dm p { margin: 0; font-size: .9rem; }
+.dm .btn { min-height: 38px; border: 0; }
+.checker { width: 100%; display: grid; gap: 14px; }
+.check-pair { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; }
+.check-pair input[type=color] { width: 56px; height: 44px; border: 1px solid var(--line-2); border-radius: var(--r2); padding: 2px; background: var(--surface); cursor: pointer; }
+.sample { border-radius: var(--r3); padding: 18px; display: grid; gap: 4px; }
+.sample b { font-size: 1.6rem; font-family: var(--f-display); }
+.verdicts { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: .85rem; font-weight: 700; }
+.pill.ok { background: color-mix(in oklch, var(--good) 15%, transparent); color: var(--good); }
+.pill.no { background: color-mix(in oklch, var(--bad) 15%, transparent); color: var(--bad); }
+.cc-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.cc-chip { --c: oklch(70% .15 90); padding: 10px 14px; border-radius: var(--r2); font-weight: 700; background: var(--c); color: var(--on-c, black); }
+@supports (color: contrast-color(red)) { .cc-chip { color: contrast-color(var(--c)); } }
+.status { display: grid; gap: 8px; width: 100%; }
+.status div { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: var(--r2); background: var(--paper); font-weight: 600; }
+.dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.status svg { width: 18px; height: 18px; flex: none; }
+</style>
+</head>
+<body data-page="color">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Skill §4</p>
+    <h1>Color</h1>
+    <p class="lede">Palettes built in a space where equal numbers look equal, scales where each step has a job, states derived instead of hand-picked, and a dark mode that is designed rather than inverted.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+
+  <section class="tech compare" id="oklch" data-short="OKLCH vs HSL">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§4 Build palettes in OKLCH</span><h2>Same lightness number, different lightness</h2><p>Both rows hold every hue at one lightness value. Turn on grayscale to see which row actually is one lightness.</p></div>
+      <div class="options" id="hsl-wrap">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>HSL, lightness 50%</figcaption><div class="stage"><div style="width:100%"><div class="sw-row" id="row-hsl"></div><p class="sw-label">hsl(h 80% 50%)</p></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>OKLCH, lightness 68%</figcaption><div class="stage"><div style="width:100%"><div class="sw-row" id="row-ok"></div><p class="sw-label">oklch(68% 0.14 h)</p></div></div></figure>
+      </div>
+      <div class="stage-bar"><label class="check"><input type="checkbox" id="gray"> Show as grayscale</label></div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>OKLCH</b> for building palettes and deriving states. Lightness means the same thing at every hue, so a set of status colors at L 68% has even weight, and contrast is predictable.</li><li><b>HSL</b> only when matching an existing system that was built in it. Its 50% yellow is far lighter than its 50% blue.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Build palettes in OKLCH. It is perceptually even and reaches the wider P3 gamut on modern screens. HSL palettes with uneven lightness are listed as dated.</p></div>
+      </div>
+      <script type="text/plain" data-lang="css">
+        :root {
+          --success: oklch(68% 0.14 150);
+          --warning: oklch(68% 0.14 80);
+          --danger:  oklch(68% 0.14 25);    /* same L: same visual weight */
+        }
+      </script>
+    </div>
+  </section>
+
+  <section class="tech" id="scale12" data-short="12-step scale">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§4 Stepped scale with jobs</span><h2>Twelve steps, each with a job</h2><p>Move the hue. The steps keep their roles: backgrounds, component fills, borders, solid accents, text.</p></div>
+      <div class="tech-body">
+        <div><div class="stage top"><div style="width:100%"><div class="scale12" id="s12"></div>
+          <div class="jobs"><span>1–2 backgrounds</span><span>3–5 fills: rest, hover, pressed</span><span>6–8 borders</span><span>9–10 solid</span><span>11 text</span><span>12 text</span></div>
+          <div class="s12-dark"><div class="scale12" id="s12d"></div></div></div></div>
+          <div class="stage-bar"><label class="field" style="flex:1"><span>Hue <b class="out" id="h-out">195</b></span><input type="range" id="hue" min="0" max="359" value="195"></label></div></div>
+        <div class="why"><h3>Why</h3>
+          <p>A scale where every step has a defined job removes guesswork: hover is always one step up from rest, borders always come from 6–8, body text from 12. Then semantic names (<code>surface</code>, <code>border</code>, <code>accent</code>, <code>danger</code>) point at steps, so a rebrand changes the scale and nothing else.</p>
+          <div class="use"><p><b>The dark row</b> is not the light row flipped. Steps 1–2 sit around L 17–20%, and raised surfaces get lighter.</p></div></div>
+      </div>
+      <script type="text/plain" data-lang="css">
+        :root {
+          --teal-1: oklch(99% .005 195); --teal-2: oklch(97% .012 195);
+          --teal-3: oklch(94% .03 195);  /* ...through... */
+          --teal-9: oklch(55% .11 195);  --teal-12: oklch(25% .05 195);
+          --surface: var(--teal-1); --border: var(--teal-7);
+          --accent: var(--teal-9);  --text: var(--teal-12);
+        }
+      </script>
+    </div>
+  </section>
+
+  <section class="tech" id="relative" data-short="Relative color">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§4 Relative color, color-mix()</span><h2>Derive states from one color</h2><p>Change the brand hue. Hover, pressed and the soft variant follow, because they are calculated from it.</p></div>
+      <div class="tech-body">
+        <div><div class="stage" id="rel"><div class="rel-states">
+          <button class="rel-btn" type="button">Rest</button><button class="rel-btn f-hover" type="button" tabindex="-1">Hover</button><button class="rel-btn f-active" type="button" tabindex="-1">Pressed</button><button class="rel-btn rel-soft" type="button" tabindex="-1">Soft</button>
+        </div></div>
+          <div class="stage-bar"><label class="field" style="flex:1"><span>Brand hue <b class="out" id="rh-out">33</b></span><input type="range" id="rh" min="0" max="359" value="33"></label></div></div>
+        <div class="why"><h3>Why</h3>
+          <p>Hand-picked hover colors drift out of step every time the brand changes. <code>oklch(from var(--brand) calc(l - 0.06) c h)</code> says exactly what a hover is: the same color, a little darker. It works in every engine now.</p>
+          <div class="use"><p><b>Hover and pressed increase contrast</b> (darker on light, lighter on dark).</p></div></div>
+      </div>
+      <script type="text/plain" data-lang="css">
+        .btn        { background: var(--brand); }
+        .btn:hover  { background: oklch(from var(--brand) calc(l - 0.06) c h); }
+        .btn:active { background: oklch(from var(--brand) calc(l - 0.12) c h); }
+        .btn.soft   { background: oklch(from var(--brand) 0.95 calc(c * 0.25) h);
+                      color: oklch(from var(--brand) 0.4 c h); }
+        --border: color-mix(in oklch, var(--text) 12%, transparent);
+      </script>
+    </div>
+  </section>
+
+  <section class="tech compare" id="neutrals" data-short="Tinted neutrals">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§4 Neutrals carry the interface</span><h2>Pure gray or neutrals tinted toward the brand</h2></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Pure gray, chroma 0</figcaption><div class="stage"><div class="panel-n" style="background:oklch(96% 0 0);color:oklch(25% 0 0)"><div class="row2"><i style="background:oklch(90% 0 0)"></i><i style="background:oklch(80% 0 0)"></i><i style="background:oklch(55% .19 33)"></i></div><p>Gray surfaces with a warm accent look pasted together.</p></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Tinted, chroma 0.012 at the teal hue</figcaption><div class="stage"><div class="panel-n" style="background:oklch(96% .012 220);color:oklch(25% .02 230)"><div class="row2"><i style="background:oklch(90% .015 220)"></i><i style="background:oklch(80% .018 220)"></i><i style="background:oklch(55% .19 33)"></i></div><p>Barely visible tint, but the surfaces feel part of one palette.</p></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Tinted (B)</b> by default: chroma 0.005–0.02 toward the brand or a cool or warm base.</li><li><b>Pure gray (A)</b> when the content itself is full color and must not be shifted, like a photo editor or a color picker.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Neutrals carry the interface; tint them slightly. Accent color is for action and state, used sparingly.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="dark" data-short="Dark mode">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§4 Dark mode is its own palette</span><h2>Inverted or designed dark mode</h2></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Pure black, pure white, same accent</figcaption><div class="stage" style="background:#000"><div class="dm" style="background:#000;color:#fff"><div class="card" style="background:#000;box-shadow:0 8px 20px #000;border:1px solid #222"><h4>07:40 sailing</h4><p>212 of 240 places booked.</p></div><button class="btn" style="background:oklch(55% .19 33);color:#fff" type="button">Book</button></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Dark gray, lighter raised surface, softer accent</figcaption><div class="stage" style="background:oklch(17% .012 250)"><div class="dm" style="background:oklch(17% .012 250);color:oklch(94% .01 250)"><div class="card" style="background:oklch(24% .015 250)"><h4>07:40 sailing</h4><p style="color:oklch(75% .015 250)">212 of 240 places booked.</p></div><button class="btn" style="background:oklch(72% .16 38);color:oklch(17% .012 250)" type="button">Book</button></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Designed (B):</b> base around L 14–20%, elevation shown by lighter surfaces (shadows barely show on dark), accent chroma eased off a little, and every contrast pair checked again.</li><li><b>True black</b> only for OLED-first media like a video player or a game's letterbox, and even then keep text off pure white to cut glare.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Dark gray, not pure black. Raised surfaces get lighter. <code>light-dark()</code> keeps both values on one line.</p></div>
+      </div>
+      <script type="text/plain" data-lang="css">
+        :root { color-scheme: light dark;
+          --bg:      light-dark(oklch(99% .004 90), oklch(17% .01 260));
+          --surface: light-dark(oklch(100% 0 0),    oklch(21% .012 260));
+          --raised:  light-dark(oklch(100% 0 0),    oklch(26% .014 260));
+          --accent:  light-dark(oklch(55% .19 33),  oklch(72% .16 38));
+        }
+      </script>
+    </div>
+  </section>
+
+  <section class="tech" id="contrast" data-short="Contrast checker">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§4, §8 Contrast</span><h2>Check every pair, and let the browser pick text color</h2><p>Pick a text and background color. The ratio and WCAG verdicts update as you go.</p></div>
+      <div class="tech-body">
+        <div><div class="stage top"><div class="checker">
+          <div class="check-pair"><label class="field"><span>Text</span><input type="color" id="fg" value="#5d6670"></label><label class="field"><span>Background</span><input type="color" id="bg" value="#f6fafc"></label><div class="field"><span>Ratio</span><b class="num" id="ratio" style="font-size:1.6rem;font-family:var(--f-display)">0</b></div></div>
+          <div class="sample" id="sample"><b>Departures</b><span>The 07:40 is close to full on weekdays.</span></div>
+          <div class="verdicts" id="verdicts" aria-live="polite"></div>
+          <p class="lbl" style="margin:8px 0 0">contrast-color() on user-chosen colors</p>
+          <div class="cc-row" id="cc"></div>
+        </div></div></div>
+        <div class="why"><h3>Why</h3>
+          <p>WCAG 2.2 AA is the legal bar: 4.5:1 for text, 3:1 for large text (24px, or 18.66px bold) and for UI parts and focus rings. Muted gray text is the most common failure on the web; the starting pair here fails on purpose.</p>
+          <p><code>contrast-color()</code> (Baseline 2026) returns black or white for whatever background a user picks, like tag colors. Keep a precomputed fallback before it.</p></div>
+      </div>
+      <script type="text/plain" data-lang="css">
+        .tag { background: var(--c);
+               color: var(--on-c);                 /* precomputed fallback */
+               color: contrast-color(var(--c)); }  /* browser picks black or white */
+      </script>
+    </div>
+  </section>
+
+  <section class="tech compare" id="not-alone" data-short="Not color alone">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§4 Color never carries meaning alone</span><h2>Status by color, or by color and shape and words</h2><p>Turn on grayscale above in the OKLCH section's style, or just imagine one in twelve men reading this.</p></div>
+      <div class="options" id="na">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Color only</figcaption><div class="stage"><div class="status"><div><span class="dot" style="background:var(--good)"></span>07:40 sailing</div><div><span class="dot" style="background:var(--warn)"></span>09:10 sailing</div><div><span class="dot" style="background:var(--bad)"></span>11:40 sailing</div></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Color, icon and text</figcaption><div class="stage"><div class="status"><div><svg viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>07:40 sailing <span style="margin-left:auto;color:var(--good)">On time</span></div><div><svg viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="2.4"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>09:10 sailing <span style="margin-left:auto;color:var(--warn)">Delayed 15 min</span></div><div><svg viewBox="0 0 24 24" fill="none" stroke="var(--bad)" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>11:40 sailing <span style="margin-left:auto;color:var(--bad)">Cancelled</span></div></div></div></figure>
+      </div>
+      <div class="stage-bar"><label class="check"><input type="checkbox" id="na-gray"> Show as grayscale</label></div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>B</b> always for meaning. Color is a fast extra cue, never the only one.</li><li>Color for category and emphasis is fine; color for magnitude in charts is not (use position and length).</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Color never carries meaning alone: add an icon, text or shape.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  const hues = [25, 60, 95, 140, 190, 230, 270, 320];
+  document.getElementById('row-hsl').innerHTML = hues.map(h => `<i style="background:hsl(${h} 80% 50%)"></i>`).join('');
+  document.getElementById('row-ok').innerHTML = hues.map(h => `<i style="background:oklch(68% .14 ${h})"></i>`).join('');
+  document.getElementById('gray').addEventListener('change', e => document.getElementById('hsl-wrap').classList.toggle('gray', e.target.checked));
+  document.getElementById('na-gray').addEventListener('change', e => document.getElementById('na').style.filter = e.target.checked ? 'grayscale(1)' : '');
+
+  const L = [99, 97.5, 94.5, 91.5, 88, 83.5, 77, 68, 56, 51, 42, 25], Cm = [.005, .012, .03, .045, .06, .075, .09, .11, .14, .14, .12, .05];
+  const LD = [17, 20, 24, 27.5, 31, 35, 41, 50, 58, 63, 78, 93];
+  const hue = document.getElementById('hue');
+  const s12 = () => { const h = +hue.value; document.getElementById('h-out').textContent = h;
+    document.getElementById('s12').innerHTML = L.map((l, i) => `<div><i style="background:oklch(${l}% ${Cm[i]} ${h})"></i><span>${i + 1}</span></div>`).join('');
+    document.getElementById('s12d').innerHTML = LD.map((l, i) => `<div><i style="background:oklch(${l}% ${Cm[i] * .85} ${h})"></i></div>`).join(''); };
+  hue.addEventListener('input', s12); s12();
+
+  const rh = document.getElementById('rh'), rel = document.getElementById('rel');
+  rh.addEventListener('input', () => { rel.style.setProperty('--h', rh.value); document.getElementById('rh-out').textContent = rh.value; });
+
+  const lum = hex => { const n = parseInt(hex.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255].map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0); };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const fg = document.getElementById('fg'), bg = document.getElementById('bg');
+  const check = () => {
+    const r = ratio(fg.value, bg.value);
+    document.getElementById('ratio').textContent = r.toFixed(2) + ':1';
+    const s = document.getElementById('sample'); s.style.color = fg.value; s.style.background = bg.value;
+    const v = [['Body text 4.5', r >= 4.5], ['Large text 3', r >= 3], ['UI and focus 3', r >= 3], ['AAA body 7', r >= 7]];
+    document.getElementById('verdicts').innerHTML = v.map(([n, ok]) => `<span class="pill ${ok ? 'ok' : 'no'}">${ok ? 'Passes' : 'Fails'} ${C.esc(n)}:1</span>`).join('');
+  };
+  fg.addEventListener('input', check); bg.addEventListener('input', check); check();
+
+  const ccs = ['oklch(70% .15 90)', 'oklch(45% .15 270)', 'oklch(80% .1 150)', 'oklch(55% .2 25)', 'oklch(30% .05 230)', 'oklch(90% .08 330)'];
+  const onC = c => { const l = parseFloat(c.match(/oklch\(([\d.]+)%/)[1]); return l > 62 ? 'black' : 'white'; };
+  document.getElementById('cc').innerHTML = ccs.map((c, i) => `<span class="cc-chip" style="--c:${c};--on-c:${onC(c)}">Tag ${i + 1}</span>`).join('');
+}
+</script>
+</body>
+</html>

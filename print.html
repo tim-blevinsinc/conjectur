@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Print, packaging and signage, Conjectur</title>
+<meta name="claude:search" content="UX beyond screens: a nutrition label's type hierarchy compared with a decorative one, a magazine spread with columns, drop cap and pull quote, a billboard checker with letter height by viewing distance and a nine-word limit, a busy versus clean billboard, a package face tested from shelf distance, and print stylesheets with @media print and @page.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+/* paper is always paper: these mockups keep their own colors in every theme */
+.paper { background: oklch(0.985 0.005 90); color: oklch(0.18 0.01 90); }
+
+.label { width: 220px; padding: 6px 8px; border: 1px solid black; font-family: var(--f-ui); }
+.label h4 { margin: 0; font: 900 1.9rem/1 var(--f-display); font-stretch: 85%; letter-spacing: -.01em; }
+.label .rule { border-top: 1px solid black; } .label .rule.t { border-top-width: 8px; } .label .rule.m { border-top-width: 4px; }
+.label .ln { display: flex; justify-content: space-between; font-size: .74rem; padding: 2px 0; border-top: 1px solid black; }
+.label .ln b { font-weight: 800; } .label .ln.ind { padding-left: 12px; }
+.label .cal { display: flex; justify-content: space-between; align-items: end; font: 900 1.1rem var(--f-display); padding: 2px 0; }
+.label .cal span:last-child { font-size: 2rem; line-height: 1; }
+.label .srv { font-size: .8rem; display: flex; justify-content: space-between; font-weight: 800; }
+.label .small { font-size: .62rem; line-height: 1.25; padding-top: 3px; border-top: 4px solid black; }
+.label.bad { background: oklch(0.55 0.14 150); color: oklch(0.82 0.08 150); border: 0; font-family: Georgia, serif; }
+.label.bad h4 { font: italic 300 1.4rem Georgia, serif; }
+.label.bad .ln, .label.bad .rule { border-color: transparent; }
+.label.bad .ln b { font-weight: 400; } .label.bad .cal span:last-child { font-size: 1.1rem; font-weight: 300; }
+.label.bad .small { border-color: transparent; font-size: .52rem; }
+
+.spread { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-radius: 4px; overflow: hidden; box-shadow: var(--shadow-2); font-family: Georgia, 'Times New Roman', serif; }
+.spread .pg { padding: 22px 20px; min-height: 360px; position: relative; }
+.spread .pg + .pg { border-left: 1px solid oklch(0.85 0.01 90); box-shadow: inset 12px 0 18px -14px oklch(0 0 0 / .25); }
+.spread .kicker { font: 700 .62rem var(--f-ui); letter-spacing: .14em; text-transform: uppercase; color: oklch(0.5 0.14 25); }
+.spread h4 { font: 800 2rem/1.02 var(--f-display); font-stretch: 75%; margin: 6px 0 10px; letter-spacing: -.02em; }
+.spread .dek { font: italic 1rem/1.35 Georgia, serif; margin: 0 0 12px; color: oklch(0.35 0.01 90); }
+.spread .cols { columns: 2; column-gap: 16px; font-size: .74rem; line-height: 1.5; hyphens: auto; text-align: justify; }
+.spread .cols p { margin: 0 0 .6em; text-indent: 1em; } .spread .cols p:first-child { text-indent: 0; }
+.spread .cols p:first-child::first-letter { float: left; font: 800 3.1em/.8 var(--f-display); padding: .08em .08em 0 0; color: oklch(0.5 0.14 25); }
+@supports (initial-letter: 3) { .spread .cols p:first-child::first-letter { float: none; initial-letter: 3; font-size: inherit; line-height: inherit; padding: 0 .1em 0 0; } }
+.spread .pull { break-inside: avoid; font: 700 1.05rem/1.2 var(--f-display); font-stretch: 80%; border-top: 2px solid; border-bottom: 2px solid; padding: 8px 0; margin: 6px 0 10px; text-align: left; }
+.spread .art { height: 150px; border-radius: 2px; background: linear-gradient(135deg, oklch(0.7 0.09 220), oklch(0.45 0.08 250)); margin-bottom: 10px; }
+.spread .cap { font: .62rem var(--f-ui); color: oklch(0.45 0.01 90); margin-bottom: 10px; }
+.spread .folio { position: absolute; bottom: 8px; font: .6rem var(--f-ui); color: oklch(0.5 0.01 90); } .spread .pg:first-child .folio { left: 20px; } .spread .pg + .pg .folio { right: 20px; }
+@media (max-width: 640px) { .spread { grid-template-columns: 1fr; } .spread .cols { columns: 1; } }
+
+.bb-wrap { width: 100%; display: grid; gap: 12px; }
+.bb { width: 100%; aspect-ratio: 48 / 14; border-radius: 4px; display: grid; align-content: center; padding: 4% 5%; position: relative; overflow: hidden; container-type: inline-size; transition: filter calc(400ms * var(--t)) ease, transform calc(400ms * var(--t)) var(--ease-out); }
+.bb.clean { background: oklch(0.86 0.16 95); color: oklch(0.2 0.03 260); grid-template-columns: 1fr auto; gap: 4cqw; align-items: center; }
+.bb.clean .h { font: 900 8.4cqw/0.95 var(--f-display); font-stretch: 80%; letter-spacing: -.01em; }
+.bb.clean .m { font: 800 3.6cqw var(--f-display); text-align: right; } .bb.clean .m small { display: block; font: 700 2.2cqw var(--f-ui); }
+.bb.busy { background: linear-gradient(110deg, oklch(0.6 0.15 30), oklch(0.7 0.13 200) 50%, oklch(0.55 0.18 320)); color: white; }
+.bb.busy .h { font: italic 300 4.4cqw/1.1 Georgia, serif; }
+.bb.busy .s { font: 400 2cqw var(--f-ui); margin-top: 1cqw; }
+.bb.busy .d { position: absolute; border-radius: 50%; background: oklch(1 0 0 / .25); }
+.far .bb { filter: blur(1.6px); transform: scale(.42); transform-origin: left center; }
+[data-motion=reduced] .bb { transition: none; }
+.bb-in { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 560px) { .bb-in { grid-template-columns: 1fr; } }
+.calc-out { font: 600 .9rem var(--f-mono); }
+.calc-out b { font-size: 1.3rem; }
+.pass { color: var(--good); font-weight: 700; } .fail { color: var(--bad); font-weight: 700; }
+#bb-live { background: oklch(0.2 0.03 260); color: white; }
+#bb-live .h { font: 900 var(--bb-fs, 8cqw)/1 var(--f-display); font-stretch: 80%; }
+
+.shelf { display: flex; gap: 16px; justify-content: center; align-items: end; transition: filter calc(400ms * var(--t)) ease, transform calc(400ms * var(--t)) var(--ease-out); transform-origin: bottom center; }
+.far2 .shelf { filter: blur(1.4px); transform: scale(.45); }
+[data-motion=reduced] .shelf { transition: none; }
+.pack { width: 150px; height: 210px; border-radius: 8px 8px 4px 4px; padding: 14px 12px; display: grid; align-content: start; gap: 6px; box-shadow: inset -10px 0 18px -10px oklch(0 0 0 / .3), var(--shadow-2); }
+.pack.clear { background: oklch(0.32 0.09 150); color: oklch(0.97 0.02 150); }
+.pack.clear .brand { font: 700 .62rem var(--f-ui); letter-spacing: .16em; text-transform: uppercase; opacity: .85; }
+.pack.clear .what { font: 900 1.7rem/0.95 var(--f-display); font-stretch: 78%; }
+.pack.clear .var { justify-self: start; background: oklch(0.85 0.16 95); color: oklch(0.2 0.03 90); font: 800 .78rem var(--f-ui); padding: 3px 8px; border-radius: 99px; margin-top: 4px; }
+.pack.clear .wt { margin-top: auto; font: 700 .7rem var(--f-ui); align-self: end; }
+.pack.messy { background: repeating-linear-gradient(45deg, oklch(0.75 0.12 60) 0 8px, oklch(0.8 0.1 30) 8px 16px); color: oklch(0.35 0.08 30); }
+.pack.messy .brand { font: italic 700 1.3rem/1 Georgia, serif; }
+.pack.messy .what { font: 400 .72rem var(--f-ui); }
+.pack.messy .var { font: 300 .62rem var(--f-ui); }
+.pack.messy .burst { justify-self: end; width: 56px; height: 56px; border-radius: 50%; background: oklch(0.6 0.2 25); color: white; display: grid; place-items: center; font: 800 .55rem var(--f-ui); text-align: center; }
+
+.article { width: 100%; max-width: 460px; padding: 18px 20px; border-radius: var(--r3); border: 1px solid var(--line); background: var(--raised); font-size: .9rem; transition: all calc(250ms * var(--t)) ease; }
+.article nav, .article .side { padding: 8px; border-radius: var(--r2); background: var(--paper-2); font-size: .8rem; margin-bottom: 10px; }
+.article a { color: var(--accent); }
+.as-print .article { background: white; color: black; border-color: oklch(0.8 0 0); font-family: Georgia, serif; font-size: .86rem; line-height: 1.45; box-shadow: var(--shadow-2); }
+.as-print .article nav, .as-print .article .side, .as-print .article .noprint { display: none; }
+.as-print .article a { color: black; text-decoration: underline; }
+.as-print .article a[href^="http"]::after { content: " (" attr(href) ")"; font-size: .85em; color: oklch(0.35 0 0); }
+.as-print .article h4 { break-after: avoid; }
+</style>
+</head>
+<body data-page="print">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Beyond the browser</p>
+    <h1>Print, packaging and signage</h1>
+    <p class="lede">If a person reads it, it's an interface. A label is read in a supermarket aisle, a billboard at 60 miles an hour, a magazine over a long Sunday. The same skills apply: hierarchy, contrast, measure, and saying one thing clearly. These mockups keep paper colors in every theme, because paper doesn't have a dark mode.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+
+  <section class="tech compare" id="label" data-short="Nutrition label">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Packaging</span><h2>A label people scan in two seconds</h2><p>The U.S. Nutrition Facts panel is a regulated interface. Its rules read like a type system: one family, a clear scale, heavy rules to group, black on a neutral ground.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Styled to match the brand</figcaption><div class="stage"><div class="label bad" id="lab-a"></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Built to the rules</figcaption><div class="stage paper" style="border-radius:var(--r3)"><div class="label paper" id="lab-b"></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>B</b> for any information people compare or rely on: specs, dosages, prices, timetables. Calories at 16pt bold with its number at 22pt; serving size 10pt bold; nothing under 6pt; black on white or a neutral; hairline box; letters never touch.</li><li><b>A</b>'s mood belongs on the front of the pack, not in the facts.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Hierarchy by size and weight, grouping by space and rules, contrast that passes. 21 CFR 101.9(d) is the same advice written as law.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="spread" data-short="Magazine spread">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Editorial</span><h2>A magazine spread</h2><p>Kicker, headline, dek, drop cap, two justified columns with hyphenation, a pull quote that doesn't break across columns, a caption and a folio. Each one is a small choice that makes a long read easy.</p></div>
+      <div class="tech-body">
+        <div class="stage paper" style="padding:16px;border-radius:var(--r3)"><div class="spread paper">
+          <div class="pg"><span class="kicker">Coastlines</span><h4>The last keepers of the northern lights</h4><p class="dek">Three lighthouses still have someone living in them. We spent a winter with the people who stayed.</p>
+            <div class="cols"><p>When the fog comes in off the strait, Ruth Ellison climbs ninety-one steps to check a lamp that hasn't needed her for twenty years. The light is automatic now, run from a control room two hundred miles away, but the habit outlasted the job.</p><p>The keeper's cottage has four rooms and a woodstove. In January the sun is up for seven hours, and on clear nights the aurora turns the whole bay green.</p><div class="pull">"The light doesn't need me. I think I need the light."</div><p>Her nearest neighbor is the keeper at Hollin Point, eleven miles south by boat and forty by road. They talk on the radio at six every evening, mostly about weather.</p><p>Neither plans to leave. The service that ran the lights closed its last staffed station in 1998, but the leases on the cottages run for life.</p></div><span class="folio">48 · Northern Review</span></div>
+          <div class="pg"><div class="art" role="img" aria-label="Placeholder photo of the lighthouse at dusk"></div><p class="cap">Hollin Point light at dusk. The lamp turns once every twelve seconds.</p>
+            <div class="cols"><p>The work that remains is mostly watching. Logbooks still get filled in by hand, though nobody collects them. Ruth keeps hers in a dry cupboard under the stairs, forty years of wind speeds and ship names in blue ink.</p><p>"People ask if it's lonely," she says. "It's quiet. That's different." Then she checks the barometer, and goes up the stairs again.</p></div><span class="folio">Northern Review · 49</span></div>
+        </div></div>
+        <div class="why"><h3>Why</h3><ul><li><b>Measure</b>: 45 to 75 characters a line; narrow columns are why magazines feel easy.</li><li><b>Justify only with hyphenation</b>, or the rivers of white space slow reading.</li><li><b>Pull quotes</b> are entry points for skimmers. Keep them short and true to the text.</li><li><b>A drop cap</b> says "start here". <code>initial-letter</code> sinks it into exactly three lines where supported.</li><li>Captions get read more than body copy. Make them useful.</li></ul></div>
+      </div>
+      <script type="text/plain" data-lang="css" data-title="Editorial columns on the web">.article .body { columns: 2 18rem; column-gap: 1.5rem; hyphens: auto; text-align: justify; }
+.article .body p:first-child::first-letter { initial-letter: 3; margin-right: .1em; }
+.pull { break-inside: avoid; font-size: 1.4rem; border-block: 2px solid; }
+/* columns only where pages are wide enough to scan sideways comfortably */
+@media (width < 48rem) { .article .body { columns: 1; text-align: start; } }</script>
+    </div>
+  </section>
+
+  <section class="tech" id="billboard" data-short="Billboard checker">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Signage</span><h2>A billboard read in seven seconds</h2><p>Type a headline and set how far away people first read it. The checker uses the Oregon DOT design table for letter height and counts words against the nine-word limit.</p></div>
+      <div class="tech-body">
+        <div class="bb-wrap">
+          <div class="bb" id="bb-live"><div class="h" id="bb-h"></div></div>
+          <div class="bb-in"><label class="field">Headline<input id="bb-text" value="Fresh bread. Exit 12." maxlength="80"></label><label class="field">Reading distance: <output id="dist-out" class="out">400 ft</output><input type="range" id="dist" min="100" max="600" step="25" value="400"></label></div>
+          <p class="calc-out" id="bb-out" aria-live="polite"></p>
+        </div>
+        <div class="why"><h3>Why</h3><ul><li><b>Nine words or fewer</b>: a bulletin is in view for about seven seconds.</li><li><b>Letter height follows distance</b>: about 4 to 8 inches for 100 to 200 feet, up to 20 to 24 inches for 500 to 600 feet.</li><li><b>Strong contrast</b>, dark on light or light on dark, no busy backgrounds behind words, no thin strokes or scripts.</li><li>The same logic sizes wayfinding signs, kiosk screens and slides at the back of a hall.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="busy-bb" data-short="Busy vs clean">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Signage</span><h2>Busy or clean, from the road</h2><p>Press "Drive past" to see both at distance, small and slightly out of focus, which is how most people see them.</p></div>
+      <div class="options" id="bbs">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Everything we want to say</figcaption><div class="stage"><div class="bb busy"><i class="d" style="width:30cqw;height:30cqw;left:60%;top:-10%"></i><i class="d" style="width:16cqw;height:16cqw;left:10%;top:60%"></i><div class="h">Artisan sourdough &amp; pastries, baked fresh every morning since 1987</div><div class="s">Open 6am to 7pm · Free coffee with any loaf · Gluten-free options · Follow us online</div></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>One thing</figcaption><div class="stage"><div class="bb clean"><div class="h">Fresh bread.</div><div class="m">Exit 12<small>Open 6am</small></div></div></div></figure>
+      </div>
+      <div class="stage-bar"><button class="btn sm" id="drive" type="button" aria-pressed="false">Drive past</button></div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>B</b> for anything seen in passing: billboards, posters, shop signs, app store screenshots, thumbnails. One message, one action, high contrast.</li><li><b>A</b>'s details belong where people stop: a website, a menu, the back of the pack.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>One primary message per surface. Remove until it breaks, then add back one thing.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="pack" data-short="Package face">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Packaging</span><h2>The shelf test</h2><p>People choose packs from about three meters, in a row of rivals. From there, can you tell what it is and which flavor? Press "Step back".</p></div>
+      <div class="options" id="packs">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Brand first, product last</figcaption><div class="stage" style="min-height:250px"><div class="shelf"><div class="pack messy"><span class="brand">Hearthside</span><span class="what">Traditional stone-ground oat crackers with sea salt</span><span class="var">Rosemary &amp; olive oil</span><span class="burst">NEW! Now 20% more</span></div></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Product, then variant, then brand</figcaption><div class="stage" style="min-height:250px"><div class="shelf"><div class="pack clear"><span class="brand">Hearthside</span><span class="what">Oat crackers</span><span class="var">Rosemary</span><span class="wt">200 g</span></div></div></div></figure>
+      </div>
+      <div class="stage-bar"><button class="btn sm" id="step" type="button" aria-pressed="false">Step back</button></div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>B</b>: what it is, largest; which one, in a color block that differs per variant; who makes it, smaller. Shoppers find the brand by color and shape anyway.</li><li><b>A</b> only for brands so known that the logo is the product name.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Hierarchy answers the reader's first question first. On a pack, that's "what is this?"</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="print-css" data-short="Print stylesheets">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Web to paper</span><h2>When a web page gets printed</h2><p>People still print receipts, tickets, recipes and boarding passes. Toggle the preview to see this article with print styles applied.</p></div>
+      <div class="tech-body">
+        <div><div class="stage" id="pr-stage"><div class="article"><nav>Home › Recipes › Bread</nav><h4 style="margin:0 0 6px">Overnight sourdough</h4><p>Mix the flour and water, rest for an hour, then add the <a href="https://example.com/starter">starter</a> and salt. Fold four times over two hours and leave in the fridge overnight.</p><div class="side">Related: 12 more bread recipes</div><p>Bake at 250°C in a covered pot for 20 minutes, then uncovered for 25.</p><button class="btn sm noprint" type="button">Save recipe</button></div></div>
+        <div class="stage-bar"><button class="btn sm" id="pr-toggle" type="button" aria-pressed="false">Preview print styles</button></div></div>
+        <div class="why"><h3>Why</h3><ul><li>Hide navigation, ads and buttons: paper can't be clicked.</li><li>Print link addresses after the link text, so the reference survives.</li><li>Black text, serif or a plain sans, 10 to 12pt, and margins with <code>@page</code>.</li><li>Keep headings with what follows, and keep tables and figures whole.</li></ul></div>
+      </div>
+      <script type="text/plain" data-lang="css" data-title="A print stylesheet">@page { size: A4; margin: 18mm 16mm; }
+@media print {
+  nav, aside, .ad, button, video { display: none; }
+  body { color: #000; background: #fff; font: 11pt/1.45 Georgia, serif; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: .85em; }
+  h1, h2, h3 { break-after: avoid; }
+  table, figure, .ticket { break-inside: avoid; }
+}</script>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  /* nutrition labels */
+  const rows = [['Total Fat', '8g', '10%', 0], ['Saturated Fat', '1g', '5%', 1], ['Trans Fat', '0g', '', 1], ['Cholesterol', '0mg', '0%', 0], ['Sodium', '160mg', '7%', 0], ['Total Carbohydrate', '37g', '13%', 0], ['Dietary Fiber', '4g', '14%', 1], ['Total Sugars', '12g', '', 1], ['Protein', '3g', '', 0]];
+  const lab = `<h4>Nutrition Facts</h4><div style="font-size:.78rem">8 servings per container</div><div class="srv"><span>Serving size</span><span>2/3 cup (55g)</span></div><div class="rule t"></div><div style="font-size:.66rem;font-weight:800">Amount per serving</div><div class="cal"><span>Calories</span><span>230</span></div><div class="rule m"></div><div class="ln" style="justify-content:flex-end;font-weight:800;font-size:.66rem;border-top:0">% Daily Value*</div>${rows.map(([n, a, p, ind]) => `<div class="ln${ind ? ' ind' : ''}"><span>${ind ? n : `<b>${n}</b>`} ${a}</span><b>${p}</b></div>`).join('')}<div class="small">* The % Daily Value tells you how much a nutrient in a serving of food contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.</div>`;
+  document.getElementById('lab-a').innerHTML = lab.replace('<h4>Nutrition Facts</h4>', '<h4>what\'s inside</h4>');
+  document.getElementById('lab-b').innerHTML = lab;
+
+  /* billboard checker (ODOT table: inches for feet) */
+  const table = [[200, '4 to 8 in', 6], [300, '8 to 10 in', 9], [350, '10 to 15 in', 12.5], [500, '15 to 20 in', 17.5], [600, '20 to 24 in', 22]];
+  const txt = document.getElementById('bb-text'), dist = document.getElementById('dist'), out = document.getElementById('bb-out'), h = document.getElementById('bb-h'), live = document.getElementById('bb-live');
+  const BOARD_IN = 48 * 12; /* a 48 ft bulletin, in inches */
+  const check = () => {
+    const d = +dist.value; document.getElementById('dist-out').textContent = d + ' ft';
+    const row = table.find(r => d <= r[0]) || table[table.length - 1];
+    const words = txt.value.trim().split(/\s+/).filter(Boolean).length;
+    h.textContent = txt.value || ' ';
+    /* cap height is about 0.72 of font size; size the type so caps are the table's height on a 48 ft board */
+    const capIn = row[2], fsIn = capIn / 0.72; live.style.setProperty('--bb-fs', (fsIn / BOARD_IN * 100).toFixed(2) + 'cqw');
+    const fits = h.scrollWidth <= live.clientWidth * 0.92 && live.scrollHeight <= live.clientHeight + 2;
+    out.innerHTML = `Letters about <b>${row[1]}</b> tall for ${d} ft. ` +
+      `<span class="${words <= 9 ? 'pass' : 'fail'}">${words} word${words === 1 ? '' : 's'}${words <= 9 ? ', readable in about 7 seconds' : ', over the 9-word limit'}</span>. ` +
+      (fits ? '' : '<span class="fail">At that size the headline doesn\'t fit the board: cut words.</span>');
+  };
+  txt.addEventListener('input', check); dist.addEventListener('input', check); check(); addEventListener('resize', check);
+
+  /* distance toggles */
+  const tog = (btnId, targetId, cls, onLabel, offLabel) => {
+    const b = document.getElementById(btnId), t = document.getElementById(targetId);
+    b.addEventListener('click', () => { const on = !t.classList.contains(cls); t.classList.toggle(cls, on); b.setAttribute('aria-pressed', on); b.textContent = on ? onLabel : offLabel; });
+  };
+  tog('drive', 'bbs', 'far', 'Come closer', 'Drive past');
+  tog('step', 'packs', 'far2', 'Come closer', 'Step back');
+  tog('pr-toggle', 'pr-stage', 'as-print', 'Show screen styles', 'Preview print styles');
+}
+</script>
+</body>
+</html>

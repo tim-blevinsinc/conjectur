@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI and agent features, Conjectur</title>
+<meta name="claude:search" content="AI and agent interface patterns working live: an inline action on selected text compared with a chat box, streamed text with reserved space compared with text that pushes the page around, an agent that shows its plan, logs specific steps, can be stopped at any time and undone, specific progress messages compared with Thinking, and clarifying questions as buttons with a skip.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.doc { width: 100%; padding: 14px; border-radius: var(--r3); background: var(--raised); border: 1px solid var(--line); font-size: .92rem; line-height: 1.6; position: relative; }
+.doc mark { background: color-mix(in oklch, var(--teal) 22%, transparent); color: inherit; border-radius: 3px; padding: 0 2px; }
+.doc .ins { background: color-mix(in oklch, var(--good) 18%, transparent); border-radius: 3px; }
+.doc .del { text-decoration: line-through; color: var(--muted); }
+.inline-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.chatbox { display: grid; gap: 8px; margin-top: 10px; }
+.chatbox .bubble { padding: 8px 12px; border-radius: 14px; background: var(--paper-2); font-size: .88rem; max-width: 90%; }
+.chatbox .bubble.me { justify-self: end; background: var(--teal-soft); }
+.chatbox .inp-row { display: flex; gap: 6px; }
+.chatbox input { flex: 1; min-height: 40px; border-radius: 999px; border: 1px solid var(--line-2); padding: 0 12px; font: inherit; font-size: 16px; background: var(--raised); color: var(--ink); }
+.steps-n { font: 600 .82rem var(--f-mono); color: var(--muted); }
+
+.stream-box { width: 100%; display: grid; gap: 8px; }
+.ans { padding: 12px; border-radius: var(--r2); background: var(--raised); border: 1px solid var(--line); font-size: .9rem; }
+.ans.reserve { min-height: 7.5em; }
+.below { padding: 10px; border-radius: var(--r2); background: var(--paper-2); font-size: .85rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.shift-n { font: 600 .8rem var(--f-mono); color: var(--muted); }
+
+.agent { width: 100%; display: grid; gap: 10px; }
+.plan { padding: 14px; border-radius: var(--r3); background: var(--raised); border: 1px solid var(--line); }
+.plan h4 { margin: 0 0 8px; font-size: 1rem; }
+.plan ol { margin: 0 0 12px; padding-left: 1.3em; display: grid; gap: 4px; font-size: .9rem; }
+.plan .warn-l { font-size: .85rem; color: var(--warn); font-weight: 700; margin: -4px 0 10px; }
+.log { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.log li { display: grid; grid-template-columns: 20px 1fr; gap: 8px; font-size: .88rem; align-items: start; }
+.log .ic { width: 16px; height: 16px; margin-top: 2px; border-radius: 50%; border: 2px solid var(--line-2); }
+.log li.run .ic { border-color: var(--accent); border-right-color: transparent; animation: r calc(700ms * var(--t)) linear infinite; }
+.log li.done .ic { border-color: var(--good); background: var(--good); }
+.log li.stop .ic { border-color: var(--bad); }
+@keyframes r { to { rotate: 1turn; } }
+[data-motion=reduced] .log li.run .ic { animation-duration: 2.4s; }
+.agent-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.summary { padding: 12px 14px; border-radius: var(--r3); background: color-mix(in oklch, var(--good) 10%, var(--raised)); border: 1px solid color-mix(in oklch, var(--good) 40%, transparent); font-size: .9rem; }
+.summary details summary { cursor: pointer; font-weight: 700; margin-top: 6px; }
+
+.think { padding: 12px; border-radius: var(--r2); background: var(--raised); border: 1px solid var(--line); min-height: 56px; display: flex; align-items: center; gap: 10px; font-size: .9rem; }
+.dots { display: inline-flex; gap: 3px; }
+.dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: blink calc(1s * var(--t)) infinite; }
+.dots i:nth-child(2) { animation-delay: calc(.15s * var(--t)); } .dots i:nth-child(3) { animation-delay: calc(.3s * var(--t)); }
+@keyframes blink { 50% { opacity: .2; } }
+[data-motion=reduced] .dots i { animation: none; }
+
+.ask { width: 100%; max-width: 380px; padding: 14px; border-radius: var(--r3); background: var(--raised); border: 1px solid var(--line); display: grid; gap: 10px; }
+.ask .q { font-weight: 700; }
+.ask .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ask .prog { font: 600 .78rem var(--f-mono); color: var(--muted); }
+</style>
+</head>
+<body data-page="ai">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Skill §10</p>
+    <h1>AI and agent features</h1>
+    <p class="lede">AI is a material, not a place. These demos put it inside the work, show what it's doing in plain words, and keep the person in charge: they can see the plan, stop it, and take it back. Every response here is scripted, so the demos behave the same each time.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+
+  <section class="tech compare" id="inline" data-short="Inline vs chat">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§10 AI second</span><h2>An action on the selection, or a chat box</h2><p>Make the highlighted sentence friendlier in each. Count the steps.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Chat beside the document</figcaption><div class="stage top"><div style="width:100%"><div class="doc">Hi Sam, <mark>your booking has been cancelled due to non-payment.</mark> You can rebook any time.</div>
+          <div class="chatbox" id="chat"><div class="bubble">Ask me anything about your document.</div><div class="inp-row"><input id="chat-in" aria-label="Message the assistant" placeholder="Ask the assistant"><button class="btn sm" id="chat-send" type="button">Send</button></div></div><p class="steps-n" id="steps-a">Steps: 0</p></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Actions on the selection</figcaption><div class="stage top"><div style="width:100%"><div class="doc" id="doc-b">Hi Sam, <mark id="sel-b">your booking has been cancelled due to non-payment.</mark> You can rebook any time.</div>
+          <div class="inline-bar" id="ib"><button class="btn sm" data-tone="friendly" type="button">Rewrite: friendlier</button><button class="btn sm" data-tone="short" type="button">Rewrite: shorter</button></div><p class="steps-n" id="steps-b">Steps: 0</p></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Inline actions (B)</b> when the task is about something already on screen: the context is the selection, the result shows as a change you can accept, retry or undo, and nothing has to be described or copied back.</li><li><b>Chat (A)</b> for open-ended requests with no obvious place to start. Label any assistant in words and say what it can do.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Put AI inside the existing workflow before reaching for a chat box. Edit, Retry, Undo and Adjust next to every result.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="stream" data-short="Stable streaming">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§10 Waiting</span><h2>Streaming text that holds its place</h2><p>Run each and try to press "Yes" while the answer streams in. The counter shows how far the button jumped.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Grows as it streams</figcaption><div class="stage top"><div class="stream-box"><div class="ans" id="ans-a"></div><div class="below"><span>Was this helpful?</span><button class="btn sm" type="button" data-hit="a">Yes</button></div><span class="shift-n" id="sh-a">Button moved: 0px</span></div></div><div class="stage-bar"><button class="btn sm" data-run="a" type="button">Run</button></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Space reserved, controls below stay put</figcaption><div class="stage top"><div class="stream-box"><div class="ans reserve" id="ans-b"></div><div class="below"><span>Was this helpful?</span><button class="btn sm" type="button" data-hit="b">Yes</button></div><span class="shift-n" id="sh-b">Button moved: 0px</span></div></div><div class="stage-bar"><button class="btn sm" data-run="b" type="button">Run</button></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Reserved space (B)</b>: estimate the answer's height, or stream into a box that only grows downward with nothing interactive beneath it until it finishes.</li><li>Also let people keep working while it runs, and don't auto-scroll them away from what they're reading.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Stream text with stable layout: reserve space, no jumping.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="agent" data-short="Agent: plan, log, stop">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§10 Agents</span><h2>An agent you can watch, stop and undo</h2><p>Ask it to move a booking. It shows the plan first, logs each step in specific words, can be stopped at any point, and collapses into a summary with Undo.</p></div>
+      <div class="tech-body">
+        <div class="stage top"><div class="agent" id="agent-ui"></div></div>
+        <div class="why"><h3>Why</h3><ul><li><b>Plan first</b> for anything with consequences: Proceed, Edit plan, or Do it myself.</li><li><b>A live step log</b> with specific text ("Checking 3 sailings on Saturday"), not "Working…".</li><li><b>Stop</b> is visible the whole time, and stopping says what was and wasn't done.</li><li><b>Approval</b> for anything that can't be undone, like paying.</li><li><b>Undo</b> with a stated window, and the log collapses into a summary.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="progress-text" data-short="Progress text">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§10 Waiting</span><h2>"Thinking…" or what it's actually doing</h2><p>Run both. Which wait feels shorter, and which one could you cancel with confidence?</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Generic</figcaption><div class="stage"><div class="think" id="th-a"><span class="muted">Ready</span></div></div><div class="stage-bar"><button class="btn sm" data-think="a" type="button">Run</button></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Specific</figcaption><div class="stage"><div class="think" id="th-b" aria-live="polite"><span class="muted">Ready</span></div></div><div class="stage-bar"><button class="btn sm" data-think="b" type="button">Run</button></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Specific (B)</b> whenever the system knows what it's doing, which it nearly always does. It sets expectations and builds trust.</li><li><b>Generic (A)</b> only for waits under a couple of seconds, if at all.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Specific progress text ("Reading 12 files…", not "Thinking…").</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="clarify" data-short="Clarifying questions">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§10 Input</span><h2>Clarifying questions as buttons, one at a time</h2><p>Instead of a form or a paragraph of questions, ask the one that matters most, offer likely answers, and let people skip.</p></div>
+      <div class="tech-body">
+        <div class="stage"><div class="ask" id="ask" aria-live="polite"></div></div>
+        <div class="why"><h3>Why</h3><p>A wall of questions feels like homework. One question with buttons is answered in a tap, and "Skip" respects people who don't care. On an empty state, offer examples and presets so nobody has to face a blank box.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  const T = ms => ms * C.t();
+  /* inline vs chat */
+  let sa = 0, sb = 0;
+  const chatIn = document.getElementById('chat-in'), chat = document.getElementById('chat');
+  chatIn.addEventListener('focus', () => { sa++; document.getElementById('steps-a').textContent = `Steps: ${sa}`; }, { once: true });
+  const sendChat = () => {
+    sa += 2; const v = chatIn.value.trim() || 'Make the second sentence friendlier';
+    const me = document.createElement('div'); me.className = 'bubble me'; me.textContent = v; chat.insertBefore(me, chat.lastElementChild);
+    const bot = document.createElement('div'); bot.className = 'bubble'; bot.textContent = 'Here is a friendlier version: "We couldn\'t take payment, so this booking was released." Copy it into your document to use it.'; setTimeout(() => chat.insertBefore(bot, chat.lastElementChild), T(500));
+    chatIn.value = ''; document.getElementById('steps-a').textContent = `Steps: ${sa} (plus copy, paste, check)`;
+  };
+  document.getElementById('chat-send').addEventListener('click', sendChat); chatIn.addEventListener('keydown', e => { if (e.key === 'Enter') sendChat(); });
+  const docB = document.getElementById('doc-b'), ib = document.getElementById('ib');
+  const original = docB.innerHTML;
+  const variants = { friendly: "we couldn't take payment, so this booking was released.", short: 'payment failed, so we released this booking.' };
+  ib.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; sb++;
+    if (b.dataset.tone) { docB.innerHTML = `Hi Sam, <span class="del">your booking has been cancelled due to non-payment.</span> <span class="ins">${variants[b.dataset.tone]}</span> You can rebook any time.`; ib.innerHTML = '<button class="btn primary sm" data-act="accept" type="button">Accept</button><button class="btn sm" data-act="retry" type="button">Retry</button><button class="btn sm quiet" data-act="undo" type="button">Undo</button>'; }
+    if (b.dataset.act === 'accept') { docB.innerHTML = `Hi Sam, ${docB.querySelector('.ins').textContent} You can rebook any time.`; ib.innerHTML = '<button class="btn sm quiet" data-act="undo" type="button">Undo</button>'; C.say('Change accepted'); }
+    if (b.dataset.act === 'retry') { docB.querySelector('.ins').textContent = docB.querySelector('.ins').textContent === variants.friendly ? "we weren't able to take payment, so we've let this booking go." : variants.friendly; }
+    if (b.dataset.act === 'undo') { docB.innerHTML = original; ib.innerHTML = '<button class="btn sm" data-tone="friendly" type="button">Rewrite: friendlier</button><button class="btn sm" data-tone="short" type="button">Rewrite: shorter</button>'; }
+    document.getElementById('steps-b').textContent = `Steps: ${sb}`;
+  });
+
+  /* stable streaming */
+  const text = 'The Saturday 09:15 sailing has 40 car spaces left. Booking now keeps your current fare; changing to Sunday costs €12 more because of the weekend rate.';
+  document.querySelectorAll('[data-run]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.run, box = document.getElementById('ans-' + k), yes = document.querySelector(`[data-hit="${k}"]`), out = document.getElementById('sh-' + k);
+    box.textContent = ''; let i = 0, moved = 0; b.disabled = true;
+    const y0 = yes.getBoundingClientRect().top - box.getBoundingClientRect().top;
+    const t = setInterval(() => {
+      box.textContent = text.slice(0, i += 3);
+      moved = Math.max(moved, Math.round(Math.abs(yes.getBoundingClientRect().top - box.getBoundingClientRect().top - y0)));
+      out.textContent = `Button moved: ${moved}px`;
+      if (i >= text.length) { clearInterval(t); b.disabled = false; }
+    }, T(45));
+  }));
+  document.querySelectorAll('[data-hit]').forEach(b => b.addEventListener('click', () => C.say('Thanks for the feedback')));
+
+  /* agent */
+  const ag = document.getElementById('agent-ui');
+  const plan = ['Find sailings on Saturday morning from Yarmouth', 'Hold the 09:15 car space for 15 minutes', 'Move your booking from Friday 18:40', 'Email the new ticket to you'];
+  const logs = ['Checking 3 sailings on Saturday morning', 'Holding car space on the 09:15', 'Moving booking YL-4821 to Saturday 09:15', 'Sending the new ticket to your email'];
+  let timer, step = 0, undoT;
+  const home = () => { ag.innerHTML = '<div class="row" style="flex-wrap:wrap;gap:8px"><input class="inp" style="flex:1;min-width:200px;min-height:44px;border-radius:var(--r2);border:1px solid var(--line-2);padding:0 12px;font:inherit;font-size:16px;background:var(--raised);color:var(--ink)" value="Move my Friday ferry to Saturday morning" aria-label="Ask the booking assistant"><button class="btn primary" id="ag-go" type="button">Ask</button></div>'; document.getElementById('ag-go').onclick = showPlan; };
+  const showPlan = () => {
+    ag.innerHTML = `<div class="plan" tabindex="-1" id="plan"><h4>Here's the plan</h4><ol>${plan.map((p, i) => `<li><label><input type="checkbox" data-step="${i}" checked hidden> ${p}</label></li>`).join('')}</ol><p class="warn-l">No extra charge: the Saturday fare is the same.</p><div class="agent-bar"><button class="btn primary sm" id="ag-proceed" type="button">Proceed</button><button class="btn sm" id="ag-edit" type="button">Edit plan</button><button class="btn sm quiet" id="ag-self" type="button">Do it myself</button></div></div>`;
+    document.getElementById('plan').focus();
+    document.getElementById('ag-proceed').onclick = run; document.getElementById('ag-edit').onclick = e => { ag.querySelectorAll('[data-step]').forEach(c => c.hidden = false); e.currentTarget.remove(); ag.querySelector('[data-step]').focus(); C.say('Untick any step you want to skip'); }; document.getElementById('ag-self').onclick = () => { ag.innerHTML = '<p>Okay. The Saturday sailings are on the timetable page, and nothing has been changed.</p><button class="btn sm" id="ag-back" type="button">Start again</button>'; document.getElementById('ag-back').onclick = home; };
+  };
+  let active = logs;
+  const run = () => {
+    step = 0;
+    const keep = [...ag.querySelectorAll('[data-step]')].filter(c => c.checked).map(c => +c.dataset.step);
+    active = logs.filter((_, i) => keep.includes(i));
+    if (!active.length) { ag.innerHTML = '<p>Nothing to do: every step was unticked.</p><button class="btn sm" id="ag-back" type="button">Start again</button>'; document.getElementById('ag-back').onclick = home; return; }
+    ag.innerHTML = `<ul class="log" id="log">${active.map(l => `<li><span class="ic"></span><span>${l}</span></li>`).join('')}</ul><div class="agent-bar"><button class="btn sm" id="ag-stop" type="button">Stop</button><span class="vh" id="ag-live" aria-live="polite"></span></div>`;
+    document.getElementById('ag-stop').onclick = stop; tick();
+  };
+  const tick = () => {
+    const lis = document.querySelectorAll('#log li'); lis.forEach((li, i) => li.className = i < step ? 'done' : i === step ? 'run' : '');
+    if (step < lis.length) document.getElementById('ag-live').textContent = active[step];
+    if (step >= lis.length) return finish();
+    timer = setTimeout(() => { step++; tick(); }, T(1100));
+  };
+  const stop = () => {
+    clearTimeout(timer); document.querySelectorAll('#log li').forEach((li, i) => { if (i === step) li.className = 'stop'; });
+    const did = active.slice(0, step);
+    const moved = did.includes(logs[2]);
+    const done = !did.length ? 'Nothing was changed.' : moved ? 'Your booking is now Saturday 09:15, but the steps after that did not run.' : 'Any car space hold was released. Your Friday booking is unchanged.';
+    ag.querySelector('.agent-bar').innerHTML = `<p style="margin:0"><b>Stopped.</b> ${done}</p><button class="btn sm" id="ag-back" type="button">Start again</button>`;
+    document.getElementById('ag-back').onclick = home; C.say('Stopped. ' + done);
+  };
+  const finish = () => {
+    ag.innerHTML = `<div class="summary" tabindex="-1" id="sum"><b>${active.includes(logs[2]) ? 'Moved to Saturday 09:15.' : 'Nothing was moved.'}</b> ${active.includes(logs[2]) ? 'Same fare, car space 22.' : 'You skipped the step that moves the booking.'} ${active.includes(logs[3]) ? 'Your new ticket is in your email.' : 'No email was sent.'}<details><summary>${active.length} step${active.length > 1 ? 's' : ''}</summary><ul class="log" style="margin-top:6px">${active.map(l => `<li class="done"><span class="ic"></span><span>${l}</span></li>`).join('')}</ul></details><div class="agent-bar" style="margin-top:10px"><button class="btn sm" id="ag-undo" type="button">Undo, for 10 minutes</button><button class="btn sm quiet" id="ag-back" type="button">Start again</button></div></div>`;
+    document.getElementById('sum').focus(); C.say(active.includes(logs[2]) ? 'Moved to Saturday 09:15' : 'Done');
+    document.getElementById('ag-undo').onclick = () => { ag.innerHTML = '<p><b>Undone.</b> You are back on Friday 18:40, seat 14C.</p><button class="btn sm" id="ag-back" type="button">Start again</button>'; document.getElementById('ag-back').onclick = home; C.say('Undone'); };
+    document.getElementById('ag-back').onclick = home;
+  };
+  home();
+
+  /* progress text */
+  document.querySelectorAll('[data-think]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.think, box = document.getElementById('th-' + k); b.disabled = true;
+    const msgs = ['Reading your 4 bookings', 'Comparing 12 sailings this weekend', 'Checking car space on 3 of them', 'Writing a summary'];
+    if (k === 'a') { box.innerHTML = '<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Thinking…</span>'; }
+    let i = 0; const step = () => { if (k === 'b') box.innerHTML = `<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>${msgs[i]}</span>`; if (++i <= msgs.length) setTimeout(step, T(1000)); else { box.innerHTML = '<span>Two sailings work: Saturday 09:15 and Sunday 12:30.</span>'; b.disabled = false; } };
+    step();
+  }));
+
+  /* clarifying */
+  const ask = document.getElementById('ask');
+  const qs = [['Which crossing should I change?', ['Friday 18:40', 'Sunday 16:05', 'Both']], ['When would you rather travel?', ['Earlier', 'Later', 'Next day']]];
+  const answers = [];
+  const showQ = i => {
+    if (i >= qs.length) { ask.innerHTML = `<span class="q">Got it.</span><span>${answers.length ? 'Changing ' + answers.map(a => a.toLowerCase()).join(', to ') + '.' : 'I\'ll show every option.'}</span><button class="btn sm" type="button" id="ask-again">Start again</button>`; document.getElementById('ask-again').onclick = () => { answers.length = 0; showQ(0); }; return; }
+    const [q, opts] = qs[i];
+    ask.innerHTML = `<span class="prog">Question ${i + 1} of ${qs.length}</span><span class="q">${q}</span><div class="chips">${opts.map(o => `<button class="btn sm" type="button">${o}</button>`).join('')}<button class="btn sm quiet" type="button" data-skip>Skip</button></div>`;
+    ask.querySelectorAll('.chips button').forEach(b => b.onclick = () => { if (!b.hasAttribute('data-skip')) answers.push(b.textContent); showQ(i + 1); });
+  };
+  showQ(0);
+}
+</script>
+</body>
+</html>

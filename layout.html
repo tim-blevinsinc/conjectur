@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout and spacing, Conjectur</title>
+<meta name="claude:search" content="Live layout and spacing techniques: a non-linear 4px spacing scale, grouped rhythm compared with uniform gaps, a reading measure slider, subgrid card alignment, a resizable container query component, density settings and one primary action per view. Each shows why and code to copy.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.scale { width: 100%; display: grid; gap: 6px; }
+.scale div { display: grid; grid-template-columns: 3.5em minmax(0, 1fr); align-items: center; gap: 12px; font: 13px var(--f-mono); color: var(--muted); }
+.scale i { display: block; height: 14px; background: var(--accent); border-radius: 3px; width: 0; transition: width var(--dur-slow) var(--ease-out); transition-delay: calc(var(--n) * 25ms * var(--t)); }
+.scale.play i { width: calc(var(--v) * 1px * var(--k, 1)); }
+.scale div:nth-child(n+11) i { background: var(--teal); }
+
+.profile { width: min(100%, 300px); background: var(--paper); border-radius: var(--r3); padding: 16px; }
+.profile .av { width: 44px; height: 44px; border-radius: 50%; background: var(--teal); }
+.profile h4 { margin: 0; font-family: var(--f-display); font-size: 1.05rem; }
+.profile p { margin: 0; font-size: .9rem; color: var(--muted); }
+.profile .btn { width: 100%; min-height: 40px; }
+.uniform > * + * { margin-top: 16px; }
+.grouped .who { display: flex; gap: 12px; align-items: center; }
+.grouped .who div > * + * { margin-top: 2px; }
+.grouped .bio { margin-top: 16px; }
+.grouped .btn { margin-top: 32px; }
+
+.measure-wrap { width: 100%; display: grid; gap: 12px; }
+.measure-text { margin: 0; max-width: var(--mw, 68ch); font-size: 1rem; line-height: 1.55; transition: max-width var(--dur-base) var(--ease-out); padding: 12px; border-radius: var(--r2); outline: 2px solid transparent; }
+.measure-text.good { outline-color: color-mix(in oklch, var(--good) 45%, transparent); }
+.measure-text.bad { outline-color: color-mix(in oklch, var(--bad) 45%, transparent); }
+
+.sub-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; }
+@media (max-width: 560px) { .sub-cards { grid-template-columns: minmax(0, 1fr); } }
+.sub-card { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r3); background: var(--paper); }
+.sub-cards.on .sub-card { grid-row: span 3; grid-template-rows: subgrid; gap: 8px; }
+.sub-card h4 { margin: 0; font-family: var(--f-display); font-size: 1rem; line-height: 1.2; }
+.sub-card p { margin: 0; font-size: .88rem; color: var(--muted); }
+.sub-card .price { font-family: var(--f-display); font-weight: 800; font-size: 1.3rem; font-variant-numeric: tabular-nums; align-self: end; border-top: 1px dashed var(--line-2); padding-top: 8px; }
+
+.cq-box { resize: horizontal; overflow: hidden; width: 100%; max-width: 100%; min-width: 220px; border: 2px dashed var(--line-2); border-radius: var(--r3); padding: 10px; container-type: inline-size; }
+.trip { display: grid; gap: 10px; background: var(--paper); border-radius: var(--r2); padding: 12px; }
+.trip .pic { aspect-ratio: 16/9; border-radius: 6px; background: linear-gradient(160deg, var(--teal) 0 55%, var(--accent) 55% 62%, oklch(from var(--teal) calc(l - .1) c h) 62%); }
+.trip h4 { margin: 0; font-family: var(--f-display); }
+.trip p { margin: 0; font-size: .9rem; color: var(--muted); }
+@container (min-width: 460px) { .trip { grid-template-columns: 180px minmax(0, 1fr); align-items: center; } .trip .pic { aspect-ratio: 1; } }
+@container (min-width: 680px) { .trip { grid-template-columns: 240px minmax(0, 1fr) auto; } .trip .btn { align-self: center; } }
+.cq-size { font: 12px var(--f-mono); color: var(--muted); margin-top: 6px; }
+
+.dense-table { width: 100%; border-radius: var(--r3); overflow: hidden; border: 1px solid var(--line); }
+.dense-table table { font-size: .92rem; }
+.dense-table td, .dense-table th { padding: 0 12px; height: var(--row, 36px); vertical-align: middle; transition: height var(--dur-base) var(--ease-out); }
+.dense-table th { background: var(--paper-2); }
+
+.cta-a, .cta-b { display: flex; flex-wrap: wrap; gap: 8px; }
+.cta-a .btn { border-color: var(--line-2); }
+</style>
+</head>
+<body data-page="layout">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Skill §2</p>
+    <h1>Layout and spacing</h1>
+    <p class="lede">Space is the first tool for grouping. A non-linear scale, rhythm on purpose, a readable measure and components that fit whatever slot they land in.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+
+  <section class="tech" id="scale" data-short="Spacing scale">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§2 Spacing scale</span><h2>A 4px base that grows faster as it goes</h2><p>2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128. Tight steps inside components, big jumps between sections.</p></div>
+      <div class="tech-body">
+        <div><div class="stage top"><div class="scale" id="scale-v"></div></div>
+          <div class="stage-bar"><button class="btn sm" data-replay="#scale-v" type="button">Replay</button><span class="hint">Vermilion: inside components. Teal: between sections.</span></div></div>
+        <div class="why"><h3>Why</h3>
+          <p>Small differences matter at small sizes (8 vs 12px inside a button reads clearly) and stop mattering at large ones (88 vs 96px between sections doesn't). A scale that widens its steps gives you exactly the choices worth making and removes the rest.</p>
+          <div class="use"><p><b>Use when:</b> always. Every margin, gap and padding comes from the scale.</p><p><b>Avoid:</b> one-off values like 13px or 27px. They are where "almost aligned" comes from.</p></div></div>
+      </div>
+      <script type="text/plain" data-lang="css">
+        :root {
+          --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+          --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px;
+          --space-9: 96px; --space-10: 128px;
+        }
+        .card  { padding: var(--space-4); gap: var(--space-3); }
+        .section + .section { margin-top: var(--space-9); }
+      </script>
+    </div>
+  </section>
+
+  <section class="tech compare" id="rhythm" data-short="Rhythm">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§2 Rhythm beats uniformity</span><h2>Uniform gaps or grouped rhythm</h2><p>Same card, same content. The only change is where the space goes.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Uniform 16px everywhere</figcaption>
+          <div class="stage dots"><div class="profile uniform"><div class="av"></div><h4>Mara Ostrowski</h4><p>Harbour pilot, Gdańsk</p><p>Guides container ships through the port's narrow inner channel, mostly at night.</p><button class="btn primary" type="button">Send a message</button></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Grouped: 2, 16 and 32px</figcaption>
+          <div class="stage dots"><div class="profile grouped"><div class="who"><div class="av"></div><div><h4>Mara Ostrowski</h4><p>Harbour pilot, Gdańsk</p></div></div><p class="bio">Guides container ships through the port's narrow inner channel, mostly at night.</p><button class="btn primary" type="button">Send a message</button></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Grouped rhythm (B)</b> for almost everything. Related things sit close, groups get 2–3× more space between them than within them, so the eye reads the structure before the words.</li><li><b>Uniform spacing (A)</b> only for a list of truly equal items, like rows in a table, where no item belongs with its neighbour more than another.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Rhythm beats uniformity. Identical gaps everywhere, including identical 96px between every page section, read as a template.</p></div>
+      </div>
+      <script type="text/plain" data-lang="css">
+        .who      { display: flex; gap: var(--space-3); }       /* avatar and name: one unit */
+        .who > div > * + * { margin-top: 2px; }                 /* name and role: tight */
+        .bio      { margin-top: var(--space-4); }              /* next group */
+        .actions  { margin-top: var(--space-6); }              /* 2x: a new kind of thing */
+      </script>
+    </div>
+  </section>
+
+  <section class="tech" id="measure" data-short="Measure">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§2 Measure</span><h2>Keep body text between 60 and 75 characters a line</h2><p>Drag the width. The outline turns green inside the comfortable range.</p></div>
+      <div class="tech-body">
+        <div><div class="stage top"><div class="measure-wrap">
+          <p class="measure-text good" id="m-text">The ferry leaves the north quay at twenty to eight and crosses in a little under an hour. In winter the timetable thins out, and the last boat back leaves before dark. Long lines make the eye work to find the start of the next one; short lines break the sentence into pieces. Somewhere between, reading just happens.</p>
+          <label class="field"><span>Line length <b class="out" id="m-out">68ch</b></span><input type="range" id="m-in" min="25" max="120" value="68"></label>
+        </div></div></div>
+        <div class="why"><h3>Why</h3>
+          <p>At more than about 80 characters the eye loses its place when it jumps back to the start of the next line. Under about 45, sentences break up and the reader spends effort on line ends. <code>ch</code> units follow the font, so the measure stays right when the font or size changes.</p>
+          <div class="use"><p><b>Reading column:</b> about 640–720px. <b>App shells:</b> 1200–1440px max, with text inside still capped.</p></div></div>
+      </div>
+      <script type="text/plain" data-lang="css">
+        p, li { max-width: 68ch; }
+        .article { width: min(100% - 2rem, 720px); margin-inline: auto; }
+        .app     { max-width: 1440px; }
+      </script>
+    </div>
+  </section>
+
+  <section class="tech" id="subgrid" data-short="Subgrid">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§2 Layout tools</span><h2>Subgrid lines up the insides of cards across a row</h2><p>Titles of different lengths push prices out of line. Turn subgrid on and every card shares the same row tracks.</p></div>
+      <div class="tech-body">
+        <div><div class="stage top">
+          <div class="sub-cards" id="sub">
+            <article class="sub-card"><h4>Day return</h4><p>Any sailing, back the same day.</p><div class="price">€14</div></article>
+            <article class="sub-card"><h4>Island hopper, five crossings in seven days</h4><p>Use them in any order.</p><div class="price">€52</div></article>
+            <article class="sub-card"><h4>Season pass</h4><p>Unlimited crossings from April to October, with a reserved car space on the 07:40 weekday sailing.</p><div class="price">€390</div></article>
+          </div></div>
+          <div class="stage-bar"><label class="check"><input type="checkbox" id="sub-on"> Use subgrid</label></div></div>
+        <div class="why"><h3>Why</h3>
+          <p>Before subgrid you faked alignment with fixed heights, which broke as soon as text wrapped differently or got translated. With <code>grid-template-rows: subgrid</code> each card spans the parent's rows, so the tallest title in the row sets the height for all of them.</p>
+          <div class="use"><p><b>Use when:</b> repeated cards whose parts should line up: pricing, product tiles, plan comparisons.</p><p><b>Support:</b> every engine. Use freely.</p></div></div>
+      </div>
+      <script type="text/plain" data-lang="css">
+        .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .card  { display: grid; grid-row: span 3; grid-template-rows: subgrid; gap: 8px; }
+        .card .price { align-self: end; }
+      </script>
+    </div>
+  </section>
+
+  <section class="tech" id="container" data-short="Container queries">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§2 Layout tools</span><h2>Components that respond to their slot, not the window</h2><p>Drag the dashed box's bottom-right corner. The card changes layout at 460 and 680px of its own width.</p></div>
+      <div class="tech-body">
+        <div><div class="stage top"><div class="cq-box" id="cq"><article class="trip"><div class="pic" role="img" aria-label="Sea and a vermilion hull"></div><div><h4>North quay to Hel</h4><p>55 minutes, cars and bikes, every hour in summer.</p></div><button class="btn primary sm" type="button">Book a crossing</button></article></div>
+          <p class="cq-size" id="cq-size" aria-live="polite"></p></div>
+          <div class="stage-bar"><div class="seg" aria-label="Set container width" role="group"><button class="btn quiet sm" data-w="260" type="button">Sidebar</button><button class="btn quiet sm" data-w="520" type="button">Half</button><button class="btn quiet sm" data-w="9999" type="button">Full</button></div></div></div>
+        <div class="why"><h3>Why</h3>
+          <p>The same card lives in a sidebar, a two-column grid and a full-width feed. Media queries only know the window, so they guess wrong in two of those three. A container query asks the parent how wide it is.</p>
+          <div class="use"><p><b>Use when:</b> a component is reused in slots of different widths.</p><p><b>Keep media queries for:</b> page-level layout, like switching the shell from one to two columns.</p></div></div>
+      </div>
+      <script type="text/plain" data-lang="css">
+        .slot { container-type: inline-size; }
+        .trip { display: grid; gap: 10px; }
+        @container (min-width: 460px) { .trip { grid-template-columns: 180px 1fr; } }
+        @container (min-width: 680px) { .trip { grid-template-columns: 240px 1fr auto; } }
+        /* page shells: min-height: 100dvh; heroes that must not jump: 100svh */
+      </script>
+    </div>
+  </section>
+
+  <section class="tech" id="density" data-short="Density">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§2 Density</span><h2>Density is a token, not an accident</h2><p>Pick one per product and apply it everywhere. Control heights of 32, 36 or 44px.</p></div>
+      <div class="tech-body">
+        <div><div class="stage top"><div class="dense-table" id="dense"><table><thead><tr><th>Sailing</th><th>Vessel</th><th style="text-align:right">Booked</th></tr></thead>
+          <tbody><tr><td class="n">07:40</td><td>Marta</td><td class="n" style="text-align:right">212 / 240</td></tr><tr><td class="n">09:10</td><td>Wega</td><td class="n" style="text-align:right">96 / 180</td></tr><tr><td class="n">11:40</td><td>Marta</td><td class="n" style="text-align:right">141 / 240</td></tr><tr><td class="n">14:10</td><td>Wega</td><td class="n" style="text-align:right">57 / 180</td></tr></tbody></table></div></div>
+          <div class="stage-bar"><div class="seg" role="radiogroup" aria-label="Density" id="dense-seg"><label><input type="radio" name="dn" value="32px"><span>Compact 32</span></label><label><input type="radio" name="dn" value="36px" checked><span>Default 36</span></label><label><input type="radio" name="dn" value="44px"><span>Comfortable 44</span></label></div></div></div>
+        <div class="why"><h3>Why</h3>
+          <p>Mixed densities make a product feel assembled from parts. One token for control and row height keeps every table, list and form in step, and lets a power-user setting switch them all at once.</p>
+          <div class="use"><p><b>Compact:</b> dense tools, trading, logs. <b>Default:</b> most apps. <b>Comfortable:</b> touch-first and occasional-use products. Touch targets still stay 44px.</p></div></div>
+      </div>
+      <script type="text/plain" data-lang="css">
+        :root            { --control-h: 36px; }
+        [data-density=compact]     { --control-h: 32px; }
+        [data-density=comfortable] { --control-h: 44px; }
+        .btn, input, td { height: var(--control-h); }
+      </script>
+    </div>
+  </section>
+
+  <section class="tech compare" id="hierarchy" data-short="One primary action">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§2 Hierarchy</span><h2>One primary action per view</h2><p>Size, weight and contrast carry hierarchy before color does.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Everything shouts</figcaption><div class="stage"><div class="cta-a"><button class="btn primary" type="button">Book</button><button class="btn primary" type="button">Timetable</button><button class="btn primary" type="button">Share</button><button class="btn primary" type="button">Save</button></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>One primary, the rest quiet</figcaption><div class="stage"><div class="cta-b"><button class="btn primary" type="button">Book a crossing</button><button class="btn" type="button">Timetable</button><button class="btn quiet" type="button">Share</button><button class="btn quiet" type="button">Save</button></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>B</b> always. The primary action is the thing most people came to do.</li><li>Two equal options (like Accept and Decline on an invitation) are the one case for two same-weight buttons, and even then the destructive one should not be filled.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>One primary action per view. Not everything needs a card: use whitespace and hairlines before boxes.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  const vals = [2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96, 128];
+  const sc = document.getElementById('scale-v');
+  sc.innerHTML = vals.map((v, n) => `<div><span>${v}</span><i style="--v:${v};--n:${n}"></i></div>`).join('');
+  const fit = () => sc.style.setProperty('--k', Math.min(2.4, (sc.clientWidth - 70) / 128));
+  new ResizeObserver(fit).observe(sc); fit();
+  requestAnimationFrame(() => sc.classList.add('play'));
+
+  const mIn = document.getElementById('m-in'), mText = document.getElementById('m-text'), mOut = document.getElementById('m-out');
+  const setM = () => { const v = +mIn.value; mText.style.setProperty('--mw', v + 'ch'); mOut.textContent = v + 'ch' + (v < 45 ? ' (too short)' : v > 80 ? ' (too long)' : v >= 60 && v <= 75 ? ' (comfortable)' : ''); mText.classList.toggle('good', v >= 60 && v <= 75); mText.classList.toggle('bad', v < 45 || v > 80); };
+  mIn.addEventListener('input', setM); setM();
+
+  const sub = document.getElementById('sub');
+  document.getElementById('sub-on').addEventListener('change', e => {
+    const go = () => sub.classList.toggle('on', e.target.checked);
+    document.startViewTransition && !C.reduced() ? document.startViewTransition(go) : go();
+  });
+  sub.querySelectorAll('.sub-card').forEach((c, i) => c.style.viewTransitionName = 'sc' + i);
+
+  const cq = document.getElementById('cq'), cqs = document.getElementById('cq-size');
+  new ResizeObserver(() => { const w = Math.round(cq.clientWidth); cqs.textContent = `Container: ${w}px, ${w >= 680 ? 'wide layout' : w >= 460 ? 'side-by-side layout' : 'stacked layout'}`; }).observe(cq);
+  document.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => { cq.style.width = Math.min(+b.dataset.w, cq.parentElement.clientWidth) + 'px'; }));
+
+  document.getElementById('dense-seg').addEventListener('change', e => document.getElementById('dense').style.setProperty('--row', e.target.value));
+}
+</script>
+</body>
+</html>

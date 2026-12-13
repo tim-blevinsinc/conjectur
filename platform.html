@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platform status, live, Conjectur</title>
+<meta name="claude:search" content="The skill's modern platform table tested live in your browser: which CSS and HTML features to use freely, which need a fallback, and which are enhancement only, each with a real feature test, plus the fallback patterns: newer value second, @supports gates and JavaScript feature detection.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.tier { display: grid; gap: var(--s3); }
+.tier h3 { margin: 0; }
+.feat { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
+.feat li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; border-radius: var(--r2); background: var(--raised); border: 1px solid var(--line); font-size: .88rem; }
+.feat code { font-size: .8rem; }
+.yes, .no, .unk { font: 700 .72rem var(--f-ui); padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+.yes { background: color-mix(in oklch, var(--good) 18%, transparent); color: var(--good); }
+.no { background: color-mix(in oklch, var(--bad) 14%, transparent); color: var(--bad); }
+.unk { background: var(--paper-2); color: var(--muted); }
+.score { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.score div { padding: 12px; border-radius: var(--r3); background: var(--paper-2); }
+.score b { display: block; font: 800 1.6rem var(--f-display); }
+.masonry { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.masonry { display: grid-lanes; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.masonry i { display: block; border-radius: var(--r2); background: var(--teal-soft); }
+</style>
+</head>
+<body data-page="platform">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Skill §9</p>
+    <h1>Platform status, live</h1>
+    <p class="lede">The skill sorts modern CSS and HTML into three groups: use freely, use with a fallback, and enhancement only. This page tests every one of them in the browser you're reading on, right now. If a "use freely" feature shows No, your browser is out of date.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+
+  <section class="tech" id="live" data-short="Your browser">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§9 Dec 2026</span><h2>What your browser supports</h2><p id="ua-note">Each line runs a real test: <code>CSS.supports()</code>, a property check, or a small probe element.</p></div>
+      <div class="score" id="score" aria-live="polite"></div>
+      <div style="display:grid;gap:var(--s5);margin-top:var(--s5)" id="tiers"></div>
+    </div>
+  </section>
+
+  <section class="tech" id="fallbacks" data-short="Fallback patterns">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§9</span><h2>How to use the newer ones safely</h2><p>Below is a masonry layout written with the newer value second. Browsers without <code>grid-lanes</code> keep an ordinary grid and lose nothing important.</p></div>
+      <div class="tech-body">
+        <div class="stage"><div class="masonry" id="masonry"></div></div>
+        <div class="why"><h3>Why</h3><ul><li><b>Newer value second</b>: a browser ignores a value it doesn't understand and keeps the one before.</li><li><b>@supports</b> for anything that needs several properties to change together.</li><li><b>Feature-detect</b> APIs in JavaScript, never the browser's name.</li><li><b>Accept "no enhancement"</b> for pure polish. Core tasks never depend on a feature that isn't everywhere.</li><li>Be wary of new polyfills for brand-new attributes: they add supply-chain risk, and most aren't needed.</li></ul><p class="use" id="masonry-note"></p></div>
+      </div>
+      <script type="text/plain" data-lang="css" data-title="Three ways to fall back">/* 1. newer value second */
+.cards { display: grid; display: grid-lanes; grid-template-columns: repeat(3, 1fr); }
+
+/* 2. gate a group of properties */
+@supports (anchor-name: --a) {
+  .tip { position-anchor: --btn; position-area: top; position-try-fallbacks: flip-block; }
+}
+
+/* 3. pure polish: no fallback needed */
+h1 { text-wrap: balance; }
+p  { text-wrap: pretty; }</script>
+      <script type="text/plain" data-lang="js" data-title="Feature-detect in JavaScript">if (document.startViewTransition) document.startViewTransition(update);
+else update();
+
+const canAnchor = CSS.supports('anchor-name', '--a');
+const hasCommands = 'commandForElement' in HTMLButtonElement.prototype;</script>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  const S = (p, v) => { try { return CSS.supports(p, v); } catch (e) { return false; } };
+  const sel = s => S('selector(' + s + ')') || (() => { try { return CSS.supports('selector(' + s + ')'); } catch (e) { return false; } })();
+  const has = (o, k) => { try { return !!o && k in o; } catch (e) { return false; } };
+  /* probe: add a style and an element, read a computed width */
+  const probe = (css, html, check) => {
+    const host = document.createElement('div'); host.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;inset:0 auto auto 0';
+    host.innerHTML = `<style>${css}</style>${html}`; document.body.append(host);
+    let r = false; try { r = check(host); } catch (e) { r = false; } host.remove(); return r;
+  };
+  const styleQuery = () => probe('.pc{container-name:pc;--x:1}@container pc style(--x: 1){.pi{width:7px}}', '<div class="pc"><div class="pi"></div></div>', h => h.querySelector('.pi').getBoundingClientRect().width === 7);
+  const scopeRule = () => typeof CSSScopeRule === 'function';
+  const hintPopover = () => { const d = document.createElement('div'); try { d.popover = 'hint'; } catch (e) { return false; } return d.popover === 'hint'; };
+  const B = HTMLButtonElement.prototype;
+  const tiers = [
+    ['Use freely', 'Safe in every current engine. Use them as the default.', [
+      [':has()', () => sel(':has(a)')], ['CSS nesting', () => sel('&')], ['@layer', () => typeof CSSLayerBlockRule === 'function'],
+      ['Container size queries', () => S('container-type', 'inline-size')], ['oklch()', () => S('color', 'oklch(0.5 0.1 200)')],
+      ['color-mix()', () => S('color', 'color-mix(in oklch, red, blue)')], ['Relative color', () => S('color', 'oklch(from red l c h)')],
+      ['light-dark()', () => S('color', 'light-dark(red, blue)')], ['text-wrap: balance', () => S('text-wrap', 'balance')],
+      ['Subgrid', () => S('grid-template-columns', 'subgrid')], ['linear() easing', () => S('transition-timing-function', 'linear(0, 1)')],
+      ['inert', () => has(HTMLElement.prototype, 'inert')], [':user-valid', () => sel(':user-valid')], ['popover', () => has(HTMLElement.prototype, 'popover')],
+      ['&lt;dialog&gt;', () => typeof HTMLDialogElement === 'function'], ['@starting-style', () => typeof CSSStartingStyleRule === 'function'],
+      ['View transitions, same page', () => has(document, 'startViewTransition')], ['Invoker commands', () => has(B, 'commandForElement')],
+      ['@property', () => typeof CSSPropertyRule === 'function'], ['content-visibility', () => S('content-visibility', 'auto')]]],
+    ['Use with a fallback', 'Baseline in 2025 to 2026. Use them, with something sensible for older browsers.', [
+      ['Anchor positioning', () => S('anchor-name', '--a')], ['View transitions, across pages', () => typeof CSSViewTransitionRule === 'function'],
+      ['Scroll-driven animations', () => S('animation-timeline', 'scroll()')], ['Container style queries', styleQuery], ['@scope', scopeRule],
+      ['field-sizing', () => S('field-sizing', 'content')], [':open', () => sel(':open')], ['contrast-color()', () => S('color', 'contrast-color(red)')],
+      ['shape()', () => S('clip-path', 'shape(from 0 0, line to 10px 10px)')], ['sibling-index()', () => S('width', 'calc(sibling-index() * 1px)')],
+      ['text-box-trim', () => S('text-box', 'trim-both cap alphabetic') || S('text-box-trim', 'trim-both')]]],
+    ['Enhancement only', 'Not in every engine yet. Fine for polish; never for core function.', [
+      ['Customizable select', () => S('appearance', 'base-select')], ['text-wrap: pretty', () => S('text-wrap', 'pretty')],
+      ['interpolate-size', () => S('interpolate-size', 'allow-keywords')], ['corner-shape', () => S('corner-shape', 'squircle')],
+      ['Interest invokers', () => has(B, 'interestForElement')], ['popover="hint"', hintPopover], ['closedby on dialog', () => has(window.HTMLDialogElement && HTMLDialogElement.prototype, 'closedBy')],
+      ['if()', () => S('width', 'if(media(width > 0px): 1px; else: 2px)')], ['@function', () => typeof CSSFunctionRule === 'function'],
+      ['Typed attr()', () => S('width', 'attr(data-x type(<length>), 1px)')], ['reading-flow', () => S('reading-flow', 'grid-rows')],
+      ['Scroll-triggered animations', () => S('timeline-trigger-name', '--t') || S('animation-trigger', '--t')], ['display: grid-lanes', () => S('display', 'grid-lanes')]]]
+  ];
+  const box = document.getElementById('tiers'), score = document.getElementById('score');
+  const counts = [];
+  box.innerHTML = tiers.map(([name, note, list], ti) => {
+    let yes = 0;
+    const items = list.map(([label, test]) => { let ok; try { ok = !!test(); } catch (e) { ok = null; } if (ok) yes++; return `<li><span>${label}</span><span class="${ok === null ? 'unk' : ok ? 'yes' : 'no'}">${ok === null ? 'Unknown' : ok ? 'Yes' : 'No'}</span></li>`; }).join('');
+    counts.push([name, yes, list.length]);
+    return `<div class="tier"><h3>${name}</h3><p class="muted" style="margin:0">${note}</p><ul class="feat">${items}</ul></div>`;
+  }).join('');
+  score.innerHTML = counts.map(([n, y, t]) => `<div><b>${y} of ${t}</b>${n}</div>`).join('');
+  const free = counts[0];
+  if (free[1] < free[2]) document.getElementById('ua-note').insertAdjacentHTML('beforeend', ` <b>${free[2] - free[1]} of the "use freely" features are missing here, so this browser is probably out of date.</b>`);
+
+  /* masonry demo */
+  const m = document.getElementById('masonry');
+  m.innerHTML = [90, 140, 70, 120, 60, 150, 100, 80, 130].map(h => `<i style="height:${h}px"></i>`).join('');
+  document.getElementById('masonry-note').textContent = S('display', 'grid-lanes') ? 'Your browser supports grid-lanes, so the tiles pack upward like masonry.' : 'Your browser uses the ordinary grid fallback: rows line up, with some gaps. Nothing is lost.';
+}
+</script>
+</body>
+</html>

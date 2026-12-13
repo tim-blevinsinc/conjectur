@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conjectur</title>
+<meta name="claude:search" content="Conjectur is a living showcase of a UX and UI design skill: every technique runs as a live example with the reason for it and code to copy. It opens on a spring curve lab where you drag bounce and duration and watch a block move, then lists pages on layout, type, color, depth, motion, forms, accessibility and AI interfaces. A pattern library or design system reference with interactive demos.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.hero { background: var(--hero); color: var(--hero-ink); padding: var(--s8) 0 var(--s7); }
+.hero .wrap { display: grid; gap: var(--s6); grid-template-columns: minmax(0, 1fr); align-items: center; }
+@media (min-width: 980px) { .hero .wrap { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); } }
+.hero .crumb { color: var(--hero-accent); }
+.hero h1 { font-size: clamp(3.2rem, 1.6rem + 7vw, 7.5rem); font-stretch: 125%; font-weight: 850; letter-spacing: -.035em; line-height: .95; view-transition-name: page-title; }
+.hero h1 span { display: inline-block; }
+.hero .lede { color: var(--hero-muted); margin-top: var(--s4); }
+.hero .row { margin-top: var(--s5); }
+.hero .btn { border-color: oklch(100% 0 0 / .25); background: transparent; color: var(--hero-ink); }
+.hero .btn:hover { background: oklch(100% 0 0 / .08); }
+.hero .btn.primary { background: var(--hero-accent); color: var(--hero); border-color: transparent; }
+.hero .btn.primary:hover { background: oklch(from var(--hero-accent) calc(l + .04) c h); }
+:root[data-motion=full] .hero h1.kin span { animation: kin calc(620ms * var(--t)) var(--spring-snappy) both; animation-delay: calc(var(--i) * 40ms * var(--t)); }
+@keyframes kin { from { font-stretch: 62%; opacity: 0; translate: 0 .18em; } }
+:root[data-motion=reduced] .hero h1.kin span { animation: fadein calc(150ms * var(--t)) ease both; }
+@keyframes fadein { from { opacity: 0; } }
+
+/* spring lab */
+.lab { background: var(--hero-2); border-radius: var(--r5); padding: var(--s5); display: grid; gap: var(--s4); border: 1px solid oklch(100% 0 0 / .08); }
+.lab-plot { position: relative; aspect-ratio: 16 / 9; }
+.lab-plot svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.lab .grid line { stroke: oklch(100% 0 0 / .1); }
+.lab .target { stroke: oklch(100% 0 0 / .35); stroke-dasharray: 4 5; }
+.lab .curve { stroke: var(--hero-accent); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.lab .puck { fill: var(--hero-ink); }
+.lab .axis { fill: var(--hero-muted); font: 12px var(--f-mono); }
+.track { position: relative; height: 56px; border-radius: var(--r3); background: oklch(100% 0 0 / .06); }
+.block { position: absolute; top: 8px; left: 8px; width: 40px; height: 40px; border-radius: var(--r2); background: var(--hero-accent); }
+.lab-ctl { display: grid; gap: var(--s3) var(--s5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.lab-ctl .field span { color: var(--hero-ink); display: flex; justify-content: space-between; }
+.lab-ctl .out { color: var(--hero-muted); }
+.lab input[type=range] { accent-color: var(--hero-accent); }
+.lab-code { font-family: var(--f-mono); font-size: .75rem; color: var(--hero-muted); background: oklch(0% 0 0 / .2); padding: var(--s3); border-radius: var(--r2); max-height: 4.5em; overflow: auto; overflow-wrap: anywhere; }
+.lab .meta { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); font-size: .85rem; color: var(--hero-muted); }
+.lab .meta b { color: var(--hero-ink); font-variant-numeric: tabular-nums; }
+
+/* page index */
+.map { padding: var(--s8) 0 var(--s7); }
+.map h2 { margin-bottom: var(--s2); }
+.map > .wrap > p { color: var(--muted); margin: 0 0 var(--s6); max-width: 62ch; }
+.groups { display: grid; gap: var(--s6) var(--s7); grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.groups h3 { font-size: .9rem; color: var(--teal); margin-bottom: var(--s2); font-family: var(--f-body); }
+.groups ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.groups li a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--s3); padding: 14px 4px; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink); }
+.groups li a b { font-family: var(--f-display); font-size: 1.15rem; font-stretch: 106%; font-weight: 700; transition: color var(--dur-fast) ease; }
+.groups li a small { grid-column: 1; color: var(--muted); font-size: .9rem; }
+.groups li a .ref { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-size: .8rem; color: var(--muted); font-weight: 700; }
+.groups li a:hover b { color: var(--accent); }
+.groups .motion-group { grid-row: span 2; }
+.groups .motion-group h3 { color: var(--accent); }
+
+/* surface modes */
+.modes .stage { min-height: 360px; }
+.mode-card { width: min(100%, 520px); display: grid; gap: 12px; padding: 24px; border-radius: var(--r4); background: var(--surface); border: 1px solid var(--line); }
+.mode-card h4 { margin: 0; font-family: var(--f-display); }
+.mode-card p { margin: 0; color: var(--muted); }
+.mode-card .row .btn { min-height: 40px; }
+.mode-card .stat { font-variant-numeric: tabular-nums; font-family: var(--f-display); }
+.mode-card[data-mode=operate] { gap: 6px; padding: 14px 16px; border-radius: var(--r2); font-size: .92rem; }
+.mode-card[data-mode=operate] h4 { font-size: 1rem; font-weight: 700; }
+.mode-card[data-mode=operate] .stat { font-size: 1.4rem; font-weight: 650; }
+.mode-card[data-mode=persuade] { background: var(--hero); color: var(--hero-ink); border: 0; padding: 32px; border-radius: var(--r5); }
+.mode-card[data-mode=persuade] h4 { font-size: clamp(1.8rem, 1.2rem + 2vw, 2.6rem); font-stretch: 120%; font-weight: 850; letter-spacing: -.03em; line-height: 1; }
+.mode-card[data-mode=persuade] p { color: var(--hero-muted); }
+.mode-card[data-mode=persuade] .stat { font-size: 3rem; font-weight: 850; color: var(--hero-accent); line-height: 1; }
+.mode-card[data-mode=persuade] .btn.primary { background: var(--hero-accent); color: var(--hero); }
+.mode-card[data-mode=persuade] .btn:not(.primary) { display: none; }
+.mode-card[data-mode=read] { border: 0; background: transparent; padding: 8px 0; font-size: 1.08rem; gap: 10px; }
+.mode-card[data-mode=read] h4 { font-size: 1.7rem; font-weight: 700; font-stretch: 100%; }
+.mode-card[data-mode=read] p { color: var(--ink); max-width: 60ch; line-height: 1.65; }
+.mode-card[data-mode=read] .row, .mode-card[data-mode=read] .stat { display: none; }
+.mode-card[data-mode=play] { background: var(--accent); color: var(--on-accent); border: 0; border-radius: 28px; rotate: -1.5deg; }
+.mode-card[data-mode=play] h4 { font-size: 2rem; font-stretch: 125%; font-weight: 900; }
+.mode-card[data-mode=play] p { color: inherit; opacity: .9; }
+.mode-card[data-mode=play] .stat { font-size: 2.2rem; font-weight: 900; }
+.mode-card[data-mode=play] .btn { background: var(--on-accent); color: var(--accent); border: 0; border-radius: 999px; }
+:root[data-motion=full] .mode-card[data-mode=play] .btn:hover { animation: wob calc(420ms * var(--t)) var(--spring-bouncy); }
+@keyframes wob { 30% { rotate: -4deg; scale: 1.06; } }
+.mode-meta { margin-top: var(--s3); font-size: .95rem; color: var(--muted); min-height: 3em; }
+::view-transition-group(mode-card) { animation-duration: calc(320ms * var(--t)); animation-timing-function: var(--spring-snappy); }
+
+.steps { margin: 0; padding-left: 1.4em; display: grid; gap: var(--s3); max-width: 70ch; }
+.steps li::marker { font-family: var(--f-display); font-weight: 800; color: var(--accent); }
+.steps b { font-weight: 750; }
+.choices-call { display: grid; gap: var(--s3); padding: var(--s6); border-radius: var(--r5); background: var(--accent); color: var(--on-accent); }
+.choices-call h2 { color: inherit; }
+.choices-call p { margin: 0; max-width: 60ch; }
+.choices-call a.btn { justify-self: start; background: var(--on-accent); color: var(--accent); border: 0; }
+</style>
+</head>
+<body data-page="index">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="wrap">
+      <div>
+        <p class="crumb">The modern-ux-ui skill, working</p>
+        <h1 id="hero-h" class="kin" aria-label="Conjectur">Conjectur</h1>
+        <p class="lede">Every technique in the skill, running live, with the reason we use it and code you can copy. Motion gets the most room, because motion is how an interface explains what just changed. It also leaves the browser: games and TV, packaging, print, signage and film, because if a person reads it or touches it, it is an interface.</p>
+        <div class="row">
+          <a class="btn primary" href="timing.html">Start with motion</a>
+          <a class="btn" href="#map">See every page</a>
+        </div>
+      </div>
+      <div class="lab" aria-labelledby="lab-h">
+        <h2 id="lab-h" class="vh">Spring lab</h2>
+        <div class="lab-plot"><svg id="plot" viewBox="0 0 600 300" role="img" aria-label="Spring curve: position over time"></svg></div>
+        <div class="track" aria-hidden="true"><div class="block" id="block"></div></div>
+        <div class="lab-ctl">
+          <label class="field"><span>Perceived duration <b class="out" id="d-out">0.40 s</b></span><input type="range" id="d" min="0.15" max="1" step="0.05" value="0.4"></label>
+          <label class="field"><span>Bounce <b class="out" id="b-out">0.15</b></span><input type="range" id="b" min="0" max="0.6" step="0.05" value="0.15"></label>
+        </div>
+        <div class="meta"><span>Settles in <b id="settle">595 ms</b></span><span>Overshoot <b id="over">0.5%</b></span><span>Stiffness <b id="k">247</b></span><span>Damping <b id="c">26.7</b></span></div>
+        <div class="lab-code" id="lin" aria-label="Generated CSS linear() curve"></div>
+        <div class="row">
+          <button class="btn primary sm" id="play" type="button">Play</button>
+          <button class="btn sm" id="copy-curve" type="button">Copy curve</button>
+          <span class="out" id="advice" style="color:var(--hero-muted)"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="map" id="map" aria-labelledby="map-h">
+    <div class="wrap">
+      <h2 id="map-h">Every page</h2>
+      <p>Each page groups the techniques from one part of the skill. Where two techniques compete, the page shows both side by side and says when to use which.</p>
+      <div class="groups" id="groups"></div>
+    </div>
+  </section>
+
+  <section class="tech modes" id="surface-modes" data-short="Surface modes" aria-labelledby="modes-h">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Skill §1, step 2</span><h2 id="modes-h">Name the surface mode first</h2><p>The same content asks for different boldness depending on what the screen is for. Switch the mode and watch one card change its density, type and motion.</p></div>
+      <div class="tech-body">
+        <div>
+          <div class="stage dots">
+            <article class="mode-card" data-mode="operate" id="mode-card" style="view-transition-name:mode-card">
+              <h4>Ferry crossings this week</h4>
+              <div class="stat">1,284</div>
+              <p>Up 6% on last week. The 07:40 sailing is close to full on weekdays.</p>
+              <div class="row"><button class="btn primary sm" type="button">Add sailing</button><button class="btn sm" type="button">Export</button></div>
+            </article>
+          </div>
+          <div class="stage-bar">
+            <div class="seg" role="radiogroup" aria-label="Surface mode" id="mode-seg">
+              <label><input type="radio" name="mode" value="operate" checked><span>Operate</span></label>
+              <label><input type="radio" name="mode" value="persuade"><span>Persuade</span></label>
+              <label><input type="radio" name="mode" value="read"><span>Read</span></label>
+              <label><input type="radio" name="mode" value="play"><span>Play</span></label>
+            </div>
+          </div>
+          <p class="mode-meta" id="mode-meta" aria-live="polite"></p>
+        </div>
+        <div class="why">
+          <h3>Why</h3>
+          <p>Generic UI happens when nothing was decided. Naming the mode is the first decision, and it sets how loud everything else may be: how dense, how big the type, how much the motion performs.</p>
+          <div class="use">
+            <p><b>Operate:</b> apps, dashboards, tools. Calm, dense, fast, productive motion.</p>
+            <p><b>Persuade:</b> landing and pricing pages. One big idea and one authored motion moment.</p>
+            <p><b>Read:</b> docs and articles. Typography first, almost no motion.</p>
+            <p><b>Play:</b> games, portfolios, playful brands. Expressive everything, controls stay legible.</p>
+          </div>
+          <p>The switch itself uses a same-document view transition, so the card morphs between modes instead of jumping (§6.8).</p>
+        </div>
+      </div>
+      <script type="text/plain" data-lang="js" data-title="Mode switch with a view transition">
+        const apply = mode => { card.dataset.mode = mode; };
+        seg.addEventListener('change', e => {
+          if (!document.startViewTransition || reducedMotion()) return apply(e.target.value);
+          document.startViewTransition(() => apply(e.target.value));
+        });
+      </script>
+    </div>
+  </section>
+
+  <section class="tech" id="workflow" data-short="Workflow" aria-labelledby="wf-h">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Skill §1</span><h2 id="wf-h">The workflow, every time</h2><p>The techniques on this site only work when they come from decisions. This is the order the skill asks for.</p></div>
+      <div class="tech-body">
+        <ol class="steps">
+          <li><b>Read the context first.</b> An existing DESIGN.md, token file or component library beats the skill's defaults.</li>
+          <li><b>Name the surface mode</b> (above). It sets how bold to be.</li>
+          <li><b>Write a short direction before code:</b> 4–6 named OKLCH colors with jobs, type roles, spacing base, radius scale, motion personality, one signature element from the product's own content, and what you will not do.</li>
+          <li><b>Build from tokens</b>, with every state designed.</li>
+          <li><b>Look at it</b> at 375, 768 and 1280px, light and dark, reduced motion, and every animation once slowed down.</li>
+          <li><b>Run the checklist</b> and fix failures.</li>
+          <li><b>Record decisions</b> in DESIGN.md so the next session keeps the same look.</li>
+        </ol>
+        <div class="why">
+          <h3>This site's own direction</h3>
+          <script type="text/plain" data-lang="md" data-title="DESIGN.md (excerpt)">
+            Surface mode: Read, with Play moments (the spring lab, the title).
+            Palette: paper oklch(98.2% .005 240), ink oklch(21% .02 250),
+              signal vermilion oklch(55% .19 33) for action and curves,
+              deep teal oklch(45% .09 195) for support, hero oklch(27% .045 215).
+            Type: Archivo (variable width) display, Atkinson Hyperlegible Next text,
+              JetBrains Mono code.
+            Motion: Confident by default, Playful only on the home signature.
+            Signature: a live spring curve, because motion is the subject.
+            Not doing: indigo, gradients, glass decoration, icon tiles,
+              the same fade-up on every section.
+          </script>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="choices" data-short="Choices" aria-labelledby="ch-h">
+    <div class="wrap">
+      <div class="choices-call">
+        <h2 id="ch-h">Where techniques compete</h2>
+        <p>Some techniques don't add a capability, they compete with one the skill already has. Each of those gets side-by-side mockups and a plain rule for when to use which. They're all collected in one place.</p>
+        <a class="btn" href="choices.html">Open the choices</a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  /* kinetic title: one authored moment, ~600ms total */
+  const h = document.getElementById('hero-h');
+  h.innerHTML = [...'Conjectur'].map((ch, i) => `<span style="--i:${i}" aria-hidden="true">${ch}</span>`).join('');
+
+  /* page index */
+  const blurbs = {
+    layout: 'Spacing scale, rhythm, measure, subgrid, container queries, density',
+    type: 'Scales, fluid type, balanced headings, tabular numbers, font stacks',
+    color: 'OKLCH palettes, 12-step scales, relative color, dark mode, contrast',
+    surfaces: 'Radius scale, concentric corners, layered shadows, glass done right',
+    timing: 'Frequency gate, motion tokens, durations, easing, spring generator',
+    choreography: 'Stagger, order, origin-aware motion, direction, interruptibility',
+    micro: 'Press, hover, switch, tick, tooltips, copy, toasts, numbers, hold',
+    overlays: 'Popover, dialog, details, anchored menus, bottom sheet',
+    transitions: 'View transitions with direction, shared elements, FLIP lists',
+    scroll: 'Scroll-linked reveals and progress, parallax rules',
+    'motion-system': 'Which tool, compositor-only properties, reduced motion, personalities',
+    'text-fields': 'Text box layouts, validation timing, errors, auto-growing input',
+    patterns: 'Every state, waiting, undo over confirm, targets, copy, data',
+    accessibility: 'Contrast, two-tone focus, structure, targets, live regions',
+    ai: 'AI inside the workflow, streaming, plans, step logs, Stop',
+    inputs: 'Roving focus, hover and pointer queries, swipe with buttons, a live gamepad menu',
+    games: 'Title-safe areas, couch-size text, text over scenes, 10-foot focus, game feel',
+    print: 'Nutrition label, magazine spread, billboard checker, the shelf test, print CSS',
+    film: 'Subtitle timing and line breaks, title cards, lower thirds, scrims over footage',
+    platform: 'What your browser supports right now, tested live',
+    'anti-patterns': 'The generic and the considered, side by side',
+    choices: 'Every competing pair with when to use which',
+    checklist: 'The review checklist, tickable'
+  };
+  const groups = [...new Set(C.PAGES.filter(p => p.id !== 'index').map(p => p.group))];
+  document.getElementById('groups').innerHTML = groups.map(g => `<div class="${g === 'Motion' ? 'motion-group' : ''}"><h3>${C.esc(g)}</h3><ul>${C.PAGES.filter(p => p.group === g).map(p => `<li><a href="${p.href}"><b>${C.esc(p.title)}</b><small>${C.esc(blurbs[p.id] || '')}</small>${p.ref ? `<span class="ref">${C.esc(p.ref)}</span>` : ''}</a></li>`).join('')}</ul></div>`).join('');
+
+  /* spring lab */
+  const svg = document.getElementById('plot'), dIn = document.getElementById('d'), bIn = document.getElementById('b');
+  const block = document.getElementById('block'), track = block.parentElement;
+  let sp;
+  const W = 600, H = 300, pad = 28;
+  const draw = () => {
+    const d = +dIn.value, b = +bIn.value;
+    sp = C.spring(d, b, 48);
+    document.getElementById('d-out').textContent = d.toFixed(2) + ' s';
+    document.getElementById('b-out').textContent = b.toFixed(2);
+    document.getElementById('settle').textContent = sp.settle + ' ms';
+    document.getElementById('over').textContent = (Math.max(0, sp.overshoot) * 100).toFixed(1) + '%';
+    document.getElementById('k').textContent = Math.round(sp.stiffness);
+    document.getElementById('c').textContent = sp.damping.toFixed(1);
+    document.getElementById('lin').textContent = sp.linear;
+    const yMax = 1.5;
+    const X = p => pad + p * (W - pad * 2), Y = v => H - pad - (v / yMax) * (H - pad * 2);
+    const path = sp.samples.map(([v, p], i) => `${i ? 'L' : 'M'}${X(p).toFixed(1)} ${Y(v).toFixed(1)}`).join(' ');
+    svg.innerHTML = `<g class="grid">${[0, .25, .5, .75, 1].map(p => `<line x1="${X(p)}" x2="${X(p)}" y1="${pad}" y2="${H - pad}"/>`).join('')}</g>
+      <line class="target" x1="${pad}" x2="${W - pad}" y1="${Y(1)}" y2="${Y(1)}"/>
+      <text class="axis" x="${pad}" y="${H - 6}">0 ms</text><text class="axis" x="${W - pad}" y="${H - 6}" text-anchor="end">${sp.settle} ms</text>
+      <text class="axis" x="${W - pad}" y="${Y(1) - 8}" text-anchor="end">target</text>
+      <path class="curve" d="${path}" pathLength="1"/>
+      <circle class="puck" r="7" cx="${X(0)}" cy="${Y(0)}"/>`;
+    const adv = b === 0 ? 'No bounce: buttons, pages, popovers.' : b <= .2 ? 'Light bounce: spatial UI, modals, sheets.' : b <= .4 ? 'Playful: gesture ends, celebrations. Use rarely.' : 'Above 0.4 reads as a toy. The skill says avoid it.';
+    document.getElementById('advice').textContent = adv;
+  };
+  let anims = [];
+  const play = () => {
+    anims.forEach(a => a.cancel());
+    const puck = svg.querySelector('.puck'), curve = svg.querySelector('.curve');
+    const dist = track.clientWidth - 56;
+    const dur = sp.settle;
+    if (C.reduced()) {
+      anims = [C.animate(block, [{ opacity: 0 }, { opacity: 1 }], { duration: 150 })];
+      block.style.left = (block.style.left === '8px' || !block.style.left ? dist + 8 : 8) + 'px';
+      return;
+    }
+    const from = block.dataset.at === 'end' ? dist : 0, to = from ? 0 : dist;
+    block.dataset.at = to ? 'end' : 'start';
+    block.style.left = '8px';
+    anims = [
+      block.animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${to}px)` }], { duration: dur * C.t(), easing: sp.linear, fill: 'forwards' }),
+      curve.animate([{ strokeDasharray: '0 1' }, { strokeDasharray: '1 0' }], { duration: dur * C.t(), easing: 'linear', fill: 'forwards' })
+    ];
+    /* puck follows the curve in time */
+    const pts = sp.samples, start = performance.now(), X = p => pad + p * (W - pad * 2), Y = v => H - pad - (v / 1.5) * (H - pad * 2);
+    const step = now => {
+      const p = Math.min(1, (now - start) / (dur * C.t())), i = Math.min(pts.length - 2, Math.floor(p * (pts.length - 1))), f = p * (pts.length - 1) - i;
+      const v = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f;
+      puck.setAttribute('cx', X(p)); puck.setAttribute('cy', Y(v));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  dIn.addEventListener('input', draw); bIn.addEventListener('input', draw);
+  dIn.addEventListener('change', play); bIn.addEventListener('change', play);
+  document.getElementById('play').addEventListener('click', play);
+  document.getElementById('copy-curve').addEventListener('click', async () => {
+    const txt = `/* perceived ${dIn.value}s, bounce ${bIn.value}: run for ${sp.settle}ms */\n--spring: ${sp.linear};`;
+    try { await navigator.clipboard.writeText(txt); C.say('Curve copied'); } catch (e) { C.say('Copy was blocked. Select the curve text instead'); }
+  });
+  draw();
+  if (!C.reduced()) setTimeout(play, 650 * C.t());
+
+  /* surface modes */
+  const card = document.getElementById('mode-card'), meta = document.getElementById('mode-meta');
+  const notes = {
+    operate: 'Operate: 14px padding, 8px radius, small headline, two actions, no decorative motion.',
+    persuade: 'Persuade: one big number, one action, expressive type. This is where the one authored moment goes.',
+    read: 'Read: no box at all, a comfortable measure and line height, no actions competing with the text.',
+    play: 'Play: loud color, a tilt, a springy button. The text and the button stay easy to read.'
+  };
+  const apply = m => { card.dataset.mode = m; meta.textContent = notes[m]; };
+  apply('operate');
+  document.getElementById('mode-seg').addEventListener('change', e => {
+    const m = e.target.value;
+    if (!document.startViewTransition || C.reduced()) return apply(m);
+    document.startViewTransition(() => apply(m));
+  });
+}
+</script>
+</body>
+</html>

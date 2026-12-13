@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tools, performance, reduced motion, Conjectur</title>
+<meta name="claude:search" content="Motion system reference with live demos: which animation tool to use for each need, animating transform compared with left while the main thread is busy, every reduced-motion substitution side by side with its full version, a site-level motion setting, and four motion personalities (calm, confident, playful, bold) applied to the same interface.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.lane2 { position: relative; height: 56px; border-radius: var(--r2); background: var(--paper); width: 100%; }
+.lane2 i { position: absolute; top: 8px; left: 8px; width: 40px; height: 40px; border-radius: var(--r2); background: var(--teal); }
+.lane2.left i { animation: by-left calc(1600ms * var(--t)) ease-in-out infinite alternate; }
+.lane2.xf i { animation: by-xf calc(1600ms * var(--t)) ease-in-out infinite alternate; }
+@keyframes by-left { to { left: calc(100% - 48px); } }
+@keyframes by-xf { to { transform: translateX(var(--far, 200px)); } }
+.lanes.paused i { animation-play-state: paused; }
+[data-motion=reduced] .lane2 i { animation: none; }
+.busy-meter { font: 600 .85rem var(--f-mono); color: var(--muted); }
+
+.rm-grid { display: grid; gap: 10px; width: 100%; }
+.rm-row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: center; padding: 10px; border-radius: var(--r2); background: var(--paper); }
+.rm-row > b { font-size: .9rem; }
+.rm-cell { position: relative; height: 64px; border-radius: var(--r2); background: var(--raised); border: 1px solid var(--line); display: grid; place-items: center; overflow: hidden; cursor: pointer; font: inherit; color: var(--ink); }
+.rm-cell small { position: absolute; left: 6px; top: 3px; font-size: .68rem; color: var(--muted); }
+.rm-head { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 10px; padding: 0 10px; font-size: .8rem; font-weight: 700; color: var(--muted); }
+.sq { width: 26px; height: 26px; border-radius: 6px; background: var(--accent); }
+.ring { width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--line-2); border-top-color: var(--accent); }
+.spin-f { animation: rot calc(700ms * var(--t)) linear infinite; }
+.spin-r { animation: rot calc(2.4s * var(--t)) linear infinite; }
+@keyframes rot { to { rotate: 1turn; } }
+.err { font-size: .78rem; font-weight: 700; color: var(--bad); display: flex; gap: 4px; align-items: center; }
+.vid { width: 80%; height: 46px; border-radius: 6px; background: linear-gradient(90deg, oklch(60% .1 200), oklch(55% .12 30)); background-size: 200% 100%; }
+.vid.playing { animation: pan calc(3s * var(--t)) linear infinite alternate; }
+@keyframes pan { to { background-position: 100% 0; } }
+.vid.poster { display: grid; place-items: center; color: white; font-weight: 800; font-size: .8rem; }
+@media (max-width: 560px) { .rm-row, .rm-head { grid-template-columns: 1fr 1fr; } .rm-row > b, .rm-head > :first-child { grid-column: 1 / -1; } }
+
+.persona { width: 100%; display: grid; gap: 12px; }
+.persona-ui { position: relative; height: 210px; border-radius: var(--r3); background: var(--paper); overflow: hidden; padding: 14px; }
+.p-card { padding: 12px; border-radius: var(--r3); background: var(--raised); border: 1px solid var(--line); margin-bottom: 8px; display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.p-card b { font-family: var(--f-display); }
+.p-toast { position: absolute; left: 14px; right: 14px; bottom: 12px; padding: 10px 12px; border-radius: var(--r3); background: var(--ink); color: var(--paper); font-size: .88rem; }
+.persona-spec { font: 600 .82rem var(--f-mono); color: var(--muted); }
+</style>
+</head>
+<body data-page="motion-system">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Skill §6.11–6.14</p>
+    <h1>Tools, performance, reduced motion</h1>
+    <p class="lede">The system behind the motion: which tool for which job, what keeps it smooth on a slow phone, how it adapts for people who are sensitive to movement, and how one product picks a personality and sticks to it.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+
+  <section class="tech" id="tools" data-short="Which tool">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.11 Which tool</span><h2>Reach for the lightest tool that can do the job</h2><p>CSS first, then the Web Animations API, then a library. Each row links to where this site shows it working.</p></div>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Need</th><th>Use</th><th>Shown on</th></tr></thead>
+        <tbody>
+          <tr><td>Hover, press, toggles, popovers, dialogs, accordions</td><td>CSS transitions, <code>@starting-style</code>, <code>linear()</code> tokens</td><td><a href="micro.html">Micro-interactions</a>, <a href="overlays.html">Overlays</a></td></tr>
+          <tr><td>Page and route changes</td><td>View Transitions, or Motion's <code>animateView</code> for springs and queued interruptions</td><td><a href="transitions.html">View and layout transitions</a></td></tr>
+          <tr><td>Gestures, drag, velocity springs, reorder, shared layout, exits in React or Vue</td><td>Motion (motion.dev, MIT)</td><td><a href="timing.html#interrupt">Timing: CSS vs JS spring</a></td></tr>
+          <tr><td>Long timelines, pinned scroll stories, text splitting, SVG morphing</td><td>GSAP (free, but a proprietary license)</td><td><a href="film.html">Film, titles and subtitles</a></td></tr>
+          <tr><td>Lists that shouldn't jump</td><td>AutoAnimate, or a few lines of FLIP</td><td><a href="transitions.html#flip">FLIP filter</a></td></tr>
+          <tr><td>Interactive illustrations, animated characters</td><td>Rive state machines, or dotLottie from After Effects</td><td>Not shown: these need their own runtimes</td></tr>
+          <tr><td>Progress and reveals tied to scroll</td><td>CSS scroll-driven animations</td><td><a href="scroll.html">Scroll-driven motion</a></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="perf" data-short="Transform vs left">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.12 Performance</span><h2>Animating transform, or animating left</h2><p>Both blocks move identically. Now make the page busy: a script will hog the main thread the way a heavy app does.</p></div>
+      <div class="options lanes" id="lanes">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>animating <code>left</code></figcaption><div class="stage"><div class="lane2 left"><i></i></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>animating <code>transform</code></figcaption><div class="stage"><div class="lane2 xf" id="lane-xf"><i></i></div></div></figure>
+      </div>
+      <div class="stage-bar"><button class="btn primary sm" id="busy" type="button" aria-pressed="false">Make the page busy</button><button class="btn sm" id="lanes-pause" type="button" aria-pressed="false">Pause</button><span class="busy-meter" id="busy-meter">Main thread idle</span></div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>transform and opacity (B)</b> for anything that moves every frame. The browser's compositor can run them even while JavaScript is busy, so they keep moving.</li><li><b>Layout properties (A)</b> like left, width, height, margin or grid tracks recalculate layout every frame and freeze whenever the main thread does. Use FLIP to fake size and position changes with transforms.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Animate transform, opacity, clip-path and small filters. Never <code>transition: all</code>. Keep blur at 10px or less on large layers. Test with 4–6× CPU throttling.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="reduced" data-short="Reduce, don't remove">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.13 Reduced motion</span><h2>Reduce, don't remove</h2><p>Each row shows the full version and the reduced one. Press any cell to play it. The reduced side still explains what changed; it just doesn't travel.</p></div>
+      <div class="rm-head" aria-hidden="true"><span>Motion</span><span>Full</span><span>Reduced</span></div>
+      <div class="rm-grid" id="rm"></div>
+      <div class="tech-body" style="margin-top:var(--s5)">
+        <div><script type="text/plain" data-lang="js" data-title="A site-level setting that overrides the system">
+          const mq = matchMedia("(prefers-reduced-motion: reduce)");
+          const apply = v => (document.documentElement.dataset.motion = v);
+          apply(localStorage.getItem("motion") ?? (mq.matches ? "reduced" : "full"));
+          mq.addEventListener("change", e => localStorage.getItem("motion") || apply(e.matches ? "reduced" : "full"));
+        </script></div>
+        <div class="why"><h3>Why</h3><p>People who are sensitive to motion still need to see that something happened. Swapping travel for a short crossfade keeps the meaning and drops the movement. A motion-heavy product should also offer its own setting: this site's is in the Motion menu at the top.</p>
+          <div class="use"><p><b>Also:</b> anything that moves by itself for more than 5 seconds needs a pause button, and nothing may flash more than 3 times a second.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="personality" data-short="Personality">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.14 Personality presets</span><h2>One product, one motion personality</h2><p>The same trip list and toast, animated four ways. Pick one per product, write it in DESIGN.md, and keep the frequency gate in every preset.</p></div>
+      <div class="tech-body">
+        <div><div class="stage top"><div class="persona">
+          <div class="seg" role="radiogroup" aria-label="Personality" id="persona-seg"><label><input type="radio" name="p" value="calm"><span>Calm</span></label><label><input type="radio" name="p" value="confident" checked><span>Confident</span></label><label><input type="radio" name="p" value="playful"><span>Playful</span></label><label><input type="radio" name="p" value="bold"><span>Bold</span></label></div>
+          <div class="persona-ui" id="persona-ui"></div>
+          <p class="persona-spec" id="persona-spec"></p></div></div>
+          <div class="stage-bar"><button class="btn primary sm" id="persona-play" type="button">Play</button></div></div>
+        <div class="why"><h3>Why</h3><ul><li><b>Calm</b> (250ms, no bounce, 4–8px): fades and blur over movement. Health, finance, reading.</li><li><b>Confident</b> (200ms, bounce 0–0.1, 8–16px): the default for most products.</li><li><b>Playful</b> (300ms, bounce 0.2–0.35, 16–24px, 40ms staggers): consumer apps, games' menus, kids.</li><li><b>Bold</b> (350–700ms, large and scroll-linked): editorial and launch pages.</li></ul></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  const ease = 'cubic-bezier(.23,1,.32,1)';
+  /* perf */
+  const xf = document.getElementById('lane-xf');
+  const setFar = () => xf.style.setProperty('--far', xf.clientWidth - 56 + 'px'); setFar(); addEventListener('resize', setFar);
+  let busy = false, raf;
+  const meter = document.getElementById('busy-meter');
+  const hog = () => { const t = performance.now(); while (performance.now() - t < 70) {} raf = setTimeout(hog, 10); };
+  document.getElementById('busy').addEventListener('click', e => {
+    busy = !busy; e.currentTarget.setAttribute('aria-pressed', busy); e.currentTarget.textContent = busy ? 'Stop the busy work' : 'Make the page busy';
+    meter.textContent = busy ? 'Main thread blocked 70ms of every 80ms' : 'Main thread idle';
+    if (busy) hog(); else clearTimeout(raf);
+  });
+  document.getElementById('lanes-pause').addEventListener('click', e => { const p = document.getElementById('lanes').classList.toggle('paused'); e.currentTarget.setAttribute('aria-pressed', p); e.currentTarget.textContent = p ? 'Play' : 'Pause'; });
+
+  /* reduced motion rows (this table always shows both, whatever the site setting) */
+  const rows = [
+    ['Slide, scale, morph', c => { c.innerHTML = '<div class="sq"></div>'; c.firstChild.animate([{ transform: 'translateX(-60px) scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 360 * C.t(), easing: ease }); }, c => { c.innerHTML = '<div class="sq"></div>'; c.firstChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 130 * C.t() }); }],
+    ['Parallax, zoom, scrub', c => { c.innerHTML = '<div class="sq" style="width:70%;height:30px"></div>'; c.firstChild.animate([{ transform: 'scale(1.4) translateY(10px)' }, { transform: 'none' }], { duration: 900 * C.t(), easing: ease }); }, c => { c.innerHTML = '<div class="sq" style="width:70%;height:30px"></div>'; }],
+    ['Spinner', c => { c.innerHTML = '<div class="ring spin-f"></div>'; }, c => { c.innerHTML = '<div class="ring spin-r"></div>'; }],
+    ['Shake on error', c => { c.innerHTML = '<span class="err">Wrong code</span>'; c.firstChild.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(-5px)' }, { transform: 'none' }], { duration: 320 * C.t() }); }, c => { c.innerHTML = '<span class="err"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 7v6M12 16.5v.5" stroke="white" stroke-width="2.5" stroke-linecap="round"/></svg>Wrong code. Check your email.</span>'; }],
+    ['Number roll', c => { const n = 30 + Math.floor(Math.random() * 60); c.innerHTML = `<b style="font:800 1.5rem var(--f-display);font-variant-numeric:tabular-nums">€${n}</b>`; c.firstChild.animate([{ transform: 'translateY(60%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 280 * C.t(), easing: ease }); }, c => { const n = 30 + Math.floor(Math.random() * 60); c.innerHTML = `<b style="font:800 1.5rem var(--f-display);font-variant-numeric:tabular-nums">€${n}</b>`; c.firstChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 130 * C.t() }); }],
+    ['Autoplay video or loop', c => { c.innerHTML = '<div class="vid playing"></div>'; }, c => { c.innerHTML = '<div class="vid poster">▶ Play</div>'; }]
+  ];
+  const rm = document.getElementById('rm');
+  rm.innerHTML = rows.map(([n], i) => `<div class="rm-row"><b>${n}</b><button class="rm-cell" type="button" data-rm="${i}" data-v="1" aria-label="${n}, full motion: play"><small>Full</small></button><button class="rm-cell" type="button" data-rm="${i}" data-v="2" aria-label="${n}, reduced: play"><small>Reduced</small></button></div>`).join('');
+  const fillCell = (b, play) => { const lbl = b.querySelector('small').outerHTML; const holder = document.createElement('div'); holder.style.display = 'contents'; b.innerHTML = lbl; b.append(holder); if (play) rows[+b.dataset.rm][+b.dataset.v](holder); setTimeout(() => holder.querySelectorAll('.spin-f, .spin-r, .vid.playing').forEach(el => el.classList.remove('spin-f', 'spin-r', 'playing')), 5000); };
+  rm.querySelectorAll('.rm-cell').forEach(b => fillCell(b, true));
+  rm.addEventListener('click', e => { const b = e.target.closest('.rm-cell'); if (b) fillCell(b, true); });
+  /* looping cells stop after 5s (WCAG 2.2.2); press again to replay */
+
+  /* personalities */
+  const P = {
+    calm: { d: 250, travel: 6, bounce: 0, stagger: 0, spec: '250ms · bounce 0 · 6px · fade and blur' },
+    confident: { d: 200, travel: 12, bounce: .05, stagger: 30, spec: '200ms · bounce 0.05 · 12px · ease-out' },
+    playful: { d: 300, travel: 22, bounce: .3, stagger: 40, spec: '300ms · bounce 0.3 · 22px · 40ms stagger' },
+    bold: { d: 600, travel: 60, bounce: .35, stagger: 90, spec: '600ms · bounce 0.35 · 60px · big staging' }
+  };
+  const ui = document.getElementById('persona-ui'), spec = document.getElementById('persona-spec');
+  let cur = 'confident';
+  const play = () => {
+    const p = P[cur]; spec.textContent = p.spec;
+    ui.innerHTML = ['Bergen', 'Ålesund', 'Bodø'].map((c, i) => `<div class="p-card"><b>${c}</b><span class="muted">Fri ${['07:10', '09:25', '11:40'][i]}</span></div>`).join('') + '<div class="p-toast">Seat 14C saved</div>';
+    const sp = p.bounce ? C.spring(p.d / 1000 * 1.4, p.bounce, 30) : null;
+    const easing = sp ? sp.linear : ease, dur = sp ? sp.settle : p.d;
+    ui.querySelectorAll('.p-card').forEach((el, i) => C.animate(el, cur === 'calm' ? [{ opacity: 0, filter: 'blur(4px)', transform: `translateY(${p.travel}px)` }, { opacity: 1, filter: 'blur(0)', transform: 'none' }] : [{ opacity: 0, transform: `translateY(${p.travel}px)${cur === 'bold' ? ' scale(.9)' : ''}` }, { opacity: 1, transform: 'none' }], { duration: dur, delay: i * p.stagger, easing }));
+    C.animate(ui.querySelector('.p-toast'), [{ opacity: 0, transform: `translateY(${p.travel + 10}px)` }, { opacity: 1, transform: 'none' }], { duration: dur, delay: 3 * p.stagger + 150, easing });
+  };
+  document.getElementById('persona-seg').addEventListener('change', e => { cur = e.target.value; play(); });
+  document.getElementById('persona-play').addEventListener('click', play);
+  play();
+}
+</script>
+</body>
+</html>

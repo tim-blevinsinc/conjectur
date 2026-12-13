@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scroll-driven motion, Conjectur</title>
+<meta name="claude:search" content="Scroll-driven animation techniques working live in CSS: a gentle reveal compared with a heavy one that hides content, a reading progress bar, parallax on decoration compared with parallax on text, and scroll-scrubbed animation compared with a one-shot trigger from IntersectionObserver.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.page-progress { position: fixed; left: 0; right: 0; top: 0; height: 3px; background: var(--accent); transform-origin: 0 50%; z-index: 60; scale: 0 1; }
+@supports (animation-timeline: scroll()) { .page-progress { animation: grow 1ms linear both; animation-timeline: scroll(root); } }
+@keyframes grow { from { scale: 0 1; } to { scale: 1 1; } }
+
+.scroller { width: 100%; height: 300px; overflow-y: auto; border-radius: var(--r2); background: var(--paper); padding: 0 14px; scroll-timeline: --box; position: relative; }
+.scroller .spacer { height: 160px; display: grid; place-items: center; color: var(--muted); font-size: .85rem; }
+.rv { padding: 14px; margin-bottom: 12px; border-radius: var(--r3); background: var(--raised); border: 1px solid var(--line); }
+.rv b { display: block; font-family: var(--f-display); font-size: 1.05rem; }
+.rv span { color: var(--muted); font-size: .9rem; }
+@supports (animation-timeline: view()) {
+  [data-motion=full] .gentle .rv { animation: reveal-s 1ms linear both; animation-timeline: view(); animation-range: entry 10% cover 30%; }
+  [data-motion=full] .heavy .rv { animation: reveal-h 1ms linear both; animation-timeline: view(); animation-range: entry 0% cover 50%; }
+}
+@keyframes reveal-s { from { opacity: 0; translate: 0 16px; } }
+@keyframes reveal-h { from { opacity: 0; translate: 0 90px; scale: .8; filter: blur(6px); } }
+
+.reader { width: 100%; height: 300px; overflow-y: auto; border-radius: var(--r2); background: var(--raised); border: 1px solid var(--line); position: relative; }
+.reader .bar { position: sticky; top: 0; height: 4px; background: var(--teal); transform-origin: 0 50%; scale: 0 1; z-index: 1; }
+@supports (animation-timeline: scroll()) { .reader .bar { animation: grow 1ms linear both; animation-timeline: scroll(nearest); } }
+.reader article { padding: 14px 18px; max-width: 60ch; }
+.reader h4 { margin: 0 0 8px; font: 800 1.3rem var(--f-display); }
+.reader p { margin: 0 0 12px; line-height: 1.6; }
+
+.para { position: relative; width: 100%; height: 280px; overflow-y: auto; border-radius: var(--r2); }
+.para .scene { position: relative; height: 760px; background: linear-gradient(oklch(82% .06 210), oklch(62% .08 215)); overflow: hidden; }
+.para .hill { position: absolute; left: -10%; right: -10%; border-radius: 50% 50% 0 0; }
+.para .h1 { bottom: 0; height: 240px; background: oklch(45% .07 200); }
+.para .h2 { bottom: 0; height: 330px; background: oklch(55% .06 205); }
+.para .sun { position: absolute; right: 20%; top: 60px; width: 70px; height: 70px; border-radius: 50%; background: oklch(90% .12 85); }
+.para .copy { position: absolute; left: 18px; right: 18px; top: 140px; padding: 14px; border-radius: var(--r3); background: var(--raised); color: var(--ink); max-width: 30ch; }
+.para .copy b { font-family: var(--f-display); display: block; font-size: 1.05rem; }
+@supports (animation-timeline: scroll()) {
+  [data-motion=full] .para .sun { animation: px-far 1ms linear both; animation-timeline: scroll(nearest); }
+  [data-motion=full] .para .h2 { animation: px-mid 1ms linear both; animation-timeline: scroll(nearest); }
+  [data-motion=full] .para.text-px .copy { animation: px-text 1ms linear both; animation-timeline: scroll(nearest); }
+}
+@keyframes px-far { to { translate: 0 300px; } }
+@keyframes px-mid { to { translate: 0 120px; } }
+@keyframes px-text { to { translate: 0 320px; rotate: -4deg; } }
+
+.io-box { width: 100%; height: 280px; overflow-y: auto; border-radius: var(--r2); background: var(--paper); padding: 0 14px; }
+.meter { padding: 16px; border-radius: var(--r3); background: var(--raised); border: 1px solid var(--line); margin-bottom: 16px; }
+.meter .track { height: 12px; border-radius: 6px; background: var(--paper-2); overflow: hidden; margin-top: 8px; }
+.meter .fill { height: 100%; width: 72%; background: var(--accent); transform-origin: 0 50%; }
+@supports (animation-timeline: view()) { [data-motion=full] .scrub .fill { animation: grow 1ms linear both; animation-timeline: view(); animation-range: entry 20% cover 50%; } }
+.io .fill { scale: 0 1; }
+.io .fill.in { scale: 1 1; transition: scale calc(700ms * var(--t)) var(--ease-out); }
+[data-motion=reduced] .io .fill { scale: 1 1; }
+.support { font: 600 .85rem var(--f-mono); }
+</style>
+</head>
+<body data-page="scroll">
+<div class="page-progress" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Skill §6.9</p>
+    <h1>Scroll-driven motion</h1>
+    <p class="lede">CSS can now tie an animation to scroll position instead of time, in every major engine since October 2026. The thin bar at the top of this page is one. It is powerful, which is why most of this page is about restraint.</p>
+    <p class="support" id="sd-support"></p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+
+  <section class="tech compare" id="reveal" data-short="Reveal">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.9 Reveal</span><h2>A gentle reveal, or a heavy one</h2><p>Scroll inside each box. Both reveal cards as they enter; only one lets you read them on the way in.</p></div>
+      <div class="options">
+        <figure class="opt"><figcaption><span class="letter">A</span>16px, fades by 30% in view</figcaption><div class="stage top"><div class="scroller gentle" tabindex="0" aria-label="Gentle reveal example, scrollable"><div class="spacer">Scroll down</div><div class="rv"><b>Bike space</b><span>Free on all crossings, book with your ticket.</span></div><div class="rv"><b>Pets</b><span>Dogs in the car deck lounge.</span></div><div class="rv"><b>Food</b><span>Café open on crossings over 30 minutes.</span></div><div class="rv"><b>Accessibility</b><span>Lifts to every deck, step-free boarding.</span></div><div class="spacer">End</div></div></div></figure>
+        <figure class="opt bad"><figcaption><span class="letter">B</span>90px, scale and blur, finishes at 50%</figcaption><div class="stage top"><div class="scroller heavy" tabindex="0" aria-label="Heavy reveal example, scrollable"><div class="spacer">Scroll down</div><div class="rv"><b>Bike space</b><span>Free on all crossings, book with your ticket.</span></div><div class="rv"><b>Pets</b><span>Dogs in the car deck lounge.</span></div><div class="rv"><b>Food</b><span>Café open on crossings over 30 minutes.</span></div><div class="rv"><b>Accessibility</b><span>Lifts to every deck, step-free boarding.</span></div><div class="spacer">End</div></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Gentle (A)</b> for supporting content on long pages: 8–24px of travel, finished well before the item reaches the middle of the screen.</li><li><b>Heavy (B)</b> never for content people read. Large travel, blur and scale keep text unreadable for most of its time on screen.</li><li><b>No reveal</b> for primary content or anything above the fold. It must be visible without the animation.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Reveal once, travel 8–24px, never hide primary content, and wrap it in <code>@supports</code> and a no-preference motion query.</p></div>
+      </div>
+      <script type="text/plain" data-lang="css">
+        @supports (animation-timeline: view()) {
+          @media (prefers-reduced-motion: no-preference) {
+            .reveal { animation: reveal 1ms linear both; animation-timeline: view(); animation-range: entry 10% cover 30%; }
+          }
+        }
+        @keyframes reveal { from { opacity: 0; translate: 0 16px; } }
+      </script>
+    </div>
+  </section>
+
+  <section class="tech" id="progress" data-short="Reading progress">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.9 Progress</span><h2>A reading progress bar in two lines of CSS</h2><p>Scroll the article. The bar is a scaled element on a scroll timeline, so it runs off the main thread.</p></div>
+      <div class="tech-body">
+        <div class="stage top"><div class="reader" tabindex="0" aria-label="Article, scrollable"><div class="bar" aria-hidden="true"></div><article><h4>Crossing the Solent in winter</h4>
+          <p>Winter crossings run on a reduced timetable from November to March. Most sailings still leave on the hour, but the last boat back is earlier, usually before nine.</p>
+          <p>Wind matters more than rain. A strong south-westerly can cancel the fast catamarans while the larger car ferries keep running, so the slower boat is often the safer booking.</p>
+          <p>If your crossing is cancelled, your ticket moves to the next sailing automatically. You can change it again for free until two hours before departure.</p>
+          <p>Bikes travel free all year. In winter the bike racks are on the lower car deck, so arrive ten minutes earlier than in summer to be walked down.</p>
+          <p>The café closes on crossings under thirty minutes. Hot drinks are still sold from the kiosk on the upper deck.</p></article></div></div>
+        <div class="why"><h3>Why</h3><p>For long reading, a progress bar answers "how much is left". As a scroll-driven animation it costs no JavaScript and no scroll listeners. It's also not decorative motion, so it can stay under reduced motion: it moves only as fast as the reader scrolls.</p></div>
+      </div>
+      <script type="text/plain" data-lang="css">
+        .progress { transform-origin: 0 50%; animation: grow 1ms linear both; animation-timeline: scroll(root); }
+        @keyframes grow { from { scale: 0 1; } }
+      </script>
+    </div>
+  </section>
+
+  <section class="tech compare" id="parallax" data-short="Parallax">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.9 Parallax</span><h2>Parallax on decoration, or on what you read</h2><p>Scroll each scene. The hills and sun move at their own speeds in both; in one, the text card moves too.</p></div>
+      <div class="options">
+        <figure class="opt"><figcaption><span class="letter">A</span>Decorative layers only</figcaption><div class="stage top"><div class="para" tabindex="0" aria-label="Parallax on decoration, scrollable"><div class="scene"><div class="sun"></div><div class="hill h2"></div><div class="hill h1"></div><div class="copy"><b>Island walks</b>Twelve marked trails start within a mile of the Yarmouth terminal.</div></div></div></div></figure>
+        <figure class="opt bad"><figcaption><span class="letter">B</span>Text moves too</figcaption><div class="stage top"><div class="para text-px" tabindex="0" aria-label="Parallax on text, scrollable"><div class="scene"><div class="sun"></div><div class="hill h2"></div><div class="hill h1"></div><div class="copy"><b>Island walks</b>Twelve marked trails start within a mile of the Yarmouth terminal.</div></div></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Decoration only (A)</b> for atmosphere in a hero or a story page, with the reading layer scrolling normally.</li><li><b>Never B.</b> Text that drifts against the scroll is harder to read and is a common trigger for motion sickness.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Parallax only on decorative layers and never on reading text; none under reduced motion; never scroll-jack.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="scrub" data-short="Scrub or trigger">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.9, §6.11</span><h2>Scrubbed by scroll, or triggered once</h2><p>Scroll the meters into view, then scroll back up and down. One follows your finger; the other plays once at its own pace.</p></div>
+      <div class="options">
+        <figure class="opt"><figcaption><span class="letter">A</span>Scroll-driven, scrubs</figcaption><div class="stage top"><div class="io-box scrub" tabindex="0" aria-label="Scrubbed meter, scrollable"><div class="spacer" style="height:300px;display:grid;place-items:center;color:var(--muted)">Scroll down</div><div class="meter"><b>Seats booked, Friday 18:40</b><div class="track"><div class="fill"></div></div></div><div style="height:200px"></div></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>IntersectionObserver, plays once</figcaption><div class="stage top"><div class="io-box io" tabindex="0" aria-label="Triggered meter, scrollable" id="io-box"><div class="spacer" style="height:300px;display:grid;place-items:center;color:var(--muted)">Scroll down</div><div class="meter"><b>Seats booked, Friday 18:40</b><div class="track"><div class="fill" id="io-fill"></div></div></div><div style="height:200px"></div></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Scrubbed (A)</b> when the scroll position is the meaning: progress, a timeline you move through, a diagram assembling as you read.</li><li><b>Triggered (B)</b> when the motion is an event: a chart drawing in, a counter. It runs at a designed speed whatever the scroll speed, and you can control easing and duration.</li><li><b>GSAP ScrollTrigger</b> for pinned, sequenced storytelling; CSS for everything simpler.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>CSS scroll-driven animations for progress and reveals tied to scroll; prefer CSS, then Web Animations, then a library.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  const ok = CSS.supports('animation-timeline', 'view()');
+  document.getElementById('sd-support').textContent = ok ? 'Your browser supports scroll-driven animations.' : 'Your browser does not support scroll-driven animations, so the demos stay still. That is the intended fallback: everything is still readable.';
+  const fill = document.getElementById('io-fill');
+  new IntersectionObserver((es, ob) => es.forEach(e => { if (e.isIntersecting) { fill.classList.add('in'); ob.disconnect(); } }), { root: document.getElementById('io-box'), threshold: .6 }).observe(fill.closest('.meter'));
+}
+</script>
+</body>
+</html>

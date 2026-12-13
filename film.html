@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Film, titles and subtitles, Conjectur</title>
+<meta name="claude:search" content="Film and motion graphics as user experience: a subtitle timing checker with 42 characters per line, two lines and 20 characters per second, line breaks shaped as a bottom-heavy pyramid versus breaks that split phrases, a kinetic title card with hold time, a lower third that enters and exits inside title-safe, and text over footage with a gradient scrim versus none.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.frame { --px: calc(100cqw / 1920); container-type: inline-size; width: 100%; aspect-ratio: 16 / 9; position: relative; overflow: hidden; border-radius: 8px; color: white;
+  background: radial-gradient(40% 50% at 75% 35%, oklch(0.85 0.1 80), transparent 70%), linear-gradient(180deg, oklch(0.75 0.08 230) 0%, oklch(0.6 0.07 210) 55%, oklch(0.35 0.06 160) 56%, oklch(0.25 0.05 150)); }
+.fw { width: 100%; container-type: inline-size; }
+.frame.dark { background: radial-gradient(50% 60% at 30% 40%, oklch(0.4 0.08 30), transparent 70%), linear-gradient(160deg, oklch(0.22 0.04 260), oklch(0.08 0.02 260)); }
+.sub { position: absolute; left: 50%; bottom: 8%; translate: -50% 0; text-align: center; font: 600 calc(44 * var(--px))/1.25 var(--f-ui); white-space: pre-line; text-shadow: 0 0 calc(4 * var(--px)) black, 0 calc(2 * var(--px)) calc(6 * var(--px)) black; max-width: 80%; }
+.sub span { background: oklch(0 0 0 / .55); padding: 0 calc(10 * var(--px)); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.meter div { padding: 8px 10px; border-radius: var(--r2); background: var(--paper-2); font-size: .8rem; }
+.meter b { display: block; font: 700 1.2rem var(--f-mono); }
+.meter .pass b { color: var(--good); } .meter .fail b { color: var(--bad); }
+.sub-bar { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; margin-top: 8px; } .sub-bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+
+.title-card { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: calc(16 * var(--px)); }
+.title-card .t1 { font: 900 calc(150 * var(--px))/0.9 var(--f-display); font-stretch: 75%; letter-spacing: .02em; }
+.title-card .t1 .ch { display: inline-block; }
+.title-card .t2 { font: 600 calc(32 * var(--px)) var(--f-ui); letter-spacing: .4em; text-transform: uppercase; opacity: .85; }
+.hold { font: 600 .82rem var(--f-mono); color: var(--muted); }
+
+.l3 { position: absolute; left: 5%; bottom: 10%; display: grid; gap: 0; }
+.l3 .nm { background: white; color: oklch(0.2 0.02 260); font: 800 calc(48 * var(--px)) var(--f-display); padding: calc(8 * var(--px)) calc(24 * var(--px)); clip-path: inset(0 100% 0 0); }
+.l3 .rl { background: oklch(0.6 0.19 25); color: white; font: 600 calc(30 * var(--px)) var(--f-ui); padding: calc(6 * var(--px)) calc(24 * var(--px)); justify-self: start; clip-path: inset(0 100% 0 0); }
+.safe-g { position: absolute; inset: 5%; border: 1px dashed oklch(0.85 0.17 145 / .8); pointer-events: none; display: none; }
+.show-g .safe-g { display: block; }
+
+.over { position: absolute; inset: auto 0 0 0; padding: 0 5% 6%; }
+.over h5 { margin: 0; font: 800 calc(72 * var(--px))/1 var(--f-display); font-stretch: 85%; }
+.over p { margin: calc(10 * var(--px)) 0 0; font: 500 calc(30 * var(--px))/1.35 var(--f-ui); max-width: 60%; }
+.scrim::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, oklch(0 0 0 / .78) 0%, oklch(0 0 0 / .45) 28%, transparent 58%); }
+.frame.bright { background: radial-gradient(40% 50% at 30% 80%, oklch(0.97 0.03 90), transparent 70%), linear-gradient(180deg, oklch(0.8 0.08 230), oklch(0.9 0.04 90) 60%, oklch(0.85 0.06 80)); }
+</style>
+</head>
+<body data-page="film">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Beyond the browser</p>
+    <h1>Film, titles and subtitles</h1>
+    <p class="lede">On screen, the viewer doesn't control the pace. Words have to be on long enough to read, placed where they won't be cropped, and set against footage that keeps moving. Each frame here is a 1080p layout drawn to scale.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+
+  <section class="tech" id="subtitles" data-short="Subtitle timing">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Subtitles</span><h2>Can people read it before it's gone?</h2><p>Write a line, set how long it stays, and play it. The checker uses Netflix's English rules: 42 characters a line, two lines at most, 20 characters a second for adults (17 for children's shows).</p></div>
+      <div class="tech-body">
+        <div style="display:grid;gap:10px">
+          <div class="fw"><div class="frame dark"><div class="sub" id="sub-out"></div></div></div>
+          <div class="sub-bar"><i id="sub-prog"></i></div>
+          <label class="field">Subtitle text<textarea id="sub-text" rows="2">I told you we'd make it before the bridge closed, but nobody ever listens to me.</textarea></label>
+          <div class="row" style="gap:12px;flex-wrap:wrap;align-items:end"><label class="field" style="flex:1;min-width:200px">On screen for <output id="dur-out" class="out">3.0 s</output><input type="range" id="dur" min="1" max="7" step=".1" value="3"></label><div class="seg" role="radiogroup" aria-label="Audience"><label><input type="radio" name="aud" value="20" checked><span>Adults</span></label><label><input type="radio" name="aud" value="17"><span>Children</span></label></div><button class="btn sm" id="sub-play" type="button">Play</button></div>
+          <div class="meter" id="meter" aria-live="polite"></div>
+        </div>
+        <div class="why"><h3>Why</h3><ul><li><b>Reading speed</b> is the real limit. Above 20 characters a second, people miss the picture to keep up, or miss the line.</li><li><b>42 characters, 2 lines</b>, so eyes move as little as possible.</li><li>If it doesn't fit, cut words, not time: condense "I told you we'd make it" to "Told you we'd make it".</li><li>The checker breaks lines for you, using the rule in the next section.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="breaks" data-short="Line breaks">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Subtitles</span><h2>Where a line breaks changes how it reads</h2><p>The same words, broken two ways.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Break at the character limit</figcaption><div class="fw"><div class="frame dark"><div class="sub"><span>We should get back to the house before the</span>
+<span>storm.</span></div></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Break at the phrase, bottom-heavy</figcaption><div class="fw"><div class="frame dark"><div class="sub"><span>We should get back</span>
+<span>to the house before the storm.</span></div></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>B</b>: break after punctuation, or before a conjunction or preposition. Keep names, and an article with its noun, together. When both lines would work, make the bottom one longer, so the eye lands where the picture is.</li><li><b>A</b> leaves "the" dangling and the reader holding a half thought.</li><li>The same rule helps headlines, button labels and slide titles that wrap: <code>text-wrap: balance</code> gets you most of the way on the web.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Balance short multi-line text; never leave an orphaned word on the last line.</p></div>
+      </div>
+      <script type="text/plain" data-lang="js" data-title="Break at a phrase, bottom-heavy">const BREAK_BEFORE = /^(and|but|or|so|to|in|on|at|before|after|with|from|for|of|because|when|that)$/i;
+function breakLine(text, max = 42) {
+  if (text.length <= max) return [text];
+  const w = text.split(' '); let best = null;
+  for (let i = 1; i < w.length; i++) {
+    const a = w.slice(0, i).join(' '), b = w.slice(i).join(' ');
+    if (a.length > max || b.length > max) continue;
+    let score = Math.abs(b.length - a.length * 1.15);          // prefer a slightly longer bottom line
+    if (/[,.;:!?]$/.test(w[i - 1])) score -= 20;                // after punctuation
+    if (BREAK_BEFORE.test(w[i])) score -= 12;                   // before a conjunction or preposition
+    if (/^(a|an|the|my|your)$/i.test(w[i - 1])) score += 40;    // never split article from noun
+    if (!best || score < best.score) best = { score, lines: [a, b] };
+  }
+  return best ? best.lines : null;                              // null: too long, condense the text
+}</script>
+    </div>
+  </section>
+
+  <section class="tech compare" id="title" data-short="Title cards">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Motion graphics</span><h2>A title card that holds long enough</h2><p>Both use the same entrance. One leaves almost at once; the other holds for long enough to read twice.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>In, out, gone</figcaption><div class="fw"><div class="frame dark" data-title="0.8"><div class="title-card"><div class="t1">NORTHLIGHT</div><div class="t2">A film by Ruth Ellison</div></div></div></div><div class="stage-bar"><button class="btn sm" data-play-title type="button">Play</button><span class="hold">Hold: 0.8 s</span></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Enters, settles, holds</figcaption><div class="fw"><div class="frame dark" data-title="3.5"><div class="title-card"><div class="t1">NORTHLIGHT</div><div class="t2">A film by Ruth Ellison</div></div></div></div><div class="stage-bar"><button class="btn sm" data-play-title type="button">Play</button><span class="hold">Hold: 3.5 s</span></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>B</b>: hold a title long enough to read it twice, roughly a second per three or four words plus a second, more for names people will want to remember.</li><li>The entrance is short and eases out; the motion stops before reading starts. Words don't move while people read them.</li><li><b>A</b>'s fast cut suits a deliberate rhythm, like a trailer beat, only when the title is repeated later.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Animate in, then stand still. Text in motion is text people can't read.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="lower-third" data-short="Lower thirds">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Motion graphics</span><h2>A lower third that knows its place</h2><p>A name and role that wipe in from the left, hold, and wipe out faster than they came. Show the safe area to see why it sits where it does.</p></div>
+      <div class="tech-body">
+        <div><div class="fw"><div class="frame" id="l3-frame"><div class="safe-g"></div><div class="l3" id="l3"><div class="nm">Ruth Ellison</div><div class="rl">Keeper, Northlight station</div></div></div></div>
+        <div class="stage-bar"><button class="btn sm" id="l3-play" type="button">Play</button><label class="check"><input type="checkbox" id="l3-safe"> Show title-safe</label><span class="hint" id="l3-t"></span></div></div>
+        <div class="why"><h3>Why</h3><ul><li><b>Placement</b>: inside title-safe, lower left, clear of faces and the subtitle zone.</li><li><b>Order</b>: name first, then role 120ms later, the way you'd introduce someone.</li><li><b>Exit faster than entrance</b>: 500ms in, 300ms out, the same rule as interface motion.</li><li><b>Hold</b> about 4 to 6 seconds: long enough to read twice.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="scrim" data-short="Text over footage">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Clarity</span><h2>Text over footage that brightens</h2><p>Footage changes from shot to shot. Switch the shot to a bright one and compare.</p></div>
+      <div class="options" id="scrims">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>White text, nothing behind it</figcaption><div class="fw"><div class="frame"><div class="over"><h5>The long winter</h5><p>Three keepers, eleven miles of coast, and one radio call at six every evening.</p></div></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>A gradient scrim from the bottom</figcaption><div class="fw"><div class="frame scrim"><div class="over"><h5>The long winter</h5><p>Three keepers, eleven miles of coast, and one radio call at six every evening.</p></div></div></div></figure>
+      </div>
+      <div class="stage-bar"><button class="btn sm" id="shot" type="button" aria-pressed="false">Switch to a bright shot</button></div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>B</b> whenever the image isn't fixed: video, user photos, hero images that change. Fade it over a long distance so it reads as light, not as a box.</li><li><b>A</b> only over a shot you've checked frame by frame.</li><li>The same scrim is what makes text on web hero images, thumbnails and posters hold up.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Text on images always gets a scrim or a plate, checked against the brightest frame.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  /* line breaking (same as the code block) */
+  const BREAK_BEFORE = /^(and|but|or|so|to|in|on|at|before|after|with|from|for|of|because|when|that)$/i;
+  const breakLine = (text, max = 42) => {
+    if (text.length <= max) return [text];
+    const w = text.split(' '); let best = null;
+    for (let i = 1; i < w.length; i++) {
+      const a = w.slice(0, i).join(' '), b = w.slice(i).join(' ');
+      if (a.length > max || b.length > max) continue;
+      let score = Math.abs(b.length - a.length * 1.15);
+      if (/[,.;:!?]$/.test(w[i - 1])) score -= 20;
+      if (BREAK_BEFORE.test(w[i])) score -= 12;
+      if (/^(a|an|the|my|your)$/i.test(w[i - 1])) score += 40;
+      if (!best || score < best.score) best = { score, lines: [a, b] };
+    }
+    return best ? best.lines : null;
+  };
+
+  /* subtitle checker */
+  const txt = document.getElementById('sub-text'), dur = document.getElementById('dur'), out = document.getElementById('sub-out'), meter = document.getElementById('meter'), prog = document.getElementById('sub-prog');
+  const render = (show = true) => {
+    const t = txt.value.replace(/\s+/g, ' ').trim(), d = +dur.value, limit = +document.querySelector('input[name=aud]:checked').value;
+    document.getElementById('dur-out').textContent = d.toFixed(1) + ' s';
+    const lines = breakLine(t), cps = t.length / d;
+    out.innerHTML = show && lines ? lines.map(l => `<span>${C.esc(l)}</span>`).join('\n') : show ? `<span>${C.esc(t)}</span>` : '';
+    meter.innerHTML = `<div class="${lines ? 'pass' : 'fail'}"><b>${lines ? lines.length : 'Too long'}</b>${lines ? `line${lines.length > 1 ? 's' : ''}, longest ${Math.max(...lines.map(l => l.length))} of 42` : 'Over 2 lines of 42: cut words'}</div>` +
+      `<div class="${cps <= limit ? 'pass' : 'fail'}"><b>${cps.toFixed(1)}</b>characters a second, limit ${limit}</div>` +
+      `<div class="${cps <= limit ? 'pass' : 'fail'}"><b>${(t.length / limit).toFixed(1)} s</b>shortest time on screen</div>`;
+  };
+  [txt, dur].forEach(el => el.addEventListener('input', () => render())); document.querySelectorAll('input[name=aud]').forEach(r => r.addEventListener('change', () => render()));
+  render();
+  let subT;
+  document.getElementById('sub-play').addEventListener('click', () => {
+    clearTimeout(subT); render(false); const ms = +dur.value * 1000 * C.t();
+    setTimeout(() => { render(true); prog.animate([{ width: '0%' }, { width: '100%' }], { duration: ms, easing: 'linear' }); subT = setTimeout(() => render(false), ms); }, 400);
+  });
+
+  /* title cards */
+  document.querySelectorAll('[data-play-title]').forEach(b => {
+    const fr = b.closest('figure').querySelector('[data-title]'), hold = +fr.dataset.title * 1000;
+    const t1 = fr.querySelector('.t1'), t2 = fr.querySelector('.t2');
+    t1.innerHTML = [...t1.textContent].map(c => `<span class="ch">${c}</span>`).join(''); t1.setAttribute('aria-label', 'Northlight');
+    const chars = [...t1.children];
+    const hide = () => { chars.forEach(c => c.style.opacity = 0); t2.style.opacity = 0; };
+    const show = () => { chars.forEach(c => c.style.opacity = ''); t2.style.opacity = ''; };
+    b.addEventListener('click', async () => {
+      b.disabled = true; hide();
+      await new Promise(r => setTimeout(r, 300));
+      chars.forEach((c, i) => { c.style.opacity = ''; C.animate(c, [{ transform: 'translateY(30%)', opacity: 0, filter: 'blur(6px)' }, { transform: 'none', opacity: 1, filter: 'blur(0)' }], { duration: 600, delay: Math.min(i * 40, 400), easing: 'cubic-bezier(.16,1,.3,1)' }); });
+      t2.style.opacity = ''; await C.animate(t2, [{ opacity: 0, letterSpacing: '.6em' }, { opacity: .85, letterSpacing: '.4em' }], { duration: 700, delay: 500 }).finished;
+      await new Promise(r => setTimeout(r, hold * C.t()));
+      await Promise.all([...chars, t2].map(el => C.animate(el, [{ opacity: el === t2 ? .85 : 1 }, { opacity: 0 }], { duration: 300, spatial: false }).finished));
+      setTimeout(() => { fr.getAnimations({ subtree: true }).forEach(a => a.cancel()); show(); b.disabled = false; }, 600);
+    });
+  });
+
+  /* lower third */
+  const nm = document.querySelector('#l3 .nm'), rl = document.querySelector('#l3 .rl'), l3t = document.getElementById('l3-t');
+  const wipe = (el, inn, ms, delay = 0) => C.animate(el, inn ? [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }] : [{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 0 100%)' }], { duration: ms, delay, easing: inn ? 'cubic-bezier(.16,1,.3,1)' : 'cubic-bezier(.4,0,1,1)', spatial: false });
+  const showStatic = () => { nm.style.clipPath = 'inset(0 0 0 0)'; rl.style.clipPath = 'inset(0 0 0 0)'; };
+  showStatic();
+  document.getElementById('l3-play').addEventListener('click', async e => {
+    const b = e.currentTarget; b.disabled = true; nm.getAnimations().concat(rl.getAnimations()).forEach(a => a.cancel()); nm.style.clipPath = rl.style.clipPath = '';
+    l3t.textContent = 'Entering'; await Promise.all([wipe(nm, true, 500).finished, wipe(rl, true, 500, 120).finished]);
+    l3t.textContent = 'Holding 4 s'; await new Promise(r => setTimeout(r, 4000 * C.t()));
+    l3t.textContent = 'Leaving'; await Promise.all([wipe(rl, false, 300).finished, wipe(nm, false, 300, 60).finished]);
+    l3t.textContent = ''; setTimeout(() => { nm.getAnimations().concat(rl.getAnimations()).forEach(a => a.cancel()); showStatic(); b.disabled = false; }, 700);
+  });
+  document.getElementById('l3-safe').addEventListener('change', e => document.getElementById('l3-frame').classList.toggle('show-g', e.target.checked));
+
+  /* scrim */
+  const shot = document.getElementById('shot');
+  shot.addEventListener('click', () => { const on = shot.getAttribute('aria-pressed') !== 'true'; shot.setAttribute('aria-pressed', on); shot.textContent = on ? 'Switch to a darker shot' : 'Switch to a bright shot'; document.querySelectorAll('#scrims .frame').forEach(f => f.classList.toggle('bright', on)); });
+}
+</script>
+</body>
+</html>

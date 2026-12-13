@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choreography, Conjectur</title>
+<meta name="claude:search" content="Motion choreography techniques with live comparisons: staggered lists with a total-time cap, entering in order of importance, popovers that grow from their trigger, tab content that slides in the direction you moved, interruptible transitions compared with keyframes, short unstaggered exits, and a blur crossfade for swapping labels and icons.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; width: 100%; }
+.list li { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: var(--r2); background: var(--paper); font-size: .9rem; }
+.list li::before { content: ""; width: 26px; height: 26px; border-radius: 50%; background: var(--teal-soft); flex: none; }
+.total { font: 600 .85rem var(--f-mono); color: var(--muted); }
+.total b { color: var(--ink); }
+
+.card-in { width: 100%; max-width: 300px; padding: 18px; border-radius: var(--r4); background: var(--raised); box-shadow: var(--shadow-2); display: grid; gap: 8px; }
+.card-in h4 { margin: 0; font: 800 1.2rem var(--f-display); }
+.card-in p { margin: 0; color: var(--muted); font-size: .9rem; }
+.card-in .row { margin-top: 6px; }
+
+.origin { position: relative; width: 100%; height: 190px; }
+.origin .btn { position: absolute; right: 12px; top: 12px; }
+.origin .om { position: absolute; right: 12px; top: 58px; width: 170px; padding: 6px; border-radius: var(--r3); background: var(--raised); border: 1px solid var(--line); box-shadow: var(--shadow-3); visibility: hidden; }
+.origin .om div { padding: 7px 8px; border-radius: 6px; font-size: .88rem; }
+.origin .om.open { visibility: visible; }
+
+.tabs-demo { width: 100%; display: grid; gap: 12px; }
+.tabbar { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--paper-2); width: max-content; max-width: 100%; }
+.tabbar button { border: 0; background: none; padding: 7px 14px; border-radius: 999px; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; min-height: 36px; }
+.tabbar button[aria-selected=true] { background: var(--raised); color: var(--ink); box-shadow: var(--shadow-1); }
+.panel-wrap { position: relative; overflow: clip; border-radius: var(--r3); background: var(--paper); min-height: 120px; }
+.panel { padding: 16px; }
+.panel h4 { margin: 0 0 6px; font: 800 1.1rem var(--f-display); }
+.panel p { margin: 0; color: var(--muted); font-size: .9rem; }
+
+.toggle-lane { position: relative; width: 100%; height: 64px; border-radius: var(--r2); background: var(--paper); border: 0; cursor: pointer; display: block; }
+.toggle-lane i { position: absolute; left: 8px; top: 8px; width: 48px; height: 48px; border-radius: var(--r2); background: var(--accent); }
+.toggle-lane.tr i { transition: translate calc(500ms * var(--t)) var(--ease-out); }
+.toggle-lane.tr.on i { translate: var(--far) 0; }
+.toggle-lane.kf.on i { animation: kfGo calc(500ms * var(--t)) var(--ease-out) both; }
+.toggle-lane.kf.off i { animation: kfBack calc(500ms * var(--t)) var(--ease-out) both; }
+@keyframes kfGo { from { translate: 0 0; } to { translate: var(--far) 0; } }
+@keyframes kfBack { from { translate: var(--far) 0; } to { translate: 0 0; } }
+[data-motion=reduced] .toggle-lane i { transition: none !important; animation-duration: 1ms !important; }
+
+.swap { display: inline-grid; place-items: center; min-width: 140px; }
+.swap > span { grid-area: 1 / 1; display: inline-flex; gap: 8px; align-items: center; }
+.swap svg { width: 18px; height: 18px; }
+.swap.blur > span { transition: opacity calc(200ms * var(--t)) var(--ease-out), filter calc(200ms * var(--t)) var(--ease-out), scale calc(200ms * var(--t)) var(--ease-out); }
+.swap > span.out { opacity: 0; }
+.swap.blur > span.out { filter: blur(4px); scale: .8; }
+[data-motion=reduced] .swap.blur > span { filter: none !important; scale: 1 !important; }
+
+.toasts { position: relative; width: 100%; height: 170px; }
+.toast-x { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); padding: 10px 14px; border-radius: var(--r3); background: var(--ink); color: var(--paper); font-size: .9rem; box-shadow: var(--shadow-3); white-space: nowrap; }
+
+.title-menu { display: grid; gap: 8px; padding: 22px; border-radius: var(--r3); background: var(--hero); width: 100%; max-width: 320px; }
+.title-menu div { padding: 10px 14px; border-radius: 8px; background: var(--hero-2); color: var(--hero-ink); font: 700 1rem var(--f-display); letter-spacing: .02em; text-transform: uppercase; }
+.title-menu div:first-child { outline: 3px solid var(--hero-accent); }
+</style>
+</head>
+<body data-page="choreography">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Skill §6.5</p>
+    <h1>Choreography</h1>
+    <p class="lede">Single animations are easy. The craft is in how several move together: what goes first, where things come from, which way they travel, and what happens when someone changes their mind halfway.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+
+  <section class="tech compare" id="stagger" data-short="Stagger with a cap">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.5 Stagger</span><h2>Stagger, but cap the total</h2><p>Twelve rows. Both lists use a stagger; only one caps how long the whole thing may take.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>80ms per row, no cap</figcaption><div class="stage top"><div style="width:100%;display:grid;gap:8px"><p class="total" id="tot-a"></p><ul class="list" id="list-a"></ul></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>30–50ms per row, capped</figcaption><div class="stage top"><div style="width:100%;display:grid;gap:8px"><p class="total" id="tot-b"></p><ul class="list" id="list-b"></ul></div></div></figure>
+      </div>
+      <div class="stage-bar"><button class="btn primary sm" id="stag-play" type="button">Play both</button><span class="hint">Under reduced motion, rows simply appear together.</span></div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Capped stagger (B)</b> for any list or grid entering: the eye gets a direction, and the last row is readable within about half a second.</li><li><b>No stagger at all</b> for lists the person causes many times a day, like search results updating as they type.</li><li><b>Long stagger (A)</b> almost never. It looks impressive in a demo and makes people wait for row twelve.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>30–50ms between items, the whole sequence capped near 400–500ms. Items past the cap arrive together.</p></div>
+      </div>
+      <script type="text/plain" data-lang="js" data-title="Capped stagger">
+        const step = 40, cap = 400;                  // ms
+        items.forEach((el, i) => el.animate(
+          [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }],
+          { duration: 220, delay: Math.min(i * step, cap), easing: "cubic-bezier(.23,1,.32,1)", fill: "both" }
+        ));
+      </script>
+    </div>
+  </section>
+
+  <section class="tech compare" id="order" data-short="Order of importance">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.5 Order</span><h2>Enter in order of importance</h2><p>A booking confirmation. One version moves everything at once, one leads with what matters.</p></div>
+      <div class="options">
+        <figure class="opt"><figcaption><span class="letter">A</span>All together</figcaption><div class="stage"><div class="card-in" id="ord-a"><h4>You're booked</h4><p>Ferry to Lymington, Friday 18:40. Seat 14C.</p><div class="row"><button class="btn primary sm" type="button">Add to calendar</button><button class="btn sm" type="button">Done</button></div></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Heading, then detail, then actions</figcaption><div class="stage"><div class="card-in" id="ord-b"><h4>You're booked</h4><p>Ferry to Lymington, Friday 18:40. Seat 14C.</p><div class="row"><button class="btn primary sm" type="button">Add to calendar</button><button class="btn sm" type="button">Done</button></div></div></div></figure>
+      </div>
+      <div class="stage-bar"><button class="btn primary sm" id="ord-play" type="button">Play both</button></div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Ordered (B)</b> for a moment that carries news, like a confirmation or a result: the eye lands on the headline first.</li><li><b>Together (A)</b> for routine content where nothing is more important than anything else, and for anything that repeats often. Both are fine; A is the safer default.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Primary content first, supporting content after, actions last. One orchestrated moment per screen.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="origin" data-short="Grow from the trigger">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.5 Origin</span><h2>Grow from where it came from</h2><p>Same menu, same scale animation. The only difference is <code>transform-origin</code>. Turn on slow motion in the Motion menu to see it clearly.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>From the center</figcaption><div class="stage top"><div class="origin"><button class="btn sm" data-origin="center" type="button" aria-expanded="false">Account</button><div class="om"><div>Profile</div><div>Trips</div><div>Sign out</div></div></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>From the button's corner</figcaption><div class="stage top"><div class="origin"><button class="btn sm" data-origin="top right" type="button" aria-expanded="false">Account</button><div class="om"><div>Profile</div><div>Trips</div><div>Sign out</div></div></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>From the trigger (B)</b> for menus, popovers and tooltips: the motion explains the cause.</li><li><b>From the center (A)</b> for modals that have no single trigger, and for anything centered on screen.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Popovers scale from their anchor. With CSS anchor positioning, the origin follows the side the browser actually picked.</p></div>
+      </div>
+      <script type="text/plain" data-lang="css">
+        .menu { transform-origin: top right; transition: opacity 150ms var(--ease-out), scale 150ms var(--ease-out); }
+        .menu:not(:popover-open) { opacity: 0; scale: .95; }
+        @starting-style { .menu:popover-open { opacity: 0; scale: .95; } }
+      </script>
+    </div>
+  </section>
+
+  <section class="tech" id="direction" data-short="Direction follows">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.5 Direction</span><h2>Motion follows the way you moved</h2><p>Pick a tab to the right and the new content comes from the right; go back and it comes from the left. Try the arrow keys too.</p></div>
+      <div class="tech-body">
+        <div class="stage top"><div class="tabs-demo">
+          <div class="tabbar" role="tablist" aria-label="Trip" id="tabbar">
+            <button role="tab" aria-selected="true" aria-controls="tp" id="t0" type="button">Outbound</button>
+            <button role="tab" aria-selected="false" aria-controls="tp" id="t1" type="button" tabindex="-1">Return</button>
+            <button role="tab" aria-selected="false" aria-controls="tp" id="t2" type="button" tabindex="-1">Extras</button>
+          </div>
+          <div class="panel-wrap"><div class="panel" id="tp" role="tabpanel" aria-labelledby="t0"></div></div>
+        </div></div>
+        <div class="why"><h3>Why</h3><p>Direction tells people where they are in a sequence. Tabs, steps, carousels and pages all have an order; motion that agrees with it builds a mental map, motion that contradicts it (or always slides the same way) quietly confuses.</p>
+          <div class="use"><p><b>This site does it too:</b> moving to the next page with the footer link slides forward, going back slides backward, using view transition types.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="interruptible" data-short="Interruptible">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.5 Interruption</span><h2>Transitions can change their mind; keyframes can't</h2><p>Click each lane quickly several times while the block is moving.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Keyframe animations</figcaption><div class="stage"><button class="toggle-lane kf" id="lane-kf" type="button" aria-label="Toggle block, keyframes"><i></i></button></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>CSS transition</figcaption><div class="stage"><button class="toggle-lane tr" id="lane-tr" type="button" aria-label="Toggle block, transition"><i></i></button></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Transitions (B)</b> for anything driven by state that can flip back: hover, open and close, toggles, selection. They reverse from wherever they are.</li><li><b>Keyframes (A)</b> for one-way sequences that run to the end: a loader, an attention pulse, an entrance that can't be undone mid-way.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>State changes use transitions so they stay interruptible. Anything that can be dragged or retargeted uses a real spring (see <a href="timing.html#interrupt">CSS vs JS spring</a>).</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="exits" data-short="Exits">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.5 Exits</span><h2>Leave faster than you arrived</h2><p>Press Show, then Dismiss. Notice when you could carry on with the rest of the page.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Exit mirrors the 400ms enter</figcaption><div class="stage top"><div class="toasts" id="toast-a"></div></div><div class="stage-bar"><button class="btn sm" data-toast="a" type="button">Show</button><button class="btn sm" data-dismiss="a" type="button">Dismiss</button></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Exit at 70%, accelerating away</figcaption><div class="stage top"><div class="toasts" id="toast-b"></div></div><div class="stage-bar"><button class="btn sm" data-toast="b" type="button">Show</button><button class="btn sm" data-dismiss="b" type="button">Dismiss</button></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Short exits (B)</b> nearly always. The person has decided; the thing should get out of the way, and never stagger on its way out.</li><li><b>Matched exits</b> only where leaving is itself meaningful, like a card flying into a basket to show where it went.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Exits run about 70% of the enter duration, use the exit curve, and are never staggered.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="blur" data-short="Blur crossfade">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.5 Crossfade</span><h2>Swap content with a blur crossfade</h2><p>Press each button. Two states of one control should feel like one thing changing, not two things trading places.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Instant swap</figcaption><div class="stage"><button class="btn swap" data-swap type="button"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Copy link</span><span class="out" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5 9-10"/></svg>Copied</span></button></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Blur, scale and fade, 200ms</figcaption><div class="stage"><button class="btn swap blur" data-swap type="button"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Copy link</span><span class="out" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5 9-10"/></svg>Copied</span></button></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Blur crossfade (B)</b> for icon or label swaps inside one control: copy, play and pause, follow and following.</li><li><b>Instant (A)</b> where the control is pressed constantly, such as a mute key in a call. Keep a 2px blur at most; more looks smeary.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Stack both states in one grid cell and transition opacity, a small scale and a 2–4px blur together.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="by-medium" data-short="By medium">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Media research</span><h2>Choreography in other places</h2><p>The same ideas, ordering and origin and direction, apply wherever things move. What changes is how often the motion repeats.</p></div>
+      <div class="variants" data-label="Medium">
+        <div data-variant="Game title screen">
+          <div class="tech-body"><div class="stage"><div class="title-menu" id="tmenu"><div>Continue</div><div>New game</div><div>Settings</div><div>Quit</div></div></div>
+          <div class="why"><p>A title menu is seen once per session, so a cascade is welcome, and the focused item arrives first so a player can press A at once. Inside the pause menu, opened dozens of times, the same items should simply be there.</p><div class="row"><button class="btn sm" id="tmenu-play" type="button">Play</button></div></div></div>
+        </div>
+        <div data-variant="TV and gamepad">
+          <div class="tech-body"><div class="stage"><div class="title-menu" style="max-width:none;grid-template-columns:repeat(4,1fr)"><div>Home</div><div style="outline:none">Live</div><div style="outline:none">Films</div><div style="outline:none">Search</div></div></div>
+          <div class="why"><p>On a television, direction is the d-pad's direction. Content for the next category comes from the side the player pressed, and focus never jumps somewhere the press didn't point.</p></div></div>
+        </div>
+        <div data-variant="Film and broadcast">
+          <div class="tech-body"><div class="stage"><div class="card-in" style="background:var(--hero);color:var(--hero-ink)"><h4>Mara Okafor</h4><p style="color:var(--hero-muted)">Harbour master, Lymington</p></div></div>
+          <div class="why"><p>A lower third is choreography too: the bar wipes in first, the name follows, the role after. It holds long enough to be read twice, and leaves faster than it came. See <a href="film.html">Film, titles and subtitles</a>.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  const ease = 'cubic-bezier(.23,1,.32,1)';
+  const rows = ['Bergen', 'Stavanger', 'Ålesund', 'Tromsø', 'Bodø', 'Trondheim', 'Kristiansand', 'Molde', 'Narvik', 'Harstad', 'Florø', 'Haugesund'];
+  ['a', 'b'].forEach(k => document.getElementById('list-' + k).innerHTML = rows.map(r => `<li>${r}</li>`).join(''));
+  const stag = (k, step, cap) => {
+    const items = document.querySelectorAll(`#list-${k} li`); let last = 0;
+    items.forEach((el, i) => { const delay = cap ? Math.min(i * step, cap) : i * step; last = delay + 220; C.animate(el, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 220, delay: C.reduced() ? 0 : delay, easing: ease }); });
+    document.getElementById('tot-' + k).innerHTML = `Last row readable after <b>${C.reduced() ? 130 : last * C.t()} ms</b>`;
+  };
+  document.getElementById('stag-play').addEventListener('click', () => { stag('a', 80, 0); stag('b', 40, 400); });
+  document.getElementById('tot-a').innerHTML = 'Last row readable after <b>1100 ms</b>'; document.getElementById('tot-b').innerHTML = 'Last row readable after <b>620 ms</b>';
+
+  /* order */
+  const enter = [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }];
+  document.getElementById('ord-play').addEventListener('click', () => {
+    document.querySelectorAll('#ord-a > *').forEach(el => C.animate(el, enter, { duration: 300, easing: ease }));
+    document.querySelectorAll('#ord-b > *').forEach((el, i) => C.animate(el, enter, { duration: 300, delay: [0, 90, 200][i], easing: ease }));
+  });
+
+  /* origin menus */
+  document.querySelectorAll('[data-origin]').forEach(b => {
+    const m = b.nextElementSibling; m.style.transformOrigin = b.dataset.origin;
+    b.addEventListener('click', () => {
+      const open = !m.classList.contains('open'); b.setAttribute('aria-expanded', open);
+      if (open) { m.classList.add('open'); C.animate(m, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: ease, fill: 'none' }); }
+      else { C.animate(m, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.6)' }], { duration: 120, easing: 'cubic-bezier(.4,0,1,1)', fill: 'none' }).finished.then(() => m.classList.remove('open')); }
+    });
+  });
+
+  /* direction tabs */
+  const panels = [['Outbound', 'Fri 18:40 from Yarmouth, arrives 19:20. Seat 14C, window.'], ['Return', 'Sun 16:05 from Lymington, arrives 16:45. Seat 9A, aisle.'], ['Extras', 'Bike space on both crossings. No meals added.']];
+  const tabs = [...document.querySelectorAll('#tabbar [role=tab]')], tp = document.getElementById('tp');
+  let cur = 0;
+  const show = i => { tp.innerHTML = `<h4>${panels[i][0]}</h4><p>${panels[i][1]}</p>`; tp.setAttribute('aria-labelledby', 't' + i); };
+  show(0);
+  const go = (i, focus) => {
+    if (i === cur) return; const dir = i > cur ? 1 : -1; cur = i;
+    tabs.forEach((t, j) => { t.setAttribute('aria-selected', j === i); t.tabIndex = j === i ? 0 : -1; }); if (focus) tabs[i].focus();
+    show(i); C.animate(tp, [{ opacity: 0, transform: `translateX(${dir * 32}px)` }, { opacity: 1, transform: 'none' }], { duration: 240, easing: ease });
+  };
+  tabs.forEach((t, i) => t.addEventListener('click', () => go(i)));
+  document.getElementById('tabbar').addEventListener('keydown', e => { const n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n) { e.preventDefault(); go((cur + n + 3) % 3, true); } if (e.key === 'Home') { e.preventDefault(); go(0, true); } if (e.key === 'End') { e.preventDefault(); go(2, true); } });
+
+  /* interruptible lanes */
+  const kf = document.getElementById('lane-kf'), tr = document.getElementById('lane-tr');
+  const far = el => el.style.setProperty('--far', el.clientWidth - 64 + 'px');
+  tr.addEventListener('click', () => { far(tr); tr.classList.toggle('on'); });
+  kf.addEventListener('click', () => { far(kf); const on = !kf.classList.contains('on'); kf.classList.remove('on', 'off'); void kf.offsetWidth; kf.classList.add(on ? 'on' : 'off'); });
+
+  /* exits */
+  const toastIn = { a: 400, b: 300 }, toastOut = { a: 400, b: 210 };
+  document.querySelectorAll('[data-toast]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.toast, box = document.getElementById('toast-' + k); box.innerHTML = '<div class="toast-x" role="status">Seat changed to 14C</div>';
+    C.animate(box.firstChild, [{ opacity: 0, transform: 'translate(-50%, 24px)' }, { opacity: 1, transform: 'translate(-50%, 0)' }], { duration: toastIn[k], easing: ease });
+  }));
+  document.querySelectorAll('[data-dismiss]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.dismiss, t = document.querySelector('#toast-' + k + ' .toast-x'); if (!t) return;
+    C.animate(t, [{ opacity: 1, transform: 'translate(-50%, 0)' }, { opacity: 0, transform: 'translate(-50%, 24px)' }], { duration: toastOut[k], easing: k === 'a' ? ease : 'cubic-bezier(.4,0,1,1)' }).finished.then(() => t.remove());
+  }));
+
+  /* blur swap */
+  document.querySelectorAll('[data-swap]').forEach(b => b.addEventListener('click', () => {
+    const [a, c] = b.children; a.classList.add('out'); c.classList.remove('out'); a.setAttribute('aria-hidden', 'true'); c.removeAttribute('aria-hidden'); C.say('Copied');
+    clearTimeout(b._t); b._t = setTimeout(() => { a.classList.remove('out'); c.classList.add('out'); c.setAttribute('aria-hidden', 'true'); a.removeAttribute('aria-hidden'); }, 1600 * C.t());
+  }));
+
+  /* title menu */
+  const tm = () => document.querySelectorAll('#tmenu > div').forEach((el, i) => C.animate(el, [{ opacity: 0, transform: 'translateX(-24px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: i * 60, easing: ease }));
+  document.getElementById('tmenu-play').addEventListener('click', tm);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timing, easing and springs, Conjectur</title>
+<meta name="claude:search" content="Live motion timing techniques: the frequency gate that decides whether something animates, an animated command palette compared with an instant one, a race of every easing token, durations you can play one by one, ease-in compared with ease-out, a spring generator with presets that outputs CSS linear() and Motion code, and a CSS spring compared with a velocity-keeping JS spring when interrupted. Includes web, game and TV variants.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.gate { width: 100%; display: grid; gap: 8px; }
+.gate-row { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 12px; align-items: center; padding: 10px 12px; border-radius: var(--r2); background: var(--paper); }
+.gate-row b { display: block; }
+.gate-row span { font-size: .85rem; color: var(--muted); }
+.gate-demo { position: relative; height: 44px; display: grid; place-items: center; }
+.gd { padding: 6px 12px; border-radius: 6px; background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: .85rem; white-space: nowrap; }
+@media (max-width: 520px) { .gate-row { grid-template-columns: minmax(0, 1fr); } }
+
+.palette-stage { position: relative; width: 100%; height: 230px; }
+.pal { position: absolute; left: 50%; top: 18px; width: min(92%, 300px); translate: -50% 0; background: var(--raised); border: 1px solid var(--line); border-radius: var(--r3); box-shadow: var(--shadow-3); padding: 8px; display: none; }
+.pal.open { display: block; }
+.pal input { width: 100%; min-height: 40px; border: 0; border-bottom: 1px solid var(--line); background: none; padding: 0 8px; font-size: 16px; outline: none; }
+.pal li { list-style: none; padding: 8px; border-radius: 6px; font-size: .9rem; }
+.pal li:first-child { background: var(--accent-soft); }
+.pal ul { margin: 6px 0 0; padding: 0; }
+.pal.anim.open { animation: palIn calc(400ms * var(--t)) var(--ease-in-out); }
+@keyframes palIn { from { opacity: 0; scale: .9; translate: -50% 20px; } }
+[data-motion=reduced] .pal.anim.open { animation: none; }
+[data-motion=reduced] .interrupt.css i { transition: none; }
+.count { position: absolute; bottom: 4px; left: 8px; font: 12px var(--f-mono); color: var(--muted); }
+
+.curves { display: grid; gap: 10px; width: 100%; }
+.curve-row { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: center; }
+.curve-row svg { width: 64px; height: 64px; overflow: visible; }
+.curve-row svg path { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.curve-row svg rect { fill: none; stroke: var(--line-2); }
+.lane { position: relative; height: 34px; border-radius: 6px; background: var(--paper); }
+.lane i { position: absolute; left: 4px; top: 5px; width: 24px; height: 24px; border-radius: 50%; background: var(--teal); }
+.lane small { position: absolute; right: 8px; top: 8px; font: 11px var(--f-mono); color: var(--muted); }
+
+.dur-table td { vertical-align: middle; }
+.dur-demo { position: relative; height: 40px; width: 140px; }
+.dd { position: absolute; left: 0; top: 6px; width: 28px; height: 28px; border-radius: 7px; background: var(--accent); }
+
+.ease-demo { position: relative; width: 100%; height: 170px; }
+.menu-btn { position: absolute; left: 12px; top: 12px; }
+.ease-menu { position: absolute; left: 12px; top: 64px; width: 170px; padding: 6px; border-radius: var(--r3); background: var(--raised); border: 1px solid var(--line); box-shadow: var(--shadow-3); transform-origin: top left; opacity: 0; scale: .92; pointer-events: none; }
+.ease-menu div { padding: 7px 8px; border-radius: 6px; font-size: .88rem; }
+.ease-menu.open { opacity: 1; scale: 1; }
+
+.gen { display: grid; gap: 14px; width: 100%; }
+.gen-plot svg { width: 100%; height: 160px; overflow: visible; }
+.gen-plot path { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.gen-plot .tgt { stroke: var(--line-2); stroke-dasharray: 4 4; }
+.gen-out { font-family: var(--f-mono); font-size: .75rem; background: var(--paper-2); border-radius: var(--r2); padding: 10px; overflow-wrap: anywhere; max-height: 6em; overflow: auto; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.presets .btn[aria-pressed=true] { background: var(--ink); color: var(--paper); }
+.gen-track { position: relative; height: 52px; border-radius: var(--r2); background: var(--paper); }
+.gen-track i { position: absolute; left: 6px; top: 6px; width: 40px; height: 40px; border-radius: var(--r2); background: var(--accent); }
+
+.interrupt { position: relative; width: 100%; height: 72px; border-radius: var(--r2); background: var(--paper); cursor: pointer; }
+.interrupt i { position: absolute; left: 8px; top: 12px; width: 48px; height: 48px; border-radius: var(--r2); background: var(--teal); }
+.interrupt.css i { transition: translate calc(840ms * var(--t)) var(--spring-bouncy); }
+.interrupt.css.on i { translate: var(--far) 0; }
+
+.v-demo { display: grid; place-items: center; min-height: 170px; width: 100%; }
+.hit { width: 90px; height: 90px; border-radius: 12px; background: var(--hero); display: grid; place-items: center; color: var(--hero-ink); font-weight: 800; font-family: var(--f-display); }
+.tv-row { display: flex; gap: 14px; padding: 18px; background: var(--hero); border-radius: var(--r3); }
+.tv-row div { width: 72px; height: 96px; border-radius: 8px; background: var(--hero-2); outline: 3px solid transparent; outline-offset: 3px; transition: scale calc(130ms * var(--t)) var(--ease-out), outline-color calc(130ms * var(--t)) ease; }
+.tv-row div.f { scale: 1.08; outline-color: var(--hero-ink); }
+</style>
+</head>
+<body data-page="timing">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Skill §6.1–6.4</p>
+    <h1>Timing, easing and springs</h1>
+    <p class="lede">Before how something moves comes whether it should. Then a small set of durations and curves, used about 80% of the time, and springs described the way people feel them: how long, and how much bounce.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+
+  <section class="tech" id="gate" data-short="Frequency gate">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.1 Should this animate?</span><h2>The frequency gate</h2><p>How often someone sees a motion decides how much of it there should be. Press each row's example.</p></div>
+      <div class="tech-body">
+        <div class="stage top"><div class="gate" id="gate-box">
+          <div class="gate-row"><div><b>100+ times a day, or from the keyboard</b><span>Command palette, shortcuts, typing, list navigation. None: instant.</span></div><div class="gate-demo"><button class="btn sm" data-g="0" type="button">Try it</button></div></div>
+          <div class="gate-row"><div><b>Tens of times a day</b><span>Menus, tabs, toggles, hover. 100–200ms, small travel.</span></div><div class="gate-demo"><button class="btn sm" data-g="1" type="button">Try it</button></div></div>
+          <div class="gate-row"><div><b>Occasional</b><span>Modals, drawers, toasts, route changes. 200–400ms, spatial.</span></div><div class="gate-demo"><button class="btn sm" data-g="2" type="button">Try it</button></div></div>
+          <div class="gate-row"><div><b>Rare</b><span>Onboarding, success, first load. Expressive: springs, bounce.</span></div><div class="gate-demo"><button class="btn sm" data-g="3" type="button">Try it</button></div></div>
+        </div></div>
+        <div class="why"><h3>Why</h3><p>Motion costs time every time it plays. A 300ms flourish is charming once and a tax on the hundredth repeat. The more often something happens, the less it should perform; the rarer the moment, the more it can celebrate.</p>
+          <div class="use"><p><b>One signature moment</b> per screen or flow: the focal arrival, a shared-element morph, a celebration. One orchestrated moment beats the same fade-up on every section.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="palette" data-short="Instant palette">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.1</span><h2>An animated command palette, or an instant one</h2><p>Open and close each one ten times quickly. The counter shows how long you have spent waiting.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>400ms scale and slide</figcaption><div class="stage top"><div class="palette-stage"><button class="btn sm" data-pal="a" type="button">Open palette</button><div class="pal anim" id="pal-a"><input aria-label="Command" placeholder="Type a command" tabindex="-1"><ul><li>Book a crossing</li><li>Show timetable</li><li>Change seat</li></ul></div><span class="count" id="cnt-a">Waited 0 ms</span></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Instant</figcaption><div class="stage top"><div class="palette-stage"><button class="btn sm" data-pal="b" type="button">Open palette</button><div class="pal" id="pal-b"><input aria-label="Command" placeholder="Type a command" tabindex="-1"><ul><li>Book a crossing</li><li>Show timetable</li><li>Change seat</li></ul></div><span class="count" id="cnt-b">Waited 0 ms</span></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Instant (B)</b> for anything opened from the keyboard or many times a day. The person already knows where it will appear; motion only delays them.</li><li><b>A short fade</b> (under 100ms, no movement) is acceptable for a palette opened by mouse in a product where it is rare.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>100+ times a day or keyboard-triggered: no motion. Instant.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="tokens" data-short="Easing tokens">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.2 Motion tokens</span><h2>Six curves for nearly everything</h2><p>Race them over the same 600ms. Watch how differently each one spends its time.</p></div>
+      <div class="tech-body">
+        <div><div class="stage top"><div class="curves" id="curves"></div></div>
+          <div class="stage-bar"><button class="btn primary sm" id="race" type="button">Race</button><span class="hint">Springs run longer than they feel: the CSS duration is the settle time.</span></div></div>
+        <div class="why"><h3>Why</h3>
+          <ul><li><b>ease-out</b>: the default for anything entering or reacting. Fast start, so it feels responsive.</li><li><b>ease-in-out</b>: things moving from one spot to another on screen.</li><li><b>exit</b>: leaving for good. Short and accelerating away.</li><li><b>drawer</b>: sheets and drawers, close to the iOS feel.</li><li><b>spring-snappy</b>: one-shot physical changes, a hint of overshoot.</li><li><b>spring-bouncy</b>: rare moments only.</li></ul>
+          <div class="use"><p><b>Keep about 80%</b> of all animations on these tokens. Bespoke curves are for the one signature moment.</p></div></div>
+      </div>
+      <script type="text/plain" data-lang="css">
+        :root {
+          --dur-micro: 100ms; --dur-fast: 150ms; --dur-base: 220ms;
+          --dur-moderate: 300ms; --dur-slow: 450ms; --dur-hero: 700ms;
+          --ease-out: cubic-bezier(.23, 1, .32, 1);
+          --ease-in-out: cubic-bezier(.77, 0, .175, 1);
+          --ease-exit: cubic-bezier(.4, 0, 1, 1);
+          --ease-drawer: cubic-bezier(.32, .72, 0, 1);
+          --spring-snappy: cubic-bezier(.2, .9, .3, 1);   /* fallback */
+          --spring-bouncy: cubic-bezier(.3, 1.4, .5, 1);
+        }
+        @supports (transition-timing-function: linear(0, 1)) {
+          :root { /* perceived 0.4s, bounce 0.15: run for ~600ms */
+            --spring-snappy: linear(0, 0.057 4%, 0.25 9.7%, 0.5 16.5%, 0.722 24%, 0.874 32%,
+              0.958 40.6%, 0.994 49.6%, 1.005 59%, 1.005 68.8%, 1.003 78.9%, 1.001 89.3%, 1);
+          }
+        }
+      </script>
+    </div>
+  </section>
+
+  <section class="tech" id="durations" data-short="Durations">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.3 Durations</span><h2>Duration grows with size, not in proportion</h2><p>Play each row. Exits run about 70% of the enter time.</p></div>
+      <div class="tech-body">
+        <div class="stage top"><div class="scroll" style="width:100%"><table class="dur-table"><thead><tr><th>Interaction</th><th>Duration</th><th>Feel it</th></tr></thead><tbody id="dur-body"></tbody></table></div></div>
+        <div class="why"><h3>Why</h3><p>Bigger things travel further and need a little longer to be followed by the eye, but doubling the distance only earns one step up the token scale. Routine interface motion stays under about 300ms. Nothing the person is waiting on may animate longer than the work it represents.</p>
+          <div class="use"><p><b>Exits</b> are shorter and never staggered: once someone dismisses something, they're done with it.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="ease-in" data-short="Ease-in vs ease-out">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.4 Easing</span><h2>Ease-in, linear or ease-out for a menu opening</h2><p>Same 220ms each time. Open them in turn and notice which feels like it answered you.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>ease-in</figcaption><div class="stage top"><div class="ease-demo"><button class="btn sm menu-btn" data-ease="cubic-bezier(.55,0,1,.45)" type="button" aria-expanded="false">Sort by</button><div class="ease-menu"><div>Departure</div><div>Price</div><div>Duration</div></div></div></div></figure>
+        <figure class="opt bad"><figcaption><span class="letter">B</span>linear</figcaption><div class="stage top"><div class="ease-demo"><button class="btn sm menu-btn" data-ease="linear" type="button" aria-expanded="false">Sort by</button><div class="ease-menu"><div>Departure</div><div>Price</div><div>Duration</div></div></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">C</span>ease-out</figcaption><div class="stage top"><div class="ease-demo"><button class="btn sm menu-btn" data-ease="var(--ease-out)" type="button" aria-expanded="false">Sort by</button><div class="ease-menu"><div>Departure</div><div>Price</div><div>Duration</div></div></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>ease-out (C)</b> for anything that enters or reacts to the user: most of the change happens in the first frames, so the response feels immediate.</li><li><b>ease-in</b> only for short permanent exits, where accelerating away reads as "gone".</li><li><b>linear</b> for progress, loops and hold-to-confirm, where steady speed is the message.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Enter and react with ease-out, move on screen with ease-in-out, avoid ease-in for UI that responds to the user. Color, opacity and hover use plain ease or ease-out.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="springs" data-short="Spring generator">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.4 Springs</span><h2>Springs as perceived duration and bounce</h2><p>Pick a preset or drag the sliders. The generator gives you Motion code, a CSS <code>linear()</code> curve with its run time, and the physics values.</p></div>
+      <div class="tech-body">
+        <div><div class="stage top"><div class="gen">
+          <div class="presets" id="presets"></div>
+          <div class="gen-plot"><svg id="gen-svg" viewBox="0 0 400 160" preserveAspectRatio="none" role="img" aria-label="Spring curve"></svg></div>
+          <div class="gen-track"><i id="gen-block"></i></div>
+          <div class="lab-ctl" style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))">
+            <label class="field"><span>Perceived duration <b class="out" id="gd-out"></b></span><input type="range" id="gd" min="0.1" max="1" step="0.05" value="0.3"></label>
+            <label class="field"><span>Bounce <b class="out" id="gb-out"></b></span><input type="range" id="gb" min="0" max="0.6" step="0.05" value="0.1"></label>
+          </div>
+          <div class="gen-out" id="gen-out"></div>
+          <div class="row"><button class="btn primary sm" id="gen-play" type="button">Play</button><button class="btn sm" id="gen-copy" type="button">Copy all three</button></div>
+        </div></div></div>
+        <div class="why"><h3>Why</h3><p>Stiffness and damping are hard to reason about; "0.3 seconds with a little bounce" is not. Apple and Motion both describe springs this way. Bounce 0 by default, 0.1–0.2 for spatial interface, around 0.3 for gesture ends and playful moments, and avoid going above 0.4. Never overshoot opacity: it clamps at 1 and flickers.</p>
+          <div class="use"><p><b>Physics, mass 1:</b> stiffness = (2π ÷ duration)², damping = (1 − bounce) × 4π ÷ duration. So 0.5s with bounce 0.3 gives stiffness 158 and damping 17.6.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="interrupt" data-short="CSS vs JS spring">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.4 Decision rule</span><h2>A CSS spring curve or a real JS spring</h2><p>Click each lane rapidly, several times while the block is still moving. One keeps its momentum when it changes direction, one starts over.</p></div>
+      <div class="options">
+        <figure class="opt"><figcaption><span class="letter">A</span>CSS transition with linear()</figcaption><div class="stage"><button class="interrupt css" id="int-css" type="button" aria-label="Toggle block, CSS spring"><i></i></button></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>JS spring that keeps velocity</figcaption><div class="stage"><button class="interrupt js" id="int-js" type="button" aria-label="Toggle block, JS spring"><i></i></button></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>CSS linear() spring (A)</b> for one-shot state changes: a toggle, a popover, a card settling. Transitions do retarget, but the new curve starts from rest, so a quick reversal looks like a stop and restart.</li><li><b>JS spring (B)</b> for anything that can be dragged, flicked or retargeted mid-flight: sheets, carousels, reorderable lists, a dial. It carries velocity into the new target, so motion stays continuous.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Can be dragged, flicked or retargeted mid-flight: a real JS spring. One-shot physical state change: a <code>linear()</code> token with a cubic-bezier fallback.</p></div>
+      </div>
+      <script type="text/plain" data-lang="js" data-title="A minimal velocity-keeping spring">
+        function springTo(el, target, { duration = 0.4, bounce = 0.15 } = {}) {
+          const k = (2 * Math.PI / duration) ** 2, c = (1 - bounce) * 4 * Math.PI / duration;
+          const s = el._s ??= { x: 0, v: 0, raf: 0 };
+          cancelAnimationFrame(s.raf);                   // keep x and v: retarget, don't restart
+          let last = performance.now();
+          const step = now => {
+            const dt = Math.min(0.032, (now - last) / 1000); last = now;
+            s.v += (-k * (s.x - target) - c * s.v) * dt; s.x += s.v * dt;
+            el.style.translate = `${s.x}px 0`;
+            if (Math.abs(s.x - target) > 0.1 || Math.abs(s.v) > 0.1) s.raf = requestAnimationFrame(step);
+          };
+          s.raf = requestAnimationFrame(step);
+        }
+        // In a framework: Motion's animate(el, { x }, { type: "spring", visualDuration: 0.4, bounce: 0.15 })
+      </script>
+    </div>
+  </section>
+
+  <section class="tech" id="by-medium" data-short="Gate by medium">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.1, media research</span><h2>The gate changes with the medium</h2><p>Frequency still decides, but what counts as feedback differs. This is newer ground than the rest of the page; the skill is being extended to cover it.</p></div>
+      <div class="variants" data-label="Medium">
+        <div data-variant="Web app">
+          <div class="tech-body"><div class="stage"><div class="v-demo"><button class="btn primary" id="v-web" type="button">Save changes</button></div></div>
+          <div class="why"><p>A button pressed dozens of times a day gets 100ms of press feedback and nothing else. The result (saved) is shown inline, not performed.</p></div></div>
+        </div>
+        <div data-variant="Game">
+          <div class="tech-body"><div class="stage"><div class="v-demo"><button class="hit" id="v-hit" type="button" aria-label="Hit the target">HIT</button></div></div>
+          <div class="why"><p>In a game, a hit can happen many times a minute, yet it gets a punchy response: a flash and a small shake in about 100ms. The rule still holds in spirit: it is fast and it never delays the next input. What changes is that feedback is the product here, so it is allowed to be loud. Menus and settings inside the game still follow app rules.</p></div></div>
+        </div>
+        <div data-variant="TV and gamepad">
+          <div class="tech-body"><div class="stage"><div class="v-demo"><div class="tv-row" id="tv-row"><div class="f"></div><div></div><div></div><div></div></div></div></div>
+          <div class="why"><p>Focus moves with every d-pad press, so it is the most frequent motion of all. Keep it near 100–150ms: a small scale up plus a bright outline, never color alone, and never so long that holding the d-pad makes focus lag behind. Use the arrow keys here while the row has focus.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  /* frequency gate examples */
+  document.getElementById('gate-box').addEventListener('click', e => {
+    const b = e.target.closest('[data-g]'); if (!b) return;
+    const g = +b.dataset.g, cell = b.parentElement;
+    cell.querySelector('.gd')?.remove();
+    const d = document.createElement('span'); d.className = 'gd'; d.style.position = 'absolute';
+    d.textContent = ['Instant', '150ms', '300ms', 'Done!'][g]; cell.append(d);
+    if (g === 1) C.animate(d, [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 150 });
+    if (g === 2) C.animate(d, [{ opacity: 0, transform: 'translateY(16px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 300 });
+    if (g === 3) C.animate(d, [{ opacity: 0, transform: 'scale(.6) rotate(-6deg)' }, { opacity: 1, transform: 'none' }], { duration: 840, easing: getComputedStyle(document.documentElement).getPropertyValue('--spring-bouncy') });
+    setTimeout(() => d.remove(), 1400 * C.t());
+  });
+
+  /* palettes */
+  const waited = { a: 0, b: 0 };
+  document.querySelectorAll('[data-pal]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.pal, p = document.getElementById('pal-' + k);
+    const open = !p.classList.contains('open');
+    p.classList.toggle('open', open); b.textContent = open ? 'Close palette' : 'Open palette';
+    if (open && k === 'a' && !C.reduced()) waited.a += 400 * C.t();
+    document.getElementById('cnt-' + k).textContent = `Waited ${waited[k]} ms`;
+  }));
+
+  /* curve race */
+  const root = getComputedStyle(document.documentElement);
+  const toks = ['--ease-out', '--ease-in-out', '--ease-exit', '--ease-drawer', '--spring-snappy', '--spring-bouncy'];
+  const bez = { '--ease-out': [.23, 1, .32, 1], '--ease-in-out': [.77, 0, .175, 1], '--ease-exit': [.4, 0, 1, 1], '--ease-drawer': [.32, .72, 0, 1] };
+  const sp = { '--spring-snappy': C.spring(.4, .15, 30), '--spring-bouncy': C.spring(.5, .3, 30) };
+  const pathFor = t => {
+    if (bez[t]) { const [a, b, c, d] = bez[t]; return `M0 64 C${a * 64} ${64 - b * 64} ${c * 64} ${64 - d * 64} 64 0`; }
+    return sp[t].samples.map(([v, p], i) => `${i ? 'L' : 'M'}${(p * 64).toFixed(1)} ${(64 - v * 64).toFixed(1)}`).join(' ');
+  };
+  const cv = document.getElementById('curves');
+  cv.innerHTML = toks.map(t => `<div class="curve-row"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64"/><path d="${pathFor(t)}"/></svg><div class="lane"><i></i><small>${t.slice(2)}</small></div></div>`).join('');
+  document.getElementById('race').addEventListener('click', () => {
+    cv.querySelectorAll('.lane i').forEach((dot, i) => {
+      const dist = dot.parentElement.clientWidth - 32, ease = root.getPropertyValue(toks[i]).trim();
+      const from = dot.dataset.at === 'end' ? dist : 0, to = from ? 0 : dist; dot.dataset.at = to ? 'end' : 'start';
+      C.animate(dot, [{ transform: `translateX(${from}px)` }, { transform: `translateX(${to}px)` }], { duration: 600, easing: ease });
+    });
+  });
+
+  /* durations */
+  const rows = [
+    ['Press feedback, toggle, checkbox', '100–160ms', 130, 'press'],
+    ['Tooltip, popover, dropdown, menu', '125–250ms', 180, 'pop'],
+    ['Modal, dialog, expanding panel', '200–300ms', 260, 'modal'],
+    ['Sheet, drawer, large surface', '300–500ms', 400, 'sheet'],
+    ['Page or route transition', '200–350ms', 300, 'page'],
+    ['One authored hero sequence', '500–800ms total', 700, 'hero']
+  ];
+  document.getElementById('dur-body').innerHTML = rows.map(([n, r, ms, k], i) => `<tr><td>${n}</td><td class="n">${r}</td><td><div class="row" style="flex-wrap:nowrap"><button class="btn sm" data-dur="${i}" type="button" aria-label="Play ${n}">Play</button><div class="dur-demo"><span class="dd"></span></div></div></td></tr>`).join('');
+  document.getElementById('dur-body').addEventListener('click', e => {
+    const b = e.target.closest('[data-dur]'); if (!b) return;
+    const [, , ms, k] = rows[+b.dataset.dur], dd = b.parentElement.querySelector('.dd'), out = 'cubic-bezier(.23,1,.32,1)';
+    const kf = { press: [{ transform: 'scale(1)' }, { transform: 'scale(.85)' }, { transform: 'scale(1)' }], pop: [{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'none' }], modal: [{ opacity: 0, transform: 'translateX(40px) scale(.9)' }, { opacity: 1, transform: 'translateX(40px)' }], sheet: [{ transform: 'translateX(0)' }, { transform: 'translateX(110px)' }], page: [{ opacity: 0, transform: 'translateX(70px)' }, { opacity: 1, transform: 'translateX(40px)' }], hero: [{ opacity: 0, transform: 'translateY(10px) scale(.4) rotate(-20deg)' }, { opacity: 1, transform: 'translateX(55px)' }] }[k];
+    C.animate(dd, kf, { duration: ms, easing: k === 'sheet' ? 'cubic-bezier(.32,.72,0,1)' : k === 'hero' ? root.getPropertyValue('--spring-bouncy') : out });
+  });
+
+  /* ease menus */
+  document.querySelectorAll('[data-ease]').forEach(b => {
+    const m = b.nextElementSibling; m.style.transition = `opacity calc(220ms * var(--t)) ${b.dataset.ease}, scale calc(220ms * var(--t)) ${b.dataset.ease}`;
+    b.addEventListener('click', () => { const o = m.classList.toggle('open'); b.setAttribute('aria-expanded', o); });
+  });
+
+  /* spring generator */
+  const presets = [['Button', .15, 0], ['Popover', .2, 0], ['Modal', .3, .1], ['Sheet', .4, .2], ['Page', .35, 0], ['Celebration', .5, .35]];
+  const pr = document.getElementById('presets');
+  pr.innerHTML = presets.map(([n], i) => `<button class="btn sm" data-p="${i}" aria-pressed="false" type="button">${n}</button>`).join('');
+  const gd = document.getElementById('gd'), gb = document.getElementById('gb'), gsvg = document.getElementById('gen-svg'), gblock = document.getElementById('gen-block');
+  let cur;
+  const gen = () => {
+    const d = +gd.value, b = +gb.value; cur = C.spring(d, b, 40);
+    document.getElementById('gd-out').textContent = d.toFixed(2) + ' s'; document.getElementById('gb-out').textContent = b.toFixed(2);
+    const Y = v => 150 - v * 100;
+    gsvg.innerHTML = `<line class="tgt" x1="0" x2="400" y1="${Y(1)}" y2="${Y(1)}"/><path d="${cur.samples.map(([v, p], i) => `${i ? 'L' : 'M'}${(p * 400).toFixed(1)} ${Y(v).toFixed(1)}`).join(' ')}"/>`;
+    document.getElementById('gen-out').textContent = `/* Motion */ { type: "spring", visualDuration: ${d}, bounce: ${b} }\n/* CSS, run for ${cur.settle}ms */ ${cur.linear}\n/* physics, mass 1 */ stiffness ${cur.stiffness.toFixed(0)}, damping ${cur.damping.toFixed(1)}`;
+  };
+  const gplay = () => {
+    const dist = gblock.parentElement.clientWidth - 52, from = gblock.dataset.at === 'end' ? dist : 0, to = from ? 0 : dist; gblock.dataset.at = to ? 'end' : 'start';
+    C.animate(gblock, [{ transform: `translateX(${from}px)` }, { transform: `translateX(${to}px)` }], { duration: cur.settle, easing: cur.linear });
+  };
+  pr.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; const [, d, bo] = presets[+b.dataset.p]; gd.value = d; gb.value = bo; pr.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); gen(); gplay(); });
+  [gd, gb].forEach(i => { i.addEventListener('input', () => { pr.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false')); gen(); }); i.addEventListener('change', gplay); });
+  document.getElementById('gen-play').addEventListener('click', gplay);
+  document.getElementById('gen-copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(document.getElementById('gen-out').textContent); C.say('Copied'); } catch (e) { C.say('Copy was blocked. Select the text instead'); } });
+  gen();
+
+  /* interrupt: css vs js */
+  const icss = document.getElementById('int-css'), ijs = document.getElementById('int-js');
+  const far = () => icss.clientWidth - 64;
+  icss.addEventListener('click', () => { icss.style.setProperty('--far', far() + 'px'); icss.classList.toggle('on'); });
+  const jb = ijs.querySelector('i'), s = { x: 0, v: 0, raf: 0, target: 0 };
+  ijs.addEventListener('click', () => {
+    s.target = s.target ? 0 : ijs.clientWidth - 64;
+    if (C.reduced()) { s.x = s.target; jb.style.translate = `${s.x}px 0`; return; }
+    const d = .5 * C.t(), b = .3, k = (2 * Math.PI / d) ** 2, c = (1 - b) * 4 * Math.PI / d;
+    cancelAnimationFrame(s.raf); let last = performance.now();
+    const step = now => { const dt = Math.min(.032, (now - last) / 1000); last = now; s.v += (-k * (s.x - s.target) - c * s.v) * dt; s.x += s.v * dt; jb.style.translate = `${s.x}px 0`; if (Math.abs(s.x - s.target) > .1 || Math.abs(s.v) > .1) s.raf = requestAnimationFrame(step); };
+    s.raf = requestAnimationFrame(step);
+  });
+
+  /* media variants */
+  document.getElementById('v-web').addEventListener('click', e => { const b = e.currentTarget; b.textContent = 'Saved'; setTimeout(() => b.textContent = 'Save changes', 1500); });
+  const hit = document.getElementById('v-hit');
+  hit.addEventListener('click', () => {
+    C.animate(hit, [{ background: 'oklch(96% .01 200)', color: 'oklch(27% .045 215)' }, { background: 'oklch(27% .045 215)', color: 'oklch(96% .01 200)' }], { duration: 110, easing: 'ease-out', spatial: false });
+    if (!C.reduced()) hit.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-5px,2px)' }, { transform: 'translate(4px,-3px)' }, { transform: 'translate(-2px,1px)' }, { transform: 'none' }], { duration: 120 * C.t() });
+  });
+  const tv = document.getElementById('tv-row'); tv.tabIndex = 0; tv.setAttribute('aria-label', 'TV row, use left and right arrows');
+  let fi = 0;
+  tv.addEventListener('keydown', e => { const n = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!n) return; e.preventDefault(); fi = (fi + n + 4) % 4; [...tv.children].forEach((c, i) => c.classList.toggle('f', i === fi)); });
+  tv.addEventListener('click', e => { const i = [...tv.children].indexOf(e.target); if (i >= 0) { fi = i; [...tv.children].forEach((c, j) => c.classList.toggle('f', j === fi)); } });
+}
+</script>
+</body>
+</html>

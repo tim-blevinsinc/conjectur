@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shape and depth, Conjectur</title>
+<meta name="claude:search" content="Live shape and depth techniques: a radius scale, concentric nested corners with a padding slider, layered tinted shadows compared with a single black one, elevation levels in light and dark, border or shadow, glass used only over moving content, and squircle corners as an enhancement. Why and code for each.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.radii { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+.radii div { display: grid; justify-items: center; gap: 6px; font: 12px var(--f-mono); color: var(--muted); }
+.radii i { width: 64px; height: 64px; background: var(--teal-soft); border: 2px solid var(--teal); }
+.nest { padding: var(--p, 12px); background: var(--teal); border-radius: 24px; width: min(100%, 300px); transition: padding var(--dur-base) var(--ease-out); }
+.nest > div { background: var(--surface); padding: 16px; min-height: 110px; display: grid; align-content: center; gap: 4px; }
+.nest b { font-family: var(--f-display); }
+.nest span { font-size: .88rem; color: var(--muted); }
+.nest.same > div { border-radius: 24px; }
+.nest.conc > div { border-radius: max(4px, calc(24px - var(--p, 12px))); }
+.sh-card { width: min(100%, 260px); padding: 18px; border-radius: var(--r3); background: var(--surface); display: grid; gap: 4px; }
+.sh-card b { font-family: var(--f-display); }
+.sh-card span { color: var(--muted); font-size: .9rem; }
+.elev { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; width: 100%; padding: 18px; border-radius: var(--r3); }
+.elev div { aspect-ratio: 1; border-radius: var(--r3); display: grid; place-items: end start; padding: 10px; font-size: .82rem; font-weight: 700; }
+.elev.light { background: oklch(96% .008 240); color: oklch(30% .02 250); }
+.elev.light .l0 { background: oklch(93% .01 240); box-shadow: inset 0 1px 3px oklch(20% .03 250 / .12); }
+.elev.light .l1 { background: white; box-shadow: 0 1px 2px oklch(20% .03 250 / .06), 0 1px 1px oklch(20% .03 250 / .04); }
+.elev.light .l2 { background: white; box-shadow: 0 1px 2px oklch(20% .03 250 / .06), 0 4px 12px oklch(20% .03 250 / .08); }
+.elev.light .l3 { background: white; box-shadow: 0 2px 4px oklch(20% .03 250 / .06), 0 16px 40px oklch(20% .03 250 / .16); }
+.elev.dark { background: oklch(17% .012 250); color: oklch(90% .01 250); margin-top: 10px; }
+.elev.dark .l0 { background: oklch(14.5% .012 250); }
+.elev.dark .l1 { background: oklch(21% .014 250); }
+.elev.dark .l2 { background: oklch(25% .016 250); }
+.elev.dark .l3 { background: oklch(30% .018 250); box-shadow: 0 16px 40px oklch(0% 0 0 / .4); }
+@media (max-width: 520px) { .elev { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.glass-stage { position: relative; width: 100%; height: 260px; overflow: hidden; border-radius: var(--r3); background: var(--paper-2); }
+.feed { position: absolute; inset: 0; padding: 70px 14px 14px; display: grid; gap: 10px; animation: feed calc(14s * var(--t)) linear infinite; }
+.feed.paused { animation-play-state: paused; }
+:root[data-motion=reduced] .feed { animation: none; }
+@keyframes feed { to { translate: 0 -50%; } }
+.feed div { height: 64px; border-radius: var(--r2); flex: none; }
+.bar { position: absolute; left: 10px; right: 10px; top: 10px; height: 48px; border-radius: var(--r3); display: flex; align-items: center; gap: 10px; padding: 0 14px; font-weight: 700; color: var(--ink); background: var(--surface); border: 1px solid var(--line); }
+@supports (backdrop-filter: blur(1px)) {
+  .bar.glass { background: color-mix(in oklch, var(--surface) 70%, transparent); backdrop-filter: blur(14px) saturate(1.4); }
+}
+@media (prefers-reduced-transparency: reduce) { .bar.glass { background: var(--surface); backdrop-filter: none; } }
+.sq { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
+.sq div { width: 120px; height: 120px; background: var(--accent); border-radius: 32px; display: grid; place-items: center; color: var(--on-accent); font-weight: 700; font-size: .85rem; text-align: center; padding: 8px; }
+.sq .on { corner-shape: squircle; }
+</style>
+</head>
+<body data-page="surfaces">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Skill §5</p>
+    <h1>Shape and depth</h1>
+    <p class="lede">Corners, shadows and surfaces tell people what sits on top of what. Small rules keep them consistent: a radius scale, concentric corners, soft layered shadows from one light, and glass only where something moves behind it.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+
+  <section class="tech" id="radius" data-short="Radius scale">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§5 Radius scale</span><h2>Radius grows with the size of the thing</h2><p>4, 6, 8, 12, 16, 24 and full. Small controls 6–8px, cards 12–16px, sheets and modals 16–24px.</p></div>
+      <div class="tech-body">
+        <div class="stage"><div class="radii" id="radii"></div></div>
+        <div class="why"><h3>Why</h3><p>A big radius on a small chip turns it into a pill; a small radius on a big sheet looks sharp and dated. Tying radius to size keeps the shapes in one family, and the skill flags the same radius on everything as a template tell.</p></div>
+      </div>
+      <script type="text/plain" data-lang="css">
+        :root { --r-xs: 4px; --r-sm: 6px; --r-md: 8px; --r-lg: 12px;
+                --r-xl: 16px; --r-2xl: 24px; --r-full: 999px; }
+        .btn { border-radius: var(--r-md); }  .card { border-radius: var(--r-xl); }
+        dialog { border-radius: var(--r-2xl); }
+      </script>
+    </div>
+  </section>
+
+  <section class="tech compare" id="concentric" data-short="Concentric corners">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§5 Nested corners</span><h2>Same radius inside, or inner = outer − padding</h2><p>Change the padding. Only B keeps the gap between the two curves even.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>24px inside and out</figcaption><div class="stage"><div class="nest same" data-nest><div><b>Season pass</b><span>Inner radius 24px</span></div></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Inner = 24 − padding</figcaption><div class="stage"><div class="nest conc" data-nest><div><b>Season pass</b><span id="conc-r">Inner radius 12px</span></div></div></div></figure>
+      </div>
+      <div class="stage-bar"><label class="field" style="flex:1;max-width:420px"><span>Padding <b class="out" id="p-out">12px</b></span><input type="range" id="pad" min="4" max="20" value="12"></label></div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Concentric (B)</b> whenever one rounded thing sits inside another: an image in a card, a button in a pill, a card in a sheet.</li><li>When padding is larger than the outer radius, the inner corner bottoms out at a small radius instead of going square.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p><code>inner = outer − padding</code>, so nested corners stay concentric.</p></div>
+      </div>
+      <script type="text/plain" data-lang="css">
+        .outer { --r: 24px; --pad: 12px; border-radius: var(--r); padding: var(--pad); }
+        .outer > .inner { border-radius: max(4px, calc(var(--r) - var(--pad))); }
+      </script>
+    </div>
+  </section>
+
+  <section class="tech compare" id="shadows" data-short="Shadows">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§5 Shadows</span><h2>One heavy black shadow, or layers tinted to the background</h2></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>0 10px 25px rgba(0,0,0,.45)</figcaption><div class="stage dots"><div class="sh-card" style="box-shadow:0 10px 25px rgba(0,0,0,.45)"><b>07:40 sailing</b><span>212 of 240 booked</span></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Two layers, low opacity, tinted</figcaption><div class="stage dots"><div class="sh-card" style="box-shadow:var(--shadow-2)"><b>07:40 sailing</b><span>212 of 240 booked</span></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Layered (B)</b> always. A tight layer gives the contact edge, a soft layer gives the lift, and tinting both toward the background's hue stops the gray smudge.</li><li>Keep one light source: every shadow on the page falls the same way, and offset and blur grow together as elevation rises.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>At least two layers, low opacity, tinted, one consistent light source. Single heavy black drop shadows are on the dated list.</p></div>
+      </div>
+      <script type="text/plain" data-lang="css">
+        --shadow-1: 0 1px 2px oklch(20% .02 260 / .06), 0 1px 1px oklch(20% .02 260 / .04);
+        --shadow-2: 0 1px 2px oklch(20% .02 260 / .06), 0 4px 12px oklch(20% .02 260 / .08);
+        --shadow-3: 0 2px 4px oklch(20% .02 260 / .06), 0 16px 40px oklch(20% .02 260 / .16);
+      </script>
+    </div>
+  </section>
+
+  <section class="tech" id="elevation" data-short="Elevation">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§5 Elevation levels</span><h2>Four levels, shown by shadow in light and by lightness in dark</h2></div>
+      <div class="tech-body">
+        <div class="stage top"><div style="width:100%"><div class="elev light"><div class="l0">Sunken</div><div class="l1">Default</div><div class="l2">Raised</div><div class="l3">Overlay</div></div><div class="elev dark"><div class="l0">Sunken</div><div class="l1">Default</div><div class="l2">Raised</div><div class="l3">Overlay</div></div></div></div>
+        <div class="why"><h3>Why</h3><p>Shadows barely show against a dark background, so in dark mode each step up gets a lighter surface instead. Four levels are enough: wells and inputs (sunken), the page's cards (default), hovered or dragged things (raised), and menus, dialogs and sheets (overlay).</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="border-or-shadow" data-short="Border or shadow">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§5, §11.3</span><h2>Border and heavy shadow, or one of them</h2></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Both at full strength</figcaption><div class="stage dots"><div class="sh-card" style="border:2px solid var(--line-2);box-shadow:var(--shadow-3)"><b>Island hopper</b><span>Five crossings, seven days</span></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Hairline border, no shadow</figcaption><div class="stage dots"><div class="sh-card" style="border:1px solid var(--line)"><b>Island hopper</b><span>Five crossings, seven days</span></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">C</span>Shadow, no border</figcaption><div class="stage dots"><div class="sh-card" style="box-shadow:var(--shadow-2)"><b>Island hopper</b><span>Five crossings, seven days</span></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul><li><b>Border (B)</b> for flat, dense interfaces and anything that lies on the page: tables, form groups, list items.</li><li><b>Shadow (C)</b> for things that float or can be picked up: menus, dragged cards, raised tiles.</li><li>A very faint border plus a soft shadow is fine for overlays in dark mode, where the shadow alone disappears.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Pick border or shadow for a card, not both at full strength.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="glass" data-short="Glass">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§5 Glass and translucency</span><h2>Glass only over moving content, with a solid fallback</h2><p>The toolbar floats over a feed that scrolls underneath. Switch the glass off to see the solid fallback.</p></div>
+      <div class="tech-body">
+        <div><div class="stage top" style="padding:12px"><div class="glass-stage"><div class="feed" id="feed"></div><div class="bar glass" id="bar">Departures</div></div></div>
+          <div class="stage-bar"><label class="check"><input type="checkbox" id="glass-on" checked> Glass</label><button class="btn sm" id="feed-pause" type="button" aria-pressed="false">Pause</button></div></div>
+        <div class="why"><h3>Why</h3><p>Translucency tells you content continues underneath a floating bar. That is its only job. Over a static background it is decoration, and the skill lists glass, glows and blurred blobs as decoration among the generic tells.</p>
+          <div class="use"><p><b>Rules:</b> blur 16px or less; check text contrast against the worst background that can pass behind; never text on text; a solid fallback when <code>backdrop-filter</code> is missing; respect <code>prefers-reduced-transparency</code>.</p></div></div>
+      </div>
+      <script type="text/plain" data-lang="css">
+        .toolbar { background: var(--surface); }                    /* solid fallback */
+        @supports (backdrop-filter: blur(1px)) {
+          .toolbar { background: color-mix(in oklch, var(--surface) 70%, transparent);
+                     backdrop-filter: blur(14px) saturate(1.4); }
+        }
+        @media (prefers-reduced-transparency: reduce) {
+          .toolbar { background: var(--surface); backdrop-filter: none; }
+        }
+      </script>
+    </div>
+  </section>
+
+  <section class="tech" id="squircle" data-short="Squircle">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§5, §9 Enhancement only</span><h2>Squircle corners as a free upgrade</h2></div>
+      <div class="tech-body">
+        <div class="stage"><div class="sq"><div>border-radius: 32px</div><div class="on">corner-shape: squircle</div></div></div>
+        <div class="why"><h3>Why</h3><p>A squircle's curve starts further along the edge, so it looks smoother, like an app icon. <code>corner-shape</code> only works in Chromium right now, so it sits on top of <code>border-radius</code> and other browsers keep the normal round corner. <span id="sq-note"></span></p></div>
+      </div>
+      <script type="text/plain" data-lang="css">
+        .tile { border-radius: 32px; corner-shape: squircle; }  /* ignored where unsupported */
+      </script>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  document.getElementById('radii').innerHTML = [4, 6, 8, 12, 16, 24, 999].map(r => `<div><i style="border-radius:${r}px"></i>${r === 999 ? 'full' : r}</div>`).join('');
+  const pad = document.getElementById('pad');
+  const setP = () => { const p = +pad.value; document.querySelectorAll('[data-nest]').forEach(n => n.style.setProperty('--p', p + 'px')); document.getElementById('p-out').textContent = p + 'px'; document.getElementById('conc-r').textContent = `Inner radius ${Math.max(4, 24 - p)}px`; };
+  pad.addEventListener('input', setP); setP();
+  const cols = ['oklch(70% .14 33)', 'oklch(60% .1 195)', 'oklch(82% .12 85)', 'oklch(45% .09 250)', 'oklch(75% .1 150)', 'oklch(30% .04 215)'];
+  const feed = document.getElementById('feed');
+  feed.innerHTML = [...cols, ...cols, ...cols, ...cols].map(c => `<div style="background:${c}"></div>`).join('');
+  document.getElementById('glass-on').addEventListener('change', e => document.getElementById('bar').classList.toggle('glass', e.target.checked));
+  const fp = document.getElementById('feed-pause');
+  fp.addEventListener('click', () => { const p = feed.classList.toggle('paused'); fp.setAttribute('aria-pressed', p); fp.textContent = p ? 'Play' : 'Pause'; });
+  document.getElementById('sq-note').textContent = CSS.supports('corner-shape', 'squircle') ? 'Your browser supports it: the right tile is a squircle.' : 'Your browser does not support it yet, so both tiles look the same here.';
+}
+</script>
+</body>
+</html>

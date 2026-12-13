@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Template: artist portfolio, Conjectur</title>
+<meta name="claude:search" content="Template: a complete artist portfolio in an elegant, minimal design language, combining a serif display face, a masonry grid of generated artworks, filter chips with FLIP animation, a hover caption reveal, a lightbox dialog with arrow keys and swipe, scroll-driven reveals with a fallback, a short about and contact section.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&family=Fraunces:opsz,wght@9..144,300..800&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.pf { --p-bg: oklch(.975 .004 90); --p-ink: oklch(.2 .005 90); --p-sub: oklch(.5 .005 90); --p-line: oklch(.88 .005 90);
+  background: var(--p-bg); color: var(--p-ink); font-family: var(--f-body); }
+.pf-top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 28px 40px 0; }
+.pf-name { font: 400 1.05rem 'Fraunces', serif; letter-spacing: .12em; text-transform: uppercase; }
+.pf-top nav { display: flex; gap: 22px; font-size: .88rem; color: var(--p-sub); }
+.pf-top nav a { color: inherit; text-decoration: none; }
+.pf-top nav a:hover { color: var(--p-ink); }
+.pf-hero { padding: 72px 40px 48px; max-width: 900px; }
+.pf-hero h2 { font: 300 clamp(2.2rem, 7cqi, 4.6rem)/1.02 'Fraunces', serif; font-variation-settings: "opsz" 144; letter-spacing: -.02em; margin: 0; }
+.pf-hero h2 em { font-style: italic; font-weight: 300; }
+.pf-hero p { color: var(--p-sub); max-width: 46ch; font-size: 1.02rem; line-height: 1.6; margin: 22px 0 0; }
+.chips { display: flex; gap: 8px; padding: 0 40px 26px; flex-wrap: wrap; }
+.chips button { border: 1px solid var(--p-line); background: none; color: var(--p-sub); border-radius: 999px; padding: 8px 16px; min-height: 40px; font: 500 .86rem var(--f-body); cursor: pointer; transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out); }
+.chips button:hover { color: var(--p-ink); border-color: var(--p-ink); }
+.chips button[aria-pressed=true] { background: var(--p-ink); color: var(--p-bg); border-color: var(--p-ink); }
+.works { columns: 3 240px; column-gap: 20px; padding: 0 40px 40px; }
+.work { break-inside: avoid; margin: 0 0 20px; position: relative; }
+.work[hidden] { display: none; }
+.work button { display: block; width: 100%; border: 0; padding: 0; background: none; cursor: zoom-in; position: relative; overflow: hidden; border-radius: 2px; }
+.work svg { width: 100%; height: auto; display: block; transition: scale calc(700ms * var(--t)) var(--ease-out); }
+.work .cap { position: absolute; inset: auto 0 0 0; padding: 40px 14px 12px; color: #fff; text-align: left; font-size: .85rem; background: linear-gradient(transparent, oklch(0 0 0 / .55)); opacity: 0; translate: 0 6px; transition: opacity var(--dur-base) var(--ease-out), translate var(--dur-base) var(--ease-out); }
+.work .cap b { font: 400 1rem 'Fraunces', serif; display: block; }
+@media (hover: hover) { .work button:hover svg { scale: 1.03; } .work button:hover .cap, .work button:focus-visible .cap { opacity: 1; translate: 0 0; } }
+@media (hover: none) { .work .cap { opacity: 1; translate: 0; } }
+.work button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+:root[data-motion=full] .work { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+@supports not (animation-timeline: view()) { :root[data-motion=full] .work { animation: none; } }
+@keyframes rise { from { opacity: 0; translate: 0 40px; } }
+.pf-about { display: grid; grid-template-columns: 1fr 1.2fr; gap: 40px; padding: 60px 40px; border-top: 1px solid var(--p-line); }
+.pf-about h3 { font: 300 2rem/1.1 'Fraunces', serif; margin: 0; }
+.pf-about p { color: var(--p-sub); line-height: 1.7; margin: 0 0 14px; }
+.pf-about dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; font-size: .9rem; margin: 18px 0 0; }
+.pf-about dt { color: var(--p-sub); }
+.pf-contact { padding: 50px 40px 60px; border-top: 1px solid var(--p-line); display: flex; align-items: end; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.pf-contact a { font: 300 clamp(1.6rem, 5cqi, 3rem) 'Fraunces', serif; color: var(--p-ink); text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size calc(420ms * var(--t)) var(--ease-out); }
+.pf-contact a:hover, .pf-contact a:focus-visible { background-size: 100% 1px; }
+.pf-contact small { color: var(--p-sub); }
+/* lightbox */
+.lb { width: 100vw; height: 100vh; max-width: 100vw; max-height: 100vh; margin: 0; border: 0; padding: 0; background: oklch(.14 .005 90 / .96); color: #f4f2ee; font-family: var(--f-body); }
+.lb::backdrop { background: transparent; }
+:root[data-motion=full] .lb[open] { animation: lbin calc(260ms * var(--t)) var(--ease-out); }
+@keyframes lbin { from { opacity: 0; } }
+.lb-in { display: grid; grid-template-rows: auto 1fr auto; height: 100%; }
+.lb-bar { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; font-size: .9rem; }
+.lb-bar button, .lb-nav { border: 0; background: oklch(1 0 0 / .08); color: inherit; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; }
+.lb-bar button:hover, .lb-nav:hover { background: oklch(1 0 0 / .18); }
+.lb-stage { display: grid; grid-template-columns: 60px 1fr 60px; align-items: center; justify-items: center; min-height: 0; touch-action: pan-y; }
+.lb-stage figure { margin: 0; max-height: 100%; height: 100%; display: grid; place-items: center; min-height: 0; padding: 10px; }
+.lb-stage svg { max-height: calc(100vh - 170px); max-width: 80vw; width: min(70vw, 560px); height: auto; display: block; box-shadow: 0 30px 80px oklch(0 0 0 / .5); }
+.lb-cap { text-align: center; padding: 14px 20px 22px; }
+.lb-cap b { font: 400 1.3rem 'Fraunces', serif; display: block; }
+.lb-cap span { color: oklch(.75 .005 90); font-size: .88rem; }
+
+@container tpl (max-width: 760px) {
+  .pf-top, .pf-hero, .chips, .works, .pf-about, .pf-contact { padding-left: 20px; padding-right: 20px; }
+  .pf-top nav { gap: 14px; }
+  .pf-hero { padding-top: 44px; padding-bottom: 32px; }
+  .pf-about { grid-template-columns: 1fr; gap: 16px; }
+  .works { column-gap: 12px; }
+  .work { margin-bottom: 12px; }
+}
+</style>
+</head>
+<body data-page="t-portfolio">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Templates</p>
+    <h1>Template: artist portfolio</h1>
+    <p class="lede">A painter's site in the elegant, minimal language: a light serif, lots of space, one ink colour, and motion that is slow and soft. Filter the work, open any piece, move through them with arrows or a swipe. The paintings are drawn by code, so every one is different on each visit.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+  <section class="tech" id="template" data-short="The template">
+    <div class="wrap">
+      <div class="tpl-ctl"><div class="seg" role="radiogroup" aria-label="Viewport" id="vp"><label><input type="radio" name="vp" value="desktop" checked><span>Desktop</span></label><label><input type="radio" name="vp" value="tablet"><span>Tablet</span></label><label><input type="radio" name="vp" value="phone"><span>Phone</span></label></div></div>
+      <div class="tpl-stage"><div class="tpl-frame" id="frame" data-vp="desktop">
+        <div class="pf">
+          <div class="pf-top"><span class="pf-name">Mara Lindqvist</span><nav aria-label="Portfolio"><a href="#pf-work">Work</a><a href="#pf-about">About</a><a href="#pf-contact">Contact</a></nav></div>
+          <div class="pf-hero"><h2>Quiet fields of colour, <em>painted slowly.</em></h2><p>Oil and pigment studies on linen and paper. Recent work from 2024 to 2026, made in a small studio by the sea.</p></div>
+          <div class="chips" id="pf-work" role="group" aria-label="Filter work"><button type="button" aria-pressed="true" data-f="all">All</button><button type="button" aria-pressed="false" data-f="oil">Oil</button><button type="button" aria-pressed="false" data-f="paper">On paper</button><button type="button" aria-pressed="false" data-f="study">Studies</button></div>
+          <div class="works" id="works"></div>
+          <div class="pf-about" id="pf-about"><h3>About</h3><div><p>Mara paints the hour after sunset, when colour is all that is left of a place. Each canvas is built from thin glazes over several weeks.</p><p>Her work is held in private collections in Stockholm, Oslo and Edinburgh.</p><dl><dt>Studio</dt><dd>Open by appointment</dd><dt>Represented by</dt><dd>Galleri Nord</dd><dt>Next show</dt><dd>Spring 2027</dd></dl></div></div>
+          <div class="pf-contact" id="pf-contact"><a href="#pf-contact">studio@example.com</a><small>Commissions open for late 2027.</small></div>
+        </div>
+      </div></div>
+      <dialog class="lb" id="lb" aria-label="Artwork viewer"><div class="lb-in"><div class="lb-bar"><span id="lb-count" aria-live="polite"></span><button type="button" id="lb-x" aria-label="Close viewer"></button></div><div class="lb-stage" id="lb-stage"><button class="lb-nav" type="button" id="lb-prev" aria-label="Previous work"></button><figure id="lb-fig"></figure><button class="lb-nav" type="button" id="lb-next" aria-label="Next work"></button></div><div class="lb-cap" id="lb-cap"></div></div></dialog>
+    </div>
+  </section>
+  <section class="tech" id="used" data-short="Techniques used">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Inside</span><h2>Techniques in this template</h2></div>
+      <ul class="used">
+        <li><a href="languages.html">Design language</a>: elegant and minimal, one light serif, one ink, wide margins, slow easing.</li>
+        <li><a href="type.html">Optical sizing</a>: the big headline uses the display cut, captions the text cut.</li>
+        <li><a href="layout.html">Masonry with CSS columns</a> and container queries, with no layout script.</li>
+        <li><a href="transitions.html">FLIP</a> when a filter hides or shows work, so pieces glide to their new places.</li>
+        <li><a href="scroll.html">Scroll-driven reveal</a> with <code>animation-timeline: view()</code>, left off where it isn't supported.</li>
+        <li><a href="micro.html">Hover that adds, never hides</a>: captions show on hover and focus, and always on touch.</li>
+        <li><a href="overlays.html">Lightbox as a dialog</a>: Escape closes, arrows move, swipe on touch, the count is announced.</li>
+        <li><a href="accessibility.html">Every work is a button</a> with a real name, so keyboard and screen reader users can browse it too.</li>
+        <li><a href="motion-system.html">Reduced motion</a> keeps the filter and viewer but drops the glide and the reveal.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  const I = C.icon;
+  document.getElementById('vp').addEventListener('change', e => { document.getElementById('frame').dataset.vp = e.target.value; });
+  document.getElementById('lb-x').innerHTML = I('x'); document.getElementById('lb-prev').innerHTML = I('back'); document.getElementById('lb-next').innerHTML = I('next');
+  const r = (a, b) => a + Math.random() * (b - a);
+  const palettes = [['#e8dccb', '#c9805e', '#6c4b3c', '#2f2a28'], ['#dfe3dc', '#9bb0a5', '#4f6b6a', '#1f2b2d'], ['#efe7d9', '#d9b48f', '#a46a4f', '#3c2a24'], ['#e6e1ea', '#a79bb6', '#5b4f6b', '#22202a'], ['#f1ece1', '#e3c56f', '#8a7b52', '#2c2a22']];
+  const art = (i, kind) => { const p = palettes[i % palettes.length], h = [380, 300, 460, 340, 420][i % 5]; const id = 'g' + i;
+    let shapes = '';
+    if (kind === 'oil') { for (let k = 0; k < 3; k++) shapes += `<rect x="${r(10, 30)}" y="${(h / 3) * k + r(4, 14)}" width="${r(240, 270)}" height="${h / 3 - r(8, 18)}" rx="4" fill="${p[k + 1]}" opacity="${r(.75, .95).toFixed(2)}" filter="url(#${id}b)"/>`; }
+    else if (kind === 'paper') { for (let k = 0; k < 4; k++) shapes += `<circle cx="${r(60, 240)}" cy="${r(60, h - 60)}" r="${r(30, 90)}" fill="${p[1 + (k % 3)]}" opacity="${r(.35, .7).toFixed(2)}" filter="url(#${id}b)"/>`; }
+    else { shapes = `<path d="M0 ${h * .62} Q 75 ${h * r(.5, .58)} 150 ${h * .6} T 300 ${h * .58} V ${h} H0 Z" fill="${p[2]}" opacity=".85"/><circle cx="${r(80, 220)}" cy="${h * .32}" r="${r(22, 40)}" fill="${p[1]}" filter="url(#${id}b)"/>`; }
+    return `<svg viewBox="0 0 300 ${h}" width="300" height="${h}" aria-hidden="true"><defs><filter id="${id}b"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="${i}"/><feDisplacementMap in="SourceGraphic" scale="14"/><feGaussianBlur stdDeviation="1.2"/></filter><filter id="${id}n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .18 0"/></filter></defs><rect width="300" height="${h}" fill="${p[0]}"/>${shapes}<rect width="300" height="${h}" filter="url(#${id}n)"/></svg>`; };
+  const titles = ['Low Tide', 'Ember Field', 'Salt Hour', 'Harbour, Late', 'Two Stones', 'North Window', 'Dune Study', 'Slate and Rose', 'Last Light', 'Kelp', 'Winter Shore', 'Small Sun'];
+  const kinds = ['oil', 'paper', 'study'], kindName = { oil: 'Oil on linen', paper: 'Pigment on paper', study: 'Study, oil on board' };
+  const works = titles.map((t, i) => ({ t, k: kinds[i % 3], y: 2024 + (i % 3), size: ['60 × 80 cm', '30 × 40 cm', '24 × 30 cm'][i % 3], svg: art(i, kinds[i % 3]) }));
+  const grid = document.getElementById('works');
+  grid.innerHTML = works.map((w, i) => `<figure class="work" data-k="${w.k}" data-i="${i}"><button type="button" aria-label="${w.t}, ${kindName[w.k]}, ${w.y}. Open">${w.svg}<span class="cap"><b>${w.t}</b>${kindName[w.k]}, ${w.y}</span></button></figure>`).join('');
+  /* filter with FLIP */
+  document.querySelector('.chips').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; document.querySelectorAll('.chips button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    const items = [...grid.children]; const first = new Map(items.map(el => [el, el.getBoundingClientRect()]));
+    items.forEach(el => el.hidden = !(b.dataset.f === 'all' || el.dataset.k === b.dataset.f));
+    const shown = items.filter(el => !el.hidden); C.say(`${shown.length} works shown`);
+    if (C.reduced()) return;
+    shown.forEach((el, n) => { const a = first.get(el), z = el.getBoundingClientRect(); if (!a.width) { C.animate(el, [{ opacity: 0, scale: .96 }, { opacity: 1, scale: 1 }], { duration: 420, delay: n * 25, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'none' }); return; }
+      const dx = a.left - z.left, dy = a.top - z.top; if (dx || dy) C.animate(el, [{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }], { duration: 520, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'none' }); }); });
+  /* lightbox */
+  const lb = document.getElementById('lb'); let at = 0;
+  const visible = () => [...grid.children].filter(el => !el.hidden).map(el => +el.dataset.i);
+  const show = (i, dir) => { at = i; const w = works[i], list = visible(); const fig = document.getElementById('lb-fig'); fig.innerHTML = w.svg; fig.setAttribute('role', 'img'); fig.setAttribute('aria-label', w.t);
+    document.getElementById('lb-cap').innerHTML = `<b>${w.t}</b><span>${kindName[w.k]}, ${w.size}, ${w.y}</span>`;
+    document.getElementById('lb-count').textContent = `${list.indexOf(i) + 1} of ${list.length}`;
+    if (dir) C.animate(fig, [{ opacity: 0, translate: `${dir * 30}px 0` }, { opacity: 1, translate: '0 0' }], { duration: 320 }); };
+  const step = d => { const list = visible(); const n = list[(list.indexOf(at) + d + list.length) % list.length]; show(n, d); };
+  grid.addEventListener('click', e => { const f = e.target.closest('.work'); if (!f) return; show(+f.dataset.i); lb.showModal(); lb._from = f.querySelector('button'); });
+  document.getElementById('lb-x').addEventListener('click', () => lb.close());
+  lb.addEventListener('close', () => lb._from && lb._from.focus());
+  document.getElementById('lb-prev').addEventListener('click', () => step(-1));
+  document.getElementById('lb-next').addEventListener('click', () => step(1));
+  lb.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); step(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); } });
+  let sx = null; const stage = document.getElementById('lb-stage');
+  stage.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') sx = e.clientX; });
+  stage.addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1); });
+}
+</script>
+</body>
+</html>

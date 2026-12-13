@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Template: e-commerce product page, Conjectur</title>
+<meta name="claude:search" content="Template: a complete e-commerce product page for a T-shirt, combining a gallery with a view transition, named colour swatches, a size picker with sold-out sizes, an add-to-cart button that morphs from loading to done, a cart drawer as a modal dialog, a free-shipping progress bar, a sticky add-to-cart bar on phones, star reviews, paper grain texture, optional sound and haptics.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&family=Fraunces:opsz,wght@9..144,300..800&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.shop { --s-bg: oklch(.97 .012 80); --s-ink: oklch(.24 .02 50); --s-sub: oklch(.48 .02 50); --s-line: oklch(.86 .02 70); --s-acc: oklch(.45 .1 40); --s-good: oklch(.5 .12 150);
+  background: var(--s-bg); color: var(--s-ink); font-family: var(--f-body); position: relative; min-height: 700px; isolation: isolate; }
+.shop::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .35; mix-blend-mode: multiply; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .35 0 0 0 0 .3 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); pointer-events: none; }
+.s-top { display: flex; align-items: center; gap: 16px; padding: 14px 24px; border-bottom: 1px solid var(--s-line); }
+.s-logo { font: 600 1.35rem/1 'Fraunces', serif; letter-spacing: .02em; flex: 1; }
+.s-top nav { display: flex; gap: 18px; font-size: .9rem; color: var(--s-sub); }
+.s-cart { position: relative; border: 0; background: none; color: inherit; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; border-radius: 50%; }
+.s-cart:hover { background: oklch(0 0 0 / .05); }
+.s-cart .n { position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--s-acc); color: #fff; font: 700 .68rem var(--f-mono); display: grid; place-items: center; }
+.s-cart .n:empty { display: none; }
+.s-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 36px; padding: 28px 24px 40px; }
+.gal { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-content: start; }
+.thumbs { display: grid; gap: 8px; align-content: start; }
+.thumbs button { border: 1px solid var(--s-line); border-radius: 10px; padding: 0; aspect-ratio: 1; background: #fff; cursor: pointer; overflow: hidden; }
+.thumbs button[aria-current=true] { outline: 2px solid var(--s-ink); outline-offset: 2px; }
+.thumbs svg, .hero svg { width: 100%; height: 100%; display: block; }
+.hero { aspect-ratio: 4/5; border-radius: 16px; overflow: hidden; background: #fff; view-transition-name: shop-hero; }
+.info { display: grid; gap: 18px; align-content: start; }
+.info h2 { font: 500 2rem/1.1 'Fraunces', serif; margin: 0; }
+.price { font: 600 1.25rem var(--f-body); font-variant-numeric: tabular-nums; }
+.stars { display: inline-flex; gap: 8px; align-items: center; font-size: .88rem; color: var(--s-sub); }
+.stars .st { color: oklch(.6 .14 70); letter-spacing: 1px; }
+.opt-label { font-size: .85rem; font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; }
+.opt-label span { font-weight: 500; color: var(--s-sub); }
+.swatches { display: flex; gap: 10px; }
+.swatches label { width: 40px; height: 40px; border-radius: 50%; background: var(--c); border: 1px solid oklch(0 0 0 / .15); cursor: pointer; position: relative; }
+.swatches input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.swatches label:has(:checked) { box-shadow: 0 0 0 3px var(--s-bg), 0 0 0 5px var(--s-ink); }
+.swatches label:has(:focus-visible) { box-shadow: 0 0 0 3px var(--s-bg), 0 0 0 5px var(--focus); }
+.sizes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.sizes label { position: relative; border: 1px solid var(--s-line); border-radius: 10px; min-height: 44px; display: grid; place-items: center; font-weight: 600; cursor: pointer; background: oklch(1 0 0 / .6); }
+.sizes input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.sizes label:has(:checked) { background: var(--s-ink); color: var(--s-bg); border-color: var(--s-ink); }
+.sizes label:has(:disabled) { color: var(--s-sub); cursor: not-allowed; background: repeating-linear-gradient(135deg, transparent 0 6px, oklch(0 0 0 / .05) 6px 7px); }
+.sizes label:has(:disabled) input { cursor: not-allowed; }
+.sizes label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.size-err { color: oklch(.5 .18 25); font-size: .85rem; min-height: 1.2em; }
+.add { position: relative; min-height: 54px; border: 0; border-radius: 999px; background: var(--s-ink); color: var(--s-bg); font: 700 1rem var(--f-body); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; overflow: hidden; transition: background var(--dur-fast) var(--ease-out), scale var(--dur-micro) var(--ease-out); }
+.add:hover { background: color-mix(in oklch, var(--s-ink) 85%, var(--s-acc)); }
+.add:active { scale: .98; }
+.add[data-state=busy] { cursor: progress; }
+.add[data-state=done] { background: var(--s-good); }
+.add .spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; }
+:root[data-motion=full] .add .spin { animation: spin calc(.7s * var(--t)) linear infinite; }
+@keyframes spin { to { rotate: 1turn; } }
+.perks { display: grid; gap: 8px; font-size: .88rem; color: var(--s-sub); padding: 0; margin: 0; list-style: none; }
+.perks li { display: flex; gap: 8px; align-items: center; }
+details.acc { border-top: 1px solid var(--s-line); padding: 12px 0; }
+details.acc summary { cursor: pointer; font-weight: 700; list-style: none; display: flex; justify-content: space-between; }
+details.acc summary::after { content: "+"; font-weight: 400; transition: rotate var(--dur-fast) var(--ease-out); }
+details.acc[open] summary::after { rotate: 45deg; }
+details.acc p { color: var(--s-sub); font-size: .92rem; margin: 8px 0 0; }
+.reviews { padding: 8px 24px 40px; display: grid; gap: 14px; }
+.reviews h3 { font: 500 1.4rem 'Fraunces', serif; margin: 0; }
+.rev { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.rev article { background: oklch(1 0 0 / .7); border: 1px solid var(--s-line); border-radius: 14px; padding: 14px; display: grid; gap: 6px; font-size: .9rem; }
+.rev article b { font-size: .82rem; }
+.sticky-buy { display: none; }
+/* cart drawer */
+.drawer { margin: 0 0 0 auto; height: 100%; max-height: 100%; width: min(400px, 92vw); border: 0; padding: 0; background: var(--s-bg, #faf6ef); color: oklch(.24 .02 50); font-family: var(--f-body); }
+.drawer::backdrop { background: oklch(.2 .02 50 / .4); }
+:root[data-motion=full] .drawer[open] { animation: slidein calc(320ms * var(--t)) var(--ease-drawer); }
+:root[data-motion=full] .drawer[open]::backdrop { animation: fade calc(320ms * var(--t)) ease; }
+@keyframes slidein { from { translate: 100% 0; } }
+@keyframes fade { from { opacity: 0; } }
+.dr { display: grid; grid-template-rows: auto auto 1fr auto; height: 100%; }
+.dr-h { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; border-bottom: 1px solid oklch(.86 .02 70); }
+.dr-h h3 { margin: 0; font: 500 1.3rem 'Fraunces', serif; }
+.ship { padding: 14px 20px; font-size: .86rem; display: grid; gap: 8px; }
+.ship .track { height: 6px; border-radius: 3px; background: oklch(.9 .02 70); overflow: hidden; }
+.ship .track i { display: block; height: 100%; width: var(--p, 0%); background: oklch(.5 .12 150); border-radius: 3px; transition: width var(--dur-moderate) var(--ease-out); }
+.lines { overflow: auto; padding: 0 20px; display: grid; gap: 12px; align-content: start; }
+.line { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: center; }
+.line .ph { width: 64px; height: 76px; border-radius: 8px; overflow: hidden; background: #fff; }
+.line small { color: oklch(.48 .02 50); display: block; }
+.qty { display: inline-flex; align-items: center; border: 1px solid oklch(.86 .02 70); border-radius: 999px; margin-top: 6px; }
+.qty button { width: 32px; height: 32px; border: 0; background: none; cursor: pointer; color: inherit; display: grid; place-items: center; }
+.qty span { min-width: 20px; text-align: center; font-variant-numeric: tabular-nums; }
+.dr-f { padding: 18px 20px; border-top: 1px solid oklch(.86 .02 70); display: grid; gap: 12px; }
+.dr-f .tot { display: flex; justify-content: space-between; font-weight: 700; font-variant-numeric: tabular-nums; }
+.empty { color: oklch(.48 .02 50); text-align: center; padding: 30px 0; }
+
+@container tpl (max-width: 760px) {
+  .s-body { grid-template-columns: 1fr; gap: 20px; padding: 16px 16px 90px; }
+  .s-top nav { display: none; }
+  .gal { grid-template-columns: 1fr; }
+  .thumbs { grid-auto-flow: column; grid-auto-columns: 56px; order: 2; overflow-x: auto; }
+  .info h2 { font-size: 1.6rem; }
+  .rev { grid-template-columns: 1fr; }
+  .reviews { padding: 0 16px 90px; }
+  .sticky-buy { display: flex; position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; gap: 12px; align-items: center; padding: 10px 16px; background: color-mix(in oklch, var(--s-bg) 88%, transparent); backdrop-filter: blur(10px); border-top: 1px solid var(--s-line); transition: translate var(--dur-base) var(--ease-out); }
+  .sticky-buy[data-hide=true] { translate: 0 110%; }
+  .sticky-buy .add { flex: 1; min-height: 48px; }
+  .sticky-buy b { font-variant-numeric: tabular-nums; }
+}
+</style>
+</head>
+<body data-page="t-shop">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Templates</p>
+    <h1>Template: e-commerce product page</h1>
+    <p class="lede">One product, a tee called Aster, sold properly. Pick a colour and size, add it, open the cart, change the quantity. Try Add without a size to see the error, and try the phone viewport for the sticky buy bar. Nothing is real and nothing is charged.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+  <section class="tech" id="template" data-short="The template">
+    <div class="wrap">
+      <div class="tpl-ctl"><div class="seg" role="radiogroup" aria-label="Viewport" id="vp"><label><input type="radio" name="vp" value="desktop" checked><span>Desktop</span></label><label><input type="radio" name="vp" value="tablet"><span>Tablet</span></label><label><input type="radio" name="vp" value="phone"><span>Phone</span></label></div></div>
+      <div class="tpl-stage"><div class="tpl-frame" id="frame" data-vp="desktop">
+        <div class="shop" id="shop">
+          <div class="s-top"><span class="s-logo">Field &amp; Thread</span><nav aria-label="Shop"><span>New</span><span>Tees</span><span>Outerwear</span><span>Journal</span></nav><button class="s-cart" type="button" id="cart-btn" aria-label="Cart, empty"><span id="cart-i"></span><span class="n" id="cart-n"></span></button></div>
+          <div class="s-body">
+            <div class="gal"><div class="thumbs" id="thumbs" role="group" aria-label="Product photos"></div><div class="hero" id="hero"></div></div>
+            <div class="info">
+              <div><h2>Aster tee</h2><p class="stars"><span class="st" aria-hidden="true">★★★★★</span><span>4.8 out of 5, 212 reviews</span></p></div>
+              <div class="price" id="price">$38.00</div>
+              <div><div class="opt-label">Colour <span id="cname">Oat</span></div><div class="swatches" id="swatches" role="radiogroup" aria-label="Colour"></div></div>
+              <div><div class="opt-label">Size <span>Fits true to size</span></div><div class="sizes" id="sizes" role="radiogroup" aria-label="Size" aria-describedby="size-err"></div><div class="size-err" id="size-err" aria-live="polite"></div></div>
+              <button class="add" type="button" id="add"><span class="lbl">Add to cart</span></button>
+              <ul class="perks" id="perks"></ul>
+              <details class="acc"><summary>Fabric and care</summary><p>Heavy 220 g cotton jersey, garment dyed, so each one is a touch different. Wash cold, dry flat.</p></details>
+              <details class="acc"><summary>Shipping and returns</summary><p>Free shipping over $75. Return within 30 days, unworn, for a full refund.</p></details>
+            </div>
+          </div>
+          <div class="reviews"><h3>What people say</h3><div class="rev" id="rev"></div></div>
+          <div class="sticky-buy" id="sticky"><div><small>Aster tee</small><br><b id="sticky-price">$38.00</b></div><button class="add" type="button" id="add2"><span class="lbl">Add to cart</span></button></div>
+        </div>
+      </div></div>
+      <dialog class="drawer" id="drawer" aria-labelledby="dr-title"><div class="dr"><div class="dr-h"><h3 id="dr-title">Your cart</h3><button class="btn quiet sm" type="button" id="dr-close" aria-label="Close cart"></button></div><div class="ship" id="ship"></div><div class="lines" id="lines"></div><div class="dr-f"><div class="tot"><span>Subtotal</span><span id="subtotal">$0.00</span></div><button class="add" type="button" id="checkout">Check out</button><p class="muted" style="margin:0;font-size:.8rem">Demo only. Check out does nothing.</p></div></div></dialog>
+    </div>
+  </section>
+  <section class="tech" id="used" data-short="Techniques used">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Inside</span><h2>Techniques in this template</h2></div>
+      <ul class="used">
+        <li><a href="layout.html">Container queries</a>: two columns become one, thumbnails become a row, and a sticky buy bar appears on a phone.</li>
+        <li><a href="transitions.html">View transition</a> between gallery photos, a plain swap under reduced motion.</li>
+        <li><a href="text-fields.html">Real radio inputs</a> under the swatches and sizes, so arrows and screen readers work.</li>
+        <li><a href="color.html">Named colours</a>: the swatch name is shown, never colour alone.</li>
+        <li><a href="text-fields.html">Inline error</a> next to the size picker, announced politely, instead of a dialog.</li>
+        <li><a href="micro.html">Button that tells the truth</a>: busy, then done, then back, at a steady width.</li>
+        <li><a href="overlays.html">Modal dialog</a> as a cart drawer, with Escape, focus trap and backdrop.</li>
+        <li><a href="patterns.html">Progress toward a goal</a>: the free-shipping bar.</li>
+        <li><a href="texture.html">Paper grain</a> behind everything, and a serif for a crafted feel.</li>
+        <li><a href="languages.html">Design language</a>: elegant, warm and quiet, carried through type, colour and motion.</li>
+        <li><a href="sound.html">Sound and haptics</a> on add to cart only, both off unless you turn them on.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  const I = C.icon;
+  document.getElementById('vp').addEventListener('change', e => { document.getElementById('frame').dataset.vp = e.target.value; });
+  document.getElementById('cart-i').innerHTML = I('bag');
+  document.getElementById('dr-close').innerHTML = I('x');
+  document.getElementById('perks').innerHTML = [['flag', 'Free shipping over $75'], ['back', '30-day returns'], ['sparkle', 'Garment dyed in small batches']].map(([i, t]) => `<li>${I(i)}${t}</li>`).join('');
+  const colours = [['Oat', '#e9dfcb'], ['Moss', '#6f7a52'], ['Clay', '#b36a4b'], ['Ink', '#2d3242']];
+  let colour = 0, view = 0, size = null;
+  const tee = (c, v) => { const dark = c === '#2d3242' || c === '#6f7a52'; const print = dark ? '#efe6d2' : '#3a2f28'; const bg = ['#f4efe6', '#ebe3d4', '#efe9df', '#e6ddcd'][v];
+    const body = `<path d="M70 70 L110 52 Q140 70 170 52 L210 70 L238 112 L210 126 L204 112 L204 236 L76 236 L76 112 L70 126 L42 112 Z" fill="${c}" stroke="oklch(0 0 0 / .18)" stroke-width="1.5"/><path d="M110 52 Q140 74 170 52" fill="none" stroke="oklch(0 0 0 / .22)" stroke-width="2"/>`;
+    if (v === 0) return `<svg viewBox="0 0 280 350" aria-hidden="true"><rect width="280" height="350" fill="${bg}"/><g transform="translate(0 30)">${body}<circle cx="140" cy="140" r="16" fill="none" stroke="${print}" stroke-width="2"/><path d="M140 118 V162 M118 140 H162 M125 125 L155 155 M155 125 L125 155" stroke="${print}" stroke-width="1.5"/></g></svg>`;
+    if (v === 1) return `<svg viewBox="0 0 280 350" aria-hidden="true"><rect width="280" height="350" fill="${bg}"/><g transform="translate(140 175) scale(2.3) translate(-140 -140)"><path d="M110 52 Q140 74 170 52 L210 70 L204 236 L76 236 L70 70 Z" fill="${c}"/><circle cx="140" cy="140" r="16" fill="none" stroke="${print}" stroke-width="2"/><path d="M140 118 V162 M118 140 H162 M125 125 L155 155 M155 125 L125 155" stroke="${print}" stroke-width="1.5"/></g></svg>`;
+    if (v === 2) return `<svg viewBox="0 0 280 350" aria-hidden="true"><rect width="280" height="350" fill="${bg}"/><g transform="translate(0 30)">${body}<path d="M118 70 Q140 84 162 70" fill="none" stroke="oklch(0 0 0 / .2)" stroke-width="2"/></g><text x="140" y="320" text-anchor="middle" font-family="Fraunces, serif" font-size="13" fill="#7a6a5c">Back</text></svg>`;
+    return `<svg viewBox="0 0 280 350" aria-hidden="true"><rect width="280" height="350" fill="${bg}"/><g transform="translate(40 120)"><rect x="0" y="40" width="200" height="120" rx="8" fill="${c}" stroke="oklch(0 0 0 / .15)"/><path d="M0 70 H200 M0 100 H200 M0 130 H200" stroke="oklch(0 0 0 / .1)"/><path d="M60 40 Q100 20 140 40" fill="none" stroke="oklch(0 0 0 / .2)" stroke-width="2"/></g><text x="140" y="320" text-anchor="middle" font-family="Fraunces, serif" font-size="13" fill="#7a6a5c">Folded</text></svg>`; };
+  const views = ['Front', 'Print detail', 'Back', 'Folded'];
+  const renderThumbs = () => { document.getElementById('thumbs').innerHTML = views.map((n, i) => `<button type="button" aria-label="${n}" aria-current="${i === view}">${tee(colours[colour][1], i)}</button>`).join(''); };
+  const renderHero = () => { const h = document.getElementById('hero'); h.innerHTML = tee(colours[colour][1], view); h.setAttribute('role', 'img'); h.setAttribute('aria-label', `Aster tee in ${colours[colour][0]}, ${views[view]}`); };
+  const swap = fn => { if (document.startViewTransition && !C.reduced()) document.startViewTransition(fn); else fn(); };
+  document.getElementById('thumbs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const i = [...b.parentElement.children].indexOf(b); if (i === view) return; swap(() => { view = i; renderHero(); renderThumbs(); }); });
+  document.getElementById('swatches').innerHTML = colours.map(([n, c], i) => `<label style="--c:${c}" title="${n}"><input type="radio" name="colour" value="${i}" aria-label="${n}" ${i === 0 ? 'checked' : ''}></label>`).join('');
+  document.getElementById('swatches').addEventListener('change', e => { swap(() => { colour = +e.target.value; document.getElementById('cname').textContent = colours[colour][0]; renderHero(); renderThumbs(); }); C.sound.play('tick'); });
+  const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL'], soldOut = ['XS', 'XXL'];
+  document.getElementById('sizes').innerHTML = sizes.map(s => `<label><input type="radio" name="size" value="${s}" ${soldOut.includes(s) ? 'disabled' : ''} aria-label="${s}${soldOut.includes(s) ? ', sold out' : ''}">${s}</label>`).join('');
+  document.getElementById('sizes').addEventListener('change', e => { size = e.target.value; document.getElementById('size-err').textContent = ''; C.sound.play('tick'); });
+  document.getElementById('rev').innerHTML = [['Holds its shape after a dozen washes. The Oat is warmer in person.', 'Rae, Portland', 5], ['Heavier than I expected, in a good way. Sized up for a looser fit.', 'Dev, Austin', 5], ['Lovely fabric. Neck is a little snug on me.', 'Sam, Leeds', 4]].map(([t, w, s]) => `<article><span class="stars"><span class="st" aria-label="${s} out of 5 stars">${'★'.repeat(s)}${'☆'.repeat(5 - s)}</span></span><p style="margin:0">${t}</p><b>${w}</b></article>`).join('');
+  renderThumbs(); renderHero();
+  /* cart */
+  const cart = []; const PRICE = 38, FREE = 75;
+  const money = n => '$' + n.toFixed(2);
+  const renderCart = () => { const n = cart.reduce((a, l) => a + l.q, 0), sub = n * PRICE; const cn = document.getElementById('cart-n'); cn.textContent = n || ''; document.getElementById('cart-btn').setAttribute('aria-label', n ? `Cart, ${n} item${n > 1 ? 's' : ''}` : 'Cart, empty');
+    document.getElementById('subtotal').textContent = money(sub);
+    const left = FREE - sub; document.getElementById('ship').innerHTML = (left > 0 ? `<span>Add <b>${money(left)}</b> more for free shipping.</span>` : `<span><b>Free shipping</b> is on this order.</span>`) + `<span class="track" role="progressbar" aria-label="Progress to free shipping" aria-valuemin="0" aria-valuemax="${FREE}" aria-valuenow="${Math.min(sub, FREE)}"><i style="--p:${Math.min(100, sub / FREE * 100)}%"></i></span>`;
+    document.getElementById('lines').innerHTML = cart.length ? cart.map((l, i) => `<div class="line"><div class="ph">${tee(colours[l.c][1], 0)}</div><div><b>Aster tee</b><small>${colours[l.c][0]}, ${l.s}</small><span class="qty"><button type="button" data-d="-1" data-i="${i}" aria-label="One fewer">${I('minus')}</button><span aria-live="polite">${l.q}</span><button type="button" data-d="1" data-i="${i}" aria-label="One more">${I('plus')}</button></span></div><b>${money(l.q * PRICE)}</b></div>`).join('') : '<p class="empty">Your cart is empty.</p>'; };
+  document.getElementById('lines').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; const l = cart[+b.dataset.i]; l.q += +b.dataset.d; if (l.q <= 0) cart.splice(+b.dataset.i, 1); renderCart(); C.sound.play('tap'); });
+  const drawer = document.getElementById('drawer');
+  document.getElementById('cart-btn').addEventListener('click', () => { renderCart(); drawer.showModal(); C.sound.play('open'); });
+  document.getElementById('dr-close').addEventListener('click', () => { drawer.close(); C.sound.play('close'); });
+  drawer.addEventListener('click', e => { if (e.target === drawer) drawer.close(); });
+  document.getElementById('checkout').addEventListener('click', () => C.say('This is a demo, so nothing happens at checkout.'));
+  const add = btn => { if (btn.dataset.state) return; if (!size) { const er = document.getElementById('size-err'); er.textContent = 'Choose a size first.'; C.sound.play('error'); C.haptic([30, 40, 30]); const s = document.getElementById('sizes'); C.animate(s, [{ translate: '0' }, { translate: '-6px' }, { translate: '5px' }, { translate: '-3px' }, { translate: '0' }], { duration: 320 }); s.querySelector('input:not(:disabled)').focus({ preventScroll: true }); return; }
+    const both = document.querySelectorAll('#add, #add2'); const lbl = b => b.querySelector('.lbl');
+    both.forEach(b => { b.dataset.state = 'busy'; b.style.minWidth = b.offsetWidth + 'px'; b.setAttribute('aria-busy', 'true'); lbl(b).innerHTML = '<span class="spin" aria-hidden="true"></span>Adding'; });
+    setTimeout(() => { const ex = cart.find(l => l.c === colour && l.s === size); ex ? ex.q++ : cart.push({ c: colour, s: size, q: 1 }); renderCart();
+      both.forEach(b => { b.dataset.state = 'done'; b.removeAttribute('aria-busy'); lbl(b).innerHTML = I('check') + 'Added'; });
+      C.sound.play('confirm'); C.haptic(12); C.say(`Added Aster tee, ${colours[colour][0]}, size ${size}, to your cart.`);
+      C.animate(document.getElementById('cart-btn'), [{ scale: 1 }, { scale: 1.25 }, { scale: 1 }], { duration: 380, easing: C.spring(.38, .4).linear });
+      setTimeout(() => both.forEach(b => { delete b.dataset.state; lbl(b).textContent = 'Add to cart'; b.style.minWidth = ''; }), 1600); }, C.reduced() ? 300 : 700); };
+  document.getElementById('add').addEventListener('click', e => add(e.currentTarget));
+  document.getElementById('add2').addEventListener('click', e => add(e.currentTarget));
+  /* hide the sticky bar while the main button is visible */
+  const st = document.getElementById('sticky');
+  new IntersectionObserver(([en]) => { st.dataset.hide = en.isIntersecting; }).observe(document.getElementById('add'));
+  renderCart();
+}
+</script>
+</body>
+</html>

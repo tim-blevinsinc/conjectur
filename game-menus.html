@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game menus and complex systems, Conjectur</title>
+<meta name="claude:search" content="Game menus and complex systems: one inventory that works with gamepad, keyboard, mouse and touch by swapping the interaction layer, button prompts that follow the last input, tabs on bumpers, compare against what's equipped, hold to sell; snapping focus versus a free cursor on a gamepad; a radial weapon wheel driven by stick angle, mouse angle or number keys; fast menu motion that never blocks input versus slow transitions; what game UI developers say.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.gm { --g-bg: oklch(.19 .02 265); --g-panel: oklch(.24 .025 265); --g-line: oklch(1 0 0 / .1); --g-fg: oklch(.95 .01 265); --g-sub: oklch(.72 .02 265); --g-acc: oklch(.82 .14 85);
+  background: radial-gradient(120% 80% at 20% 0%, oklch(.26 .04 265), var(--g-bg)); color: var(--g-fg); border-radius: var(--r3); padding: 16px; font-family: var(--f-body); display: grid; gap: 12px; position: relative; outline: none; }
+.gm:focus-visible { box-shadow: 0 0 0 3px var(--focus); }
+.gm-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.gm-tabs { display: flex; gap: 4px; align-items: center; flex: 1; }
+.gm-tab { padding: 8px 14px; border-radius: 8px; border: 0; background: transparent; color: var(--g-sub); font: 700 .9rem var(--f-display); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
+.gm-tab[aria-selected=true] { background: var(--g-panel); color: var(--g-fg); box-shadow: inset 0 -2px 0 var(--g-acc); }
+.glyph { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 6px; background: oklch(1 0 0 / .14); color: var(--g-fg); font: 700 .75rem var(--f-mono); line-height: 1; vertical-align: middle; }
+.glyph.round { border-radius: 50%; padding: 0; width: 26px; }
+.glyph.a { background: oklch(.62 .17 145); } .glyph.b { background: oklch(.58 .2 25); } .glyph.x { background: oklch(.6 .15 250); } .glyph.y { background: oklch(.78 .15 90); color: oklch(.2 .02 90); }
+.ps .glyph.a, .ps .glyph.b, .ps .glyph.x, .ps .glyph.y { background: oklch(1 0 0 / .14); color: var(--g-fg); }
+.gm-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 260px); gap: 12px; }
+@container (max-width: 560px) { .gm-main { grid-template-columns: 1fr; } }
+.gm-wrap { container-type: inline-size; }
+.gm-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; align-content: start; }
+.slot { aspect-ratio: 1; border-radius: 10px; border: 2px solid var(--g-line); background: var(--g-panel); display: grid; place-items: center; position: relative; cursor: pointer; color: var(--g-fg); padding: 0; transition: border-color var(--dur-micro) ease, background-color var(--dur-micro) ease, scale var(--dur-micro) var(--ease-out); }
+.slot .i { width: 46%; height: 46%; --i-stroke: 1.75; }
+.slot[data-r="2"] { background: color-mix(in oklch, oklch(.6 .15 250) 22%, var(--g-panel)); }
+.slot[data-r="3"] { background: color-mix(in oklch, oklch(.62 .2 300) 24%, var(--g-panel)); }
+.slot[data-r="4"] { background: color-mix(in oklch, oklch(.8 .15 80) 24%, var(--g-panel)); }
+.slot .eq { position: absolute; top: 4px; left: 5px; font: 700 .6rem var(--f-mono); color: var(--g-acc); }
+.slot .qty { position: absolute; bottom: 3px; right: 6px; font: 700 .7rem var(--f-mono); }
+.slot.cur { border-color: var(--g-acc); background-color: color-mix(in oklch, var(--g-acc) 16%, var(--g-panel)); scale: 1.06; z-index: 1; }
+.slot.empty { cursor: default; opacity: .4; }
+.gm-detail { background: var(--g-panel); border-radius: 12px; padding: 14px; display: grid; gap: 8px; align-content: start; min-height: 260px; }
+.gm-detail h4 { margin: 0; font: 800 1.15rem var(--f-display); }
+.gm-detail .rar { font-size: .78rem; color: var(--g-sub); text-transform: uppercase; letter-spacing: .08em; }
+.stats { display: grid; gap: 4px; font-size: .88rem; margin: 0; }
+.stats div { display: flex; justify-content: space-between; gap: 8px; }
+.stats dd { margin: 0; font: 600 .88rem var(--f-mono); }
+.up { color: oklch(.8 .15 150); } .dn { color: oklch(.72 .17 25); }
+.gm-detail .desc { font-size: .85rem; color: var(--g-sub); margin: 0; }
+.gm-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+.gm-acts button { min-height: 40px; border-radius: 8px; border: 1px solid var(--g-line); background: oklch(1 0 0 / .06); color: var(--g-fg); font: 600 .85rem var(--f-body); padding: 0 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.gm-acts button:hover { background: oklch(1 0 0 / .12); }
+.gm-prompts { display: flex; gap: 16px; flex-wrap: wrap; justify-content: flex-end; font-size: .85rem; color: var(--g-sub); min-height: 28px; align-items: center; }
+.gm-prompts span { display: inline-flex; gap: 6px; align-items: center; }
+.hold-ring { width: 26px; height: 26px; }
+.hold-ring circle { fill: none; stroke-width: 3; }
+.hold-ring .bg { stroke: oklch(1 0 0 / .15); } .hold-ring .fg { stroke: var(--g-acc); stroke-dasharray: 69.1; stroke-dashoffset: 69.1; transform: rotate(-90deg); transform-origin: center; }
+.gm-gold { font: 700 .9rem var(--f-mono); color: var(--g-acc); display: inline-flex; gap: 4px; align-items: center; }
+.ctx { position: absolute; min-width: 140px; background: oklch(.3 .03 265); border-radius: 10px; padding: 4px; box-shadow: 0 12px 30px oklch(0 0 0 / .4); z-index: 5; display: grid; }
+.ctx button { text-align: left; background: none; border: 0; color: var(--g-fg); padding: 8px 10px; border-radius: 6px; font: inherit; font-size: .88rem; cursor: pointer; }
+.ctx button:hover, .ctx button:focus-visible { background: oklch(1 0 0 / .1); outline: none; }
+.tip { position: absolute; pointer-events: none; background: oklch(.12 .02 265); border: 1px solid var(--g-line); padding: 6px 10px; border-radius: 8px; font-size: .8rem; z-index: 4; white-space: nowrap; }
+.mode-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+.detected { font-size: .85rem; color: var(--muted); }
+
+.cursor-stage { position: relative; height: 220px; border-radius: var(--r3); background: oklch(.19 .02 265); overflow: hidden; outline: none; }
+.cursor-stage:focus-visible { box-shadow: 0 0 0 3px var(--focus); }
+.cursor-stage .cb { position: absolute; width: 80px; height: 36px; border-radius: 8px; background: oklch(.27 .025 265); color: oklch(.9 .01 265); display: grid; place-items: center; font: 600 .78rem var(--f-body); border: 2px solid transparent; }
+.cursor-stage .cb.hot { border-color: oklch(.82 .14 85); }
+.vcur { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 2px oklch(0 0 0 / .4); pointer-events: none; }
+.cursor-stage .hint { position: absolute; bottom: 8px; left: 10px; font-size: .75rem; color: oklch(.7 .02 265); }
+
+.wheel-wrap { display: grid; place-items: center; padding: 10px; border-radius: var(--r3); background: oklch(.19 .02 265); touch-action: none; }
+.wheel { width: min(100%, 320px); aspect-ratio: 1; }
+.wheel .sl { fill: oklch(.27 .025 265 / .92); stroke: oklch(.19 .02 265); stroke-width: 3; transition: fill var(--dur-micro) ease; cursor: pointer; }
+.wheel .sl.on { fill: oklch(.82 .14 85 / .9); }
+.wheel .lab { fill: oklch(.92 .01 265); font: 700 9px var(--f-body); text-anchor: middle; pointer-events: none; }
+.wheel .sl.on + g .lab { fill: oklch(.2 .02 85); }
+.wheel .ic { color: oklch(.92 .01 265); pointer-events: none; }
+.wheel .hub { fill: oklch(.15 .02 265); }
+.wheel .needle { stroke: oklch(.82 .14 85); stroke-width: 3; stroke-linecap: round; }
+.wheel .htxt { fill: oklch(.92 .01 265); font: 800 11px var(--f-display); text-anchor: middle; }
+.wheel .hsub { fill: oklch(.7 .02 265); font: 600 7px var(--f-body); text-anchor: middle; }
+
+.speed-demo { display: grid; gap: 10px; }
+.sp-panel { position: relative; height: 120px; overflow: hidden; border-radius: 12px; background: oklch(.19 .02 265); }
+.sp-page { position: absolute; inset: 0; display: grid; place-items: center; color: oklch(.95 .01 265); font: 800 1.5rem var(--f-display); text-transform: uppercase; letter-spacing: .05em; }
+.sp-tabs { display: flex; gap: 4px; }
+.sp-tabs span { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
+.sp-tabs span.on { background: var(--accent); }
+.sp-log { font: .8rem var(--f-mono); color: var(--muted); margin: 0; min-height: 1.3em; }
+
+.quotes { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.quote { padding: 16px; border-radius: var(--r3); background: var(--surface); border: 1px solid var(--line); display: grid; gap: 8px; align-content: start; }
+.quote p { margin: 0; }
+.quote cite { font-style: normal; font-size: .85rem; color: var(--muted); }
+</style>
+</head>
+<body data-page="game-menus">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Beyond the browser</p>
+    <h1>Game menus and complex systems</h1>
+    <p class="lede">Inventories, skill trees and loadouts are the densest interfaces most people ever use, and players drive them with a gamepad from a couch, a mouse at a desk, or a thumb on a bus. The trick game teams have learned: keep one layout and swap the interaction layer underneath it.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+
+  <section class="tech" id="inventory" data-short="One inventory, every input">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Input layers</span><h2>One inventory, four ways to drive it</h2><p>Click the inventory, then use whatever you have: a controller, the keyboard, a mouse or touch. The prompts change to match the last thing you touched. You can also force a mode.</p></div>
+      <div class="mode-row"><div class="seg" role="radiogroup" aria-label="Input mode" id="modes"><label><input type="radio" name="mode" value="auto" checked><span>Follow my input</span></label><label><input type="radio" name="mode" value="pad"><span>Gamepad</span></label><label><input type="radio" name="mode" value="kb"><span>Keyboard</span></label><label><input type="radio" name="mode" value="mouse"><span>Mouse</span></label><label><input type="radio" name="mode" value="touch"><span>Touch</span></label></div><span class="detected" id="detected" aria-live="polite">Last input: none yet</span></div>
+      <div class="gm-wrap" style="margin-top:12px"><div class="gm" id="gm" tabindex="0" role="application" aria-roledescription="inventory" aria-label="Inventory. Arrow keys move, Q and E change tabs, Enter equips, hold X to sell, C compares.">
+        <div class="gm-top"><div class="gm-tabs" role="tablist" id="gtabs"></div><span class="gm-gold" id="gold"></span></div>
+        <div class="gm-main"><div class="gm-grid" id="ggrid"></div><div class="gm-detail" id="gdet" aria-live="polite"></div></div>
+        <div class="gm-prompts" id="gprompts"></div>
+      </div></div>
+      <div class="tech-body" style="margin-top:16px">
+        <script type="text/plain" data-lang="js" data-title="Track the last input; swap prompts, not layout">let mode = 'kb';
+const set = m => { if (m !== mode) { mode = m; renderPrompts(); } };
+addEventListener('keydown', () => set('kb'));
+addEventListener('pointerdown', e => set(e.pointerType === 'touch' ? 'touch' : 'mouse'));
+addEventListener('pointermove', e => e.pointerType === 'mouse' && set('mouse'));
+function pollPads() {
+  for (const p of navigator.getGamepads()) {
+    if (!p) continue;
+    const moved = p.buttons.some(b => b.pressed) || p.axes.some(a => Math.abs(a) > 0.5);
+    if (moved) set(/054c|dualsense|wireless controller/i.test(p.id) ? 'ps' : 'pad');
+  }
+  requestAnimationFrame(pollPads);
+}</script>
+        <div class="why"><h3>Why</h3><ul>
+          <li><b>One layout, swapped interaction layer</b>: David Sinclair's "secretly console first" approach. Design density and text size for the farthest screen and the controller, then on PC add hover, right-click and clickable buttons instead of showing button prompts.</li>
+          <li><b>Prompts follow the last input</b>, instantly and without a setting. Players who put the controller down to use the mouse shouldn't see "A" anymore.</li>
+          <li><b>Tabs on bumpers</b> (LB and RB, Q and E) so the stick never has to travel to the top of the screen.</li>
+          <li><b>Compare against what's equipped</b>, with arrows and signs, not colour alone.</li>
+          <li><b>Hold to sell</b> on anything rare: one accidental press can't lose it. See below for timing.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="cursor" data-short="Focus vs free cursor">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Gamepad</span><h2>Snap focus, or a free cursor?</h2><p>Focus each stage, then steer with arrow keys or a controller's left stick.</p></div>
+      <div class="options">
+        <figure class="opt"><figcaption><span class="letter">A</span>Focus snaps between items</figcaption><div class="cursor-stage" id="cs-a" tabindex="0" aria-label="Snapping focus demo"></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Free cursor, slows over buttons</figcaption><div class="cursor-stage" id="cs-b" tabindex="0" aria-label="Free cursor demo"></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul>
+          <li><b>A</b> for lists, grids, settings and most menus: every press lands on something, and it's fast. It needs clear neighbours, so set explicit navigation where the automatic choice is wrong (Unity and Unreal both let you override it).</li>
+          <li><b>B</b> for scattered layouts with no clear grid, like maps, galaxy views and some loot screens; a few console games use it for whole menus. Add slowdown ("magnetism") over buttons or it feels slippery.</li>
+          <li>Never mix them on one screen.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Snapping focus in menus; a free cursor only on spatial screens like maps, always with magnetism.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="wheel" data-short="Radial wheel">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Gamepad · Mouse · Keys</span><h2>A radial wheel for fast choices</h2><p>Point with the mouse or a finger, tilt the left stick, or press 1 to 8 while the wheel is focused. Click, press A, or Enter to equip.</p></div>
+      <div class="tech-body">
+        <div class="wheel-wrap" id="wheel-wrap" tabindex="0" aria-label="Weapon wheel. Number keys 1 to 8 pick a slot, Enter equips."><svg class="wheel" id="wheelsvg" viewBox="-110 -110 220 220" role="img" aria-label="Weapon wheel with eight slots"></svg></div>
+        <div class="why"><h3>Why</h3><ul>
+          <li><b>Direction, not distance</b>: a stick tilt picks a slice in one motion, which is why pie menus beat lists for small sets (studied since the 1980s).</li>
+          <li>Four or eight slices map to the stick's natural directions; more and players miss.</li>
+          <li>A centre deadzone means "no change", so letting go of the stick doesn't pick by accident.</li>
+          <li>Many action games slow time while the wheel is open; it also works as an accessibility setting.</li>
+          <li>The slice lights up and ticks on each change; the needle shows exactly where the stick points.</li></ul></div>
+      </div>
+      <script type="text/plain" data-lang="js" data-title="Stick angle to slice">function slice(x, y, n = 8, deadzone = 0.35) {
+  if (Math.hypot(x, y) < deadzone) return -1;                   // centre: keep current
+  const a = (Math.atan2(y, x) * 180 / Math.PI + 90 + 360) % 360; // 0° = up
+  return Math.round(a / (360 / n)) % n;
+}</script>
+    </div>
+  </section>
+
+  <section class="tech compare" id="speed" data-short="Menu motion speed">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Motion</span><h2>Menu motion has to keep up with the thumb</h2><p>Press "Tap RB five times" in each. A player flicking through tabs presses faster than a slow transition can finish.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>450ms slide, each one waits its turn</figcaption><div class="speed-demo" data-sp="slow"><div class="sp-panel"></div><div class="sp-tabs"></div><div class="row"><button class="btn sm" type="button" data-burst>Tap RB five times</button><button class="btn sm quiet" type="button" data-one>Once</button></div><p class="sp-log"></p></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>120ms, a new press interrupts</figcaption><div class="speed-demo" data-sp="fast"><div class="sp-panel"></div><div class="sp-tabs"></div><div class="row"><button class="btn sm" type="button" data-burst>Tap RB five times</button><button class="btn sm quiet" type="button" data-one>Once</button></div><p class="sp-log"></p></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul>
+          <li><b>B</b> for every menu you navigate: 100 to 150ms between tabs and pages, panels opening in 250ms or less, and every animation interruptible. Input is never ignored or queued behind motion.</li>
+          <li><b>A</b>'s longer moves belong to one-off moments the player waits for anyway: a level-up screen, a chapter title.</li>
+          <li>Direction matters more than duration: content slides the way the bumper points, so the menu has a spatial order.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Menu motion 100 to 150ms, direction-aware, interruptible, and it never delays the next input.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="devs" data-short="What developers say">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Research</span><h2>What game UI developers say</h2><p>Paraphrased from talks and interviews; follow the links for the full pieces.</p></div>
+      <div class="quotes">
+        <div class="quote"><p><b>Design for the farthest player first.</b> Set density and text size for the couch and the controller, then add mouse comforts on PC. One layout, two interaction layers.</p><cite>David Sinclair, <a href="https://www.gamedeveloper.com/design/secretly-console-first-a-better-approach-to-multi-platform-game-ui-design">"Secretly console first"</a>, Game Developer, 2018</cite></div>
+        <div class="quote"><p><b>Show one message at a time, and teach menus in one or two steps.</b> Players read from across a room, so God of War Ragnarök added text scaling up to extra-extra-large with layouts that reflow around it.</p><cite>Zach Bohn, interviewed by 80.lv, 2023</cite></div>
+        <div class="quote"><p><b>Small motion can be lazy.</b> Move a value a fraction of the way to its target every frame (<code>pos += (target - pos) * 0.3</code>); it eases out by itself and retargets for free.</p><cite>Gregory Lobanov on Beastieball's interface, Game Developer, 2024</cite></div>
+        <div class="quote"><p><b>Know the genre's conventions before you break them.</b> Minimal menus suit immersive action and frustrate information-heavy RPGs; mobile needs larger icons and text.</p><cite>Leanne Bayley, Atomhawk, Develop:Brighton 2023</cite></div>
+        <div class="quote"><p><b>Stylish menus are slow to build and hard to read at first.</b> Persona 5's look was adjusted until it read clearly. Style has to survive a legibility pass.</p><cite>Katsura Hashino, GamesRadar+, 2024</cite></div>
+        <div class="quote"><p><b>Every screen must be fully navigable with a controller, with a visible focus that is never lost</b>, and remapping should be possible.</p><cite><a href="https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/112">Xbox Accessibility Guidelines 112</a></cite></div>
+      </div>
+      <script type="text/plain" data-lang="js" data-title="The lazy tween, frame-rate independent">// Lobanov's per-frame version: pos += (target - pos) * 0.3
+// The same feel at any frame rate:
+function follow(pos, target, dtSeconds, k = 0.3, fps = 60) {
+  return target + (pos - target) * Math.pow(1 - k, dtSeconds * fps);
+}</script>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  const I = C.icon;
+  /* ---------------- inventory ---------------- */
+  const TABS = ['Gear', 'Consumables', 'Materials'];
+  const R = ['', 'Common', 'Uncommon', 'Rare', 'Legendary'];
+  const items = {
+    Gear: [['sword', 'Iron sword', 1, { Attack: 12, Speed: 8, Weight: 6 }, 'Reliable, heavy, a little dull.', 40], ['sword', 'Ember blade', 3, { Attack: 19, Speed: 9, Weight: 5 }, 'Leaves sparks in the air.', 320], ['shieldp', 'Oak shield', 1, { Defence: 10, Speed: -2, Weight: 7 }, 'Smells of the forest.', 30], ['shieldp', 'Tide guard', 2, { Defence: 15, Speed: -1, Weight: 6 }, 'Always slightly damp.', 140], ['bolt', 'Storm bow', 4, { Attack: 24, Speed: 12, Weight: 3 }, 'Hums before a storm.', 900], ['sword', 'Rusty dagger', 1, { Attack: 6, Speed: 14, Weight: 2 }, 'Better than nothing.', 8], ['gem', 'Focus ring', 2, { Magic: 9, Speed: 2, Weight: 0 }, 'Quiets the mind.', 210]],
+    Consumables: [['potion', 'Health potion', 1, { Heal: 50 }, 'Tastes of cherries.', 15, 6], ['potion', 'Mana draught', 2, { Magic: 40 }, 'Fizzy.', 35, 3], ['sparkle', 'Phoenix feather', 4, { Revive: 1 }, 'Warm to the touch.', 1200, 1], ['coin', 'Lucky coin', 2, { Luck: 5 }, 'Always lands heads.', 60, 2]],
+    Materials: [['gem', 'Raw ruby', 3, { Value: 200 }, 'Uncut.', 200, 4], ['coin', 'Copper ore', 1, { Value: 4 }, 'Heavy, common.', 4, 23], ['sparkle', 'Star dust', 3, { Value: 150 }, 'Glitters in the dark.', 150, 2], ['bolt', 'Spark core', 2, { Value: 80 }, 'Crackles.', 80, 5]]
+  };
+  const equipped = { Gear: 0 };
+  let tab = 0, cur = 0, gold = 120, compare = true;
+  const gm = document.getElementById('gm'), grid = document.getElementById('ggrid'), det = document.getElementById('gdet'), tabsEl = document.getElementById('gtabs'), prompts = document.getElementById('gprompts');
+  const COLS = 5, SLOTS = 15;
+  let mode = 'kb', forced = 'auto', padKind = 'xbox';
+  const eff = () => forced === 'auto' ? mode : forced;
+  const G = {
+    xbox: { a: '<span class="glyph round a">A</span>', b: '<span class="glyph round b">B</span>', x: '<span class="glyph round x">X</span>', y: '<span class="glyph round y">Y</span>', lb: '<span class="glyph">LB</span>', rb: '<span class="glyph">RB</span>' },
+    ps: { a: '<span class="glyph round a">✕</span>', b: '<span class="glyph round b">○</span>', x: '<span class="glyph round x">□</span>', y: '<span class="glyph round y">△</span>', lb: '<span class="glyph">L1</span>', rb: '<span class="glyph">R1</span>' },
+    kb: { a: '<span class="glyph">Enter</span>', b: '<span class="glyph">Esc</span>', x: '<span class="glyph">X</span>', y: '<span class="glyph">C</span>', lb: '<span class="glyph">Q</span>', rb: '<span class="glyph">E</span>' }
+  };
+  const ring = '<svg class="hold-ring" viewBox="0 0 26 26" aria-hidden="true"><circle class="bg" cx="13" cy="13" r="11"/><circle class="fg" cx="13" cy="13" r="11"/></svg>';
+  const list = () => items[TABS[tab]];
+  const renderTabs = () => {
+    const m = eff(), g = m === 'pad' ? G[padKind] : G.kb, showGlyph = m === 'pad' || m === 'kb';
+    tabsEl.innerHTML = (showGlyph ? g.lb : '') + TABS.map((t, i) => `<button class="gm-tab" role="tab" type="button" aria-selected="${i === tab}" tabindex="-1" data-t="${i}">${t}</button>`).join('') + (showGlyph ? g.rb : '');
+  };
+  const renderGrid = () => {
+    const L = list(); grid.innerHTML = Array.from({ length: SLOTS }, (_, i) => { const it = L[i]; if (!it) return `<div class="slot empty" aria-hidden="true"></div>`; return `<button class="slot${i === cur ? ' cur' : ''}" type="button" tabindex="-1" data-i="${i}" data-r="${it[2]}" aria-label="${it[1]}, ${R[it[2]]}${equipped[TABS[tab]] === i ? ', equipped' : ''}">${I(it[0])}${equipped[TABS[tab]] === i ? '<span class="eq">E</span>' : ''}${it[6] ? `<span class="qty">${it[6]}</span>` : ''}</button>`; }).join('');
+  };
+  const renderDetail = () => {
+    const it = list()[cur]; if (!it) { det.innerHTML = '<p class="desc">Empty slot</p>'; return; }
+    const eqI = equipped[TABS[tab]], eq = eqI != null ? list()[eqI] : null;
+    const rows = Object.entries(it[3]).map(([k, v]) => { let d = ''; if (compare && eq && eq !== it && k in eq[3]) { const diff = v - eq[3][k]; const good = k === 'Weight' ? diff < 0 : diff > 0; if (diff) d = ` <span class="${good ? 'up' : 'dn'}">${good ? '▲' : '▼'} ${diff > 0 ? '+' : ''}${diff}</span>`; } return `<div><dt>${k}</dt><dd>${v}${d}</dd></div>`; }).join('');
+    const m = eff(), touchy = m === 'mouse' || m === 'touch';
+    det.innerHTML = `<span class="rar">${R[it[2]]}</span><h4>${it[1]}</h4><dl class="stats">${rows}</dl><p class="desc">${it[4]}</p><p class="desc">Sells for <b>${it[5]}</b> gold${compare && eq && eq !== it ? ', compared with your ' + eq[1] : ''}</p>${touchy ? `<div class="gm-acts">${TABS[tab] === 'Gear' ? `<button type="button" data-act="equip">${I('check')}Equip</button>` : `<button type="button" data-act="equip">${I('check')}Use</button>`}<button type="button" data-act="sell" aria-label="Sell, press and hold">${ring}Hold to sell</button></div>` : ''}`;
+  };
+  const renderPrompts = () => {
+    const m = eff(), g = m === 'pad' ? G[padKind] : G.kb;
+    gm.classList.toggle('ps', m === 'pad' && padKind === 'ps');
+    if (m === 'mouse') prompts.innerHTML = '<span>Hover to inspect</span><span>Click to equip</span><span>Right-click for more</span>';
+    else if (m === 'touch') prompts.innerHTML = '<span>Tap to inspect, tap again to equip</span>';
+    else prompts.innerHTML = `<span>${g.a} ${TABS[tab] === 'Gear' ? 'Equip' : 'Use'}</span><span>${g.x}${ring} Hold to sell</span><span>${g.y} Compare ${compare ? 'on' : 'off'}</span><span>${g.b} Back</span>`;
+    document.getElementById('gold').innerHTML = I('coin') + gold;
+  };
+  const renderAll = () => { renderTabs(); renderGrid(); renderDetail(); renderPrompts(); };
+  const move = (dx, dy) => { const L = list(); let n = cur + dx + dy * COLS; const col = cur % COLS + dx; if (col < 0 || col >= COLS || n < 0 || n >= L.length) { C.sound.play('tick', { vol: .4 }); return; } cur = n; renderGrid(); renderDetail(); C.sound.play('tick'); };
+  let tabAnim;
+  const switchTab = d => { tab = (tab + d + TABS.length) % TABS.length; cur = 0; renderAll(); C.sound.play('whoosh', { vol: .5 }); C.haptic(8);
+    tabAnim?.cancel(); tabAnim = C.animate(grid, [{ opacity: 0, translate: `${d * 24}px 0` }, { opacity: 1, translate: '0 0' }], { duration: 130, easing: 'cubic-bezier(.2,.8,.2,1)' }); };
+  const act = () => { const it = list()[cur]; if (!it) return; if (TABS[tab] === 'Gear') { if (equipped.Gear === cur) { C.sound.play('error'); C.say('Already equipped'); return; } equipped.Gear = cur; C.sound.play('confirm'); C.haptic(15); C.say(it[1] + ' equipped'); renderGrid(); renderDetail(); const s = grid.querySelector('.slot.cur'); s && C.animate(s, [{ scale: 1.2 }, { scale: 1.06 }], { duration: C.spring(0.3, 0.4).settle, easing: C.spring(0.3, 0.4).linear }); } else { if (it[6] > 0) { it[6]--; C.sound.play('select'); C.say('Used ' + it[1]); if (!it[6]) list().splice(cur, 1), cur = Math.max(0, cur - 1); renderGrid(); renderDetail(); } } };
+  /* hold to sell: 800ms, legendary needs the full hold; releasing early cancels */
+  let hold = null;
+  const holdStart = () => { const it = list()[cur]; if (!it || hold) return; if (TABS[tab] === 'Gear' && equipped.Gear === cur) { C.sound.play('error'); C.say('Unequip it before selling'); return; }
+    const rings = gm.querySelectorAll('.hold-ring .fg'), dur = 800 * C.t(); const t0 = performance.now(); C.sound.play('open', { vol: .5 });
+    const step = now => { const p = Math.min(1, (now - t0) / dur); rings.forEach(r => r.style.strokeDashoffset = 69.1 * (1 - p)); if (p >= 1) { holdEnd(true); return; } hold.raf = requestAnimationFrame(step); };
+    hold = { raf: requestAnimationFrame(step) }; };
+  const holdEnd = done => { if (!hold) return; cancelAnimationFrame(hold.raf); hold = null; gm.querySelectorAll('.hold-ring .fg').forEach(r => r.style.strokeDashoffset = 69.1);
+    if (done) { const it = list()[cur]; gold += it[5]; list().splice(cur, 1); if (equipped.Gear != null && TABS[tab] === 'Gear' && equipped.Gear > cur) equipped.Gear--; cur = Math.min(cur, list().length - 1); cur = Math.max(cur, 0); C.sound.play('reward'); C.haptic([10, 30, 20]); C.say(`Sold ${it[1]} for ${it[5]} gold`); renderAll(); C.replay(document.getElementById('gold'), 'flash'); } else C.sound.play('close', { vol: .5 }); };
+  const setMode = (m, kind) => { if (kind) padKind = kind; if (m !== mode || kind) { mode = m; document.getElementById('detected').textContent = 'Last input: ' + ({ pad: padKind === 'ps' ? 'PlayStation controller' : 'controller', kb: 'keyboard', mouse: 'mouse', touch: 'touch' }[m]); if (forced === 'auto') { renderTabs(); renderDetail(); renderPrompts(); } } };
+  document.getElementById('modes').addEventListener('change', e => { forced = e.target.value; renderAll(); });
+  gm.addEventListener('keydown', e => { setMode('kb');
+    const k = e.key; const map = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    if (map[k]) { e.preventDefault(); move(...map[k]); }
+    else if (k === 'q' || k === 'Q') switchTab(-1); else if (k === 'e' || k === 'E') switchTab(1);
+    else if (k === 'Enter' || k === ' ') { e.preventDefault(); act(); }
+    else if ((k === 'x' || k === 'X') && !e.repeat) holdStart();
+    else if (k === 'c' || k === 'C') { compare = !compare; renderDetail(); renderPrompts(); C.sound.play('tap'); }
+    else if (k === 'Escape') { closeCtx(); C.sound.play('back'); C.say('Back'); } });
+  gm.addEventListener('keyup', e => { if (e.key === 'x' || e.key === 'X') holdEnd(false); });
+  gm.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { setMode('mouse'); const s = e.target.closest('.slot[data-i]'); if (s && +s.dataset.i !== cur) { cur = +s.dataset.i; grid.querySelectorAll('.slot').forEach(x => x.classList.toggle('cur', x === s)); renderDetail(); C.sound.play('tick', { vol: .35 }); } } });
+  gm.addEventListener('pointerdown', e => { setMode(e.pointerType === 'touch' ? 'touch' : e.pointerType === 'pen' ? 'touch' : 'mouse'); if (e.target.closest('[data-act=sell]')) { e.preventDefault(); holdStart(); } });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => gm.addEventListener(t, () => hold && holdEnd(false)));
+  gm.addEventListener('click', e => { const t = e.target.closest('[data-t]'); if (t) { const d = +t.dataset.t - tab; if (d) switchTab(d); return; }
+    const s = e.target.closest('.slot[data-i]'); if (s) { const i = +s.dataset.i; if (eff() === 'touch' && i !== cur) { cur = i; renderGrid(); renderDetail(); C.sound.play('tick'); return; } cur = i; act(); return; }
+    if (e.target.closest('[data-act=equip]')) act(); });
+  /* right-click menu */
+  let ctx = null; const closeCtx = () => { ctx?.remove(); ctx = null; };
+  gm.addEventListener('contextmenu', e => { const s = e.target.closest('.slot[data-i]'); if (!s) return; e.preventDefault(); closeCtx(); cur = +s.dataset.i; renderGrid(); renderDetail();
+    const r = gm.getBoundingClientRect(); ctx = document.createElement('div'); ctx.className = 'ctx'; ctx.setAttribute('role', 'menu');
+    ctx.innerHTML = `<button role="menuitem" type="button" data-c="eq">${TABS[tab] === 'Gear' ? 'Equip' : 'Use'}</button><button role="menuitem" type="button" data-c="cmp">Compare ${compare ? 'off' : 'on'}</button><button role="menuitem" type="button" data-c="sell">Sell for ${list()[cur][5]} gold</button>`;
+    ctx.style.left = Math.min(e.clientX - r.left, r.width - 150) + 'px'; ctx.style.top = (e.clientY - r.top) + 'px'; gm.appendChild(ctx); ctx.querySelector('button').focus(); C.sound.play('open', { vol: .5 });
+    ctx.addEventListener('click', ev => { const c = ev.target.dataset.c; closeCtx(); gm.focus(); if (c === 'eq') act(); else if (c === 'cmp') { compare = !compare; renderDetail(); } else if (c === 'sell') { if (list()[cur][2] >= 3) C.say('Rare items need a hold: use Hold to sell'); else { hold = { raf: 0 }; holdEnd(true); } } });
+    ctx.addEventListener('keydown', ev => { if (ev.key === 'Escape') { ev.stopPropagation(); closeCtx(); gm.focus(); } if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); ev.stopPropagation(); const b = [...ctx.querySelectorAll('button')]; const i = b.indexOf(document.activeElement); b[(i + (ev.key === 'ArrowDown' ? 1 : -1) + b.length) % b.length].focus(); } }); });
+  document.addEventListener('pointerdown', e => { if (ctx && !ctx.contains(e.target)) closeCtx(); });
+  renderAll();
+
+  /* ---------------- gamepad polling for all demos ---------------- */
+  const prev = {}; let rep = {};
+  const edge = (pi, b, on) => { const key = pi + ':' + b; const was = prev[key]; prev[key] = on; return on && !was; };
+  const repeat = (pi, dir, on, now) => { const key = pi + ':' + dir; if (!on) { delete rep[key]; return false; } if (!rep[key]) { rep[key] = now + 380; return true; } if (now >= rep[key]) { rep[key] = now + 110; return true; } return false; };
+  let target = 'gm';
+  [['gm', gm], ['cs-a', null], ['cs-b', null], ['wheel', null]].forEach(([id]) => { const el = id === 'wheel' ? document.getElementById('wheel-wrap') : document.getElementById(id); el.addEventListener('focus', () => target = id); el.addEventListener('pointerenter', () => target = id); });
+  const poll = now => {
+    for (const p of (navigator.getGamepads ? navigator.getGamepads() : [])) {
+      if (!p || p.mapping !== 'standard') continue;
+      const bt = i => !!(p.buttons[i] && p.buttons[i].pressed), ax = p.axes;
+      const any = p.buttons.some(b => b.pressed) || ax.some(a => Math.abs(a) > .5);
+      if (any) setMode('pad', /054c|dualsense|dualshock|wireless controller/i.test(p.id) ? 'ps' : 'xbox');
+      const L = bt(14) || ax[0] < -.5, Rr = bt(15) || ax[0] > .5, U = bt(12) || ax[1] < -.5, D = bt(13) || ax[1] > .5;
+      if (target === 'gm') {
+        if (repeat(p.index, 'l', L, now)) move(-1, 0); if (repeat(p.index, 'r', Rr, now)) move(1, 0); if (repeat(p.index, 'u', U, now)) move(0, -1); if (repeat(p.index, 'd', D, now)) move(0, 1);
+        if (edge(p.index, 4, bt(4))) switchTab(-1); if (edge(p.index, 5, bt(5))) switchTab(1);
+        if (edge(p.index, 0, bt(0))) act(); if (edge(p.index, 3, bt(3))) { compare = !compare; renderDetail(); renderPrompts(); }
+        if (edge(p.index, 1, bt(1))) { C.sound.play('back'); }
+        const xb = bt(2); if (xb && !prev[p.index + ':x2']) holdStart(); if (!xb && prev[p.index + ':x2']) holdEnd(false); prev[p.index + ':x2'] = xb;
+      } else if (target === 'cs-a') { if (repeat(p.index, 'l', L, now)) snap(-1, 0); if (repeat(p.index, 'r', Rr, now)) snap(1, 0); if (repeat(p.index, 'u', U, now)) snap(0, -1); if (repeat(p.index, 'd', D, now)) snap(0, 1); }
+      else if (target === 'cs-b') { stick.x = Math.abs(ax[0]) > .15 ? ax[0] : 0; stick.y = Math.abs(ax[1]) > .15 ? ax[1] : 0; }
+      else if (target === 'wheel') { const s = sliceOf(ax[0], ax[1]); if (s >= 0) pick(s); if (edge(p.index, 0, bt(0))) equipW(); }
+    }
+    requestAnimationFrame(poll);
+  };
+  let polling = false; addEventListener('gamepadconnected', () => { if (!polling) { polling = true; requestAnimationFrame(poll); } });
+
+  /* ---------------- snap focus vs free cursor ---------------- */
+  const btns = [['Play', 20, 20], ['Loadout', 130, 30], ['Map', 250, 14], ['Journal', 40, 96], ['Crafting', 175, 110], ['Store', 300, 86], ['Friends', 70, 164], ['Options', 230, 166]];
+  const buildStage = id => { const st = document.getElementById(id); st.innerHTML = btns.map(([n, x, y], i) => `<div class="cb" data-b="${i}" style="left:${x}px;top:${y}px">${n}</div>`).join('') + (id === 'cs-b' ? '<span class="vcur"></span>' : '') + `<span class="hint">${id === 'cs-a' ? 'Arrows jump to the nearest item in that direction' : 'Arrows push the cursor; it slows over buttons'}</span>`; return st; };
+  const sa = buildStage('cs-a'), sb = buildStage('cs-b');
+  let sel = 0; const centers = () => [...sa.querySelectorAll('.cb')].map(b => [b.offsetLeft + b.offsetWidth / 2, b.offsetTop + b.offsetHeight / 2]);
+  const markA = () => sa.querySelectorAll('.cb').forEach((b, i) => b.classList.toggle('hot', i === sel));
+  const snap = (dx, dy) => { const cs = centers(), [x0, y0] = cs[sel]; let best = -1, bd = 1e9; cs.forEach(([x, y], i) => { if (i === sel) return; const vx = x - x0, vy = y - y0; const along = vx * dx + vy * dy; if (along <= 0) return; const across = Math.abs(vx * dy - vy * dx); const d = along + across * 2; if (d < bd) { bd = d; best = i; } }); if (best >= 0) { sel = best; markA(); C.sound.play('tick'); } else C.sound.play('tick', { vol: .3 }); };
+  markA();
+  sa.addEventListener('keydown', e => { const m = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (m) { e.preventDefault(); snap(...m); } });
+  const stick = { x: 0, y: 0 }, keys = new Set(), vc = sb.querySelector('.vcur'); let cx = 40, cy = 40, lastT = 0, lastHot = -1;
+  sb.addEventListener('keydown', e => { if (e.key.startsWith('Arrow')) { e.preventDefault(); keys.add(e.key); } });
+  sb.addEventListener('keyup', e => keys.delete(e.key)); sb.addEventListener('blur', () => keys.clear());
+  const cursorLoop = t => { const dt = Math.min(.05, (t - lastT) / 1000 || 0); lastT = t;
+    let vx = stick.x + (keys.has('ArrowRight') - keys.has('ArrowLeft')), vy = stick.y + (keys.has('ArrowDown') - keys.has('ArrowUp'));
+    const bs = [...sb.querySelectorAll('.cb')]; let hot = -1; bs.forEach((b, i) => { if (cx > b.offsetLeft && cx < b.offsetLeft + b.offsetWidth && cy > b.offsetTop && cy < b.offsetTop + b.offsetHeight) hot = i; });
+    const speed = (hot >= 0 ? 110 : 320) / C.t();
+    cx = Math.max(6, Math.min(sb.clientWidth - 6, cx + vx * speed * dt)); cy = Math.max(6, Math.min(sb.clientHeight - 6, cy + vy * speed * dt));
+    vc.style.left = cx + 'px'; vc.style.top = cy + 'px';
+    if (hot !== lastHot) { bs.forEach((b, i) => b.classList.toggle('hot', i === hot)); if (hot >= 0) C.sound.play('tick', { vol: .5 }); lastHot = hot; }
+    requestAnimationFrame(cursorLoop); };
+  requestAnimationFrame(cursorLoop);
+
+  /* ---------------- radial wheel ---------------- */
+  const W = [['sword', 'Blade'], ['bolt', 'Bow'], ['shieldp', 'Shield'], ['potion', 'Potion'], ['sparkle', 'Spell'], ['gem', 'Rune'], ['coin', 'Bribe'], ['flag', 'Banner']];
+  const svg = document.getElementById('wheelsvg'), N = 8, r0 = 38, r1 = 104;
+  const arc = i => { const a0 = (i - .5) * 360 / N - 90, a1 = (i + .5) * 360 / N - 90, rad = d => d * Math.PI / 180; const p = (r, a) => `${(r * Math.cos(rad(a))).toFixed(2)} ${(r * Math.sin(rad(a))).toFixed(2)}`; return `M${p(r0, a0)} L${p(r1, a0)} A${r1} ${r1} 0 0 1 ${p(r1, a1)} L${p(r0, a1)} A${r0} ${r0} 0 0 0 ${p(r0, a0)}Z`; };
+  svg.innerHTML = W.map(([ic, n], i) => { const a = (i * 360 / N - 90) * Math.PI / 180, x = Math.cos(a) * 71, y = Math.sin(a) * 71; return `<path class="sl" d="${arc(i)}" data-w="${i}"/><g><svg x="${x - 11}" y="${y - 17}" width="22" height="22" class="ic" viewBox="0 0 24 24">${I(ic).replace(/^<svg[^>]*>|<\/svg>$/g, '').replace(/^/, '<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">') + '</g>'}</svg><text class="lab" x="${x}" y="${y + 15}">${i + 1} ${n}</text></g>`; }).join('') + `<circle class="hub" r="${r0 - 4}"/><line class="needle" id="needle" x1="0" y1="0" x2="0" y2="0"/><text class="htxt" id="htxt" y="2">Blade</text><text class="hsub" id="hsub" y="13">equipped</text>`;
+  let ws = 0, wEq = 0; const slices = svg.querySelectorAll('.sl');
+  const pick = i => { if (i === ws) return; ws = i; slices.forEach((s, k) => s.classList.toggle('on', k === i)); document.getElementById('htxt').textContent = W[i][1]; document.getElementById('hsub').textContent = i === wEq ? 'equipped' : 'press to equip'; const a = (i * 360 / N - 90) * Math.PI / 180; const nd = document.getElementById('needle'); nd.setAttribute('x2', (Math.cos(a) * 30).toFixed(1)); nd.setAttribute('y2', (Math.sin(a) * 30).toFixed(1)); C.sound.play('tick'); C.haptic(8); };
+  const equipW = () => { wEq = ws; document.getElementById('hsub').textContent = 'equipped'; C.sound.play('select'); C.haptic(15); C.say(W[ws][1] + ' equipped'); C.animate(slices[ws], [{ opacity: .4 }, { opacity: 1 }], { duration: 160, spatial: false }); };
+  const sliceOf = (x, y, dz = .35) => { if (Math.hypot(x, y) < dz) return -1; const a = (Math.atan2(y, x) * 180 / Math.PI + 90 + 360) % 360; return Math.round(a / (360 / N)) % N; };
+  slices[0].classList.add('on'); ws = -1; pick(0);
+  const ww = document.getElementById('wheel-wrap');
+  ww.addEventListener('pointermove', e => { const r = svg.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1; const s = sliceOf(x, y, .33); if (s >= 0) pick(s); });
+  ww.addEventListener('click', e => { if (e.target.closest('.sl')) equipW(); });
+  ww.addEventListener('keydown', e => { if (/^[1-8]$/.test(e.key)) pick(+e.key - 1); else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); pick((ws + 1) % N); } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); pick((ws + N - 1) % N); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); equipW(); } });
+
+  /* ---------------- menu speed ---------------- */
+  const PG = ['Map', 'Quests', 'Gear', 'Skills', 'Codex', 'Settings'];
+  document.querySelectorAll('.speed-demo').forEach(sd => {
+    const slow = sd.dataset.sp === 'slow', panel = sd.querySelector('.sp-panel'), tb = sd.querySelector('.sp-tabs'), log = sd.querySelector('.sp-log');
+    tb.innerHTML = PG.map(() => '<span></span>').join('');
+    let shown = 0, wanted = 0, busy = false, queue = 0, t0 = 0, curPage = null;
+    const page = i => { const d = document.createElement('div'); d.className = 'sp-page'; d.textContent = PG[i]; return d; };
+    curPage = page(0); panel.appendChild(curPage);
+    const mark = () => tb.querySelectorAll('span').forEach((s, i) => s.classList.toggle('on', i === wanted));
+    mark();
+    const go = () => {
+      const from = curPage, to = page(shown); panel.appendChild(to); curPage = to;
+      const dur = slow ? 450 : 120, ease = slow ? 'cubic-bezier(.45,0,.2,1)' : 'cubic-bezier(.2,.8,.2,1)';
+      if (!slow) panel.querySelectorAll('.sp-page').forEach(p => { if (p !== from && p !== to) p.remove(); p.getAnimations().forEach(a => a.finish()); });
+      const a1 = C.animate(to, [{ translate: '100% 0' }, { translate: '0 0' }], { duration: dur, easing: ease });
+      C.animate(from, [{ translate: '0 0', opacity: 1 }, { translate: '-60% 0', opacity: 0 }], { duration: dur, easing: ease, fill: 'forwards' });
+      return a1.finished.catch(() => {}).then(() => from.remove());
+    };
+    const press = async () => {
+      if (!t0) t0 = performance.now();
+      wanted = (wanted + 1) % PG.length; mark(); C.sound.play('tick');
+      if (slow) { queue++; if (busy) return; busy = true; while (queue) { queue--; shown = (shown + 1) % PG.length; await go(); } busy = false; }
+      else { shown = wanted; go(); }
+      const check = () => { if (shown === wanted && (!slow || !busy)) { log.textContent = `Caught up with the last press after ${Math.round(performance.now() - t0)} ms`; t0 = 0; } else requestAnimationFrame(check); };
+      requestAnimationFrame(check);
+    };
+    sd.querySelector('[data-one]').addEventListener('click', press);
+    sd.querySelector('[data-burst]').addEventListener('click', () => { t0 = performance.now(); log.textContent = ''; for (let i = 0; i < 5; i++) setTimeout(press, i * 90); });
+  });
+}
+</script>
+</body>
+</html>

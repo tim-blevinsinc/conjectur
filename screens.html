@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV, tablet and phone, Conjectur</title>
+<meta name="claude:search" content="TV, tablet and phone: one game menu laid out for a television across the room, a tablet held in two hands and a phone in one hand, with the TV title-safe area and the phone thumb zone; Apple's default and minimum text and button sizes for iOS, macOS, tvOS and visionOS; a fixed versus floating virtual stick on a phone; when each device is the right fit; container queries, pointer and hover media queries and safe-area insets.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.dev-ctl { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+.dev-fit { position: relative; width: 100%; display: grid; place-items: center; padding: 18px 0; border-radius: var(--r3); background: var(--paper-2); overflow: hidden; }
+.dev { position: relative; transform-origin: top left; background: #111; border-radius: 18px; padding: 14px; box-shadow: var(--shadow-3); }
+.dev[data-d=tv] { border-radius: 8px; padding: 12px 12px 26px; }
+.dev[data-d=phone] { border-radius: 54px; padding: 14px; }
+.dev[data-d=tablet] { border-radius: 36px; padding: 22px; }
+.screen { position: relative; overflow: hidden; background: radial-gradient(120% 90% at 10% 0%, oklch(.3 .05 280), oklch(.16 .03 270)); color: oklch(.95 .01 270); font-family: var(--f-body); }
+.dev[data-d=tv] .screen { width: 1280px; height: 720px; border-radius: 2px; }
+.dev[data-d=tablet] .screen { width: 1024px; height: 768px; border-radius: 16px; }
+.dev[data-d=phone] .screen { width: 390px; height: 844px; border-radius: 42px; }
+.safe { position: absolute; inset: 5%; border: 2px dashed oklch(.82 .14 85); pointer-events: none; display: none; }
+.safe::after { content: "Title-safe area: keep text and focus inside"; position: absolute; top: 6px; left: 8px; font: 700 14px var(--f-mono); color: oklch(.82 .14 85); }
+.show-safe .safe { display: block; }
+.thumb { position: absolute; left: 0; right: 0; bottom: 0; height: 50%; pointer-events: none; display: none; background: radial-gradient(90% 70% at 85% 100%, oklch(.7 .17 145 / .35), oklch(.8 .14 85 / .2) 55%, transparent 75%); }
+.thumb::after { content: "Easy reach for the right thumb"; position: absolute; right: 14px; bottom: 96px; font: 700 12px var(--f-mono); color: oklch(.9 .1 145); }
+.show-thumb .thumb { display: block; }
+
+/* shared quest content */
+.q-title { font: 800 1em var(--f-display); margin: 0; }
+.q-meta { font-size: .75em; color: oklch(.75 .02 270); }
+.q-tag { display: inline-block; font-size: .65em; font-weight: 700; padding: .2em .6em; border-radius: 999px; background: oklch(1 0 0 / .12); text-transform: uppercase; letter-spacing: .06em; }
+.q-tag.main { background: oklch(.82 .14 85); color: oklch(.2 .02 85); }
+.glyph { display: inline-grid; place-items: center; min-width: 1.6em; height: 1.6em; padding: 0 .4em; border-radius: .4em; background: oklch(1 0 0 / .16); font: 700 .7em var(--f-mono); }
+.glyph.a { background: oklch(.62 .17 145); border-radius: 50%; } .glyph.b { background: oklch(.58 .2 25); border-radius: 50%; }
+
+/* TV */
+.tv { position: absolute; inset: 5%; display: grid; grid-template-rows: auto auto 1fr auto; gap: 26px; font-size: 29px; }
+.tv h3 { font: 800 46px var(--f-display); margin: 0; letter-spacing: .01em; }
+.tv-tabs { display: flex; gap: 28px; font: 700 26px var(--f-display); color: oklch(.7 .02 270); align-items: center; }
+.tv-tabs .on { color: #fff; border-bottom: 4px solid oklch(.82 .14 85); padding-bottom: 6px; }
+.tv-row { display: flex; gap: 28px; align-items: start; }
+.tv-card { width: 300px; flex: none; border-radius: 18px; background: oklch(.27 .04 275); padding: 22px; display: grid; gap: 10px; transition: scale var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) ease; }
+.tv-card.focus { scale: 1.08; box-shadow: 0 0 0 5px #fff, 0 24px 50px oklch(0 0 0 / .5); }
+.tv-foot { display: flex; gap: 34px; justify-content: flex-end; font-size: 24px; align-items: center; }
+.tv-foot span { display: inline-flex; gap: 10px; align-items: center; }
+
+/* tablet */
+.tb { position: absolute; inset: 0; display: grid; grid-template-columns: 380px 1fr; font-size: 17px; }
+.tb-list { border-right: 1px solid oklch(1 0 0 / .1); padding: 28px 16px; display: grid; gap: 6px; align-content: start; }
+.tb-list h3 { font: 800 28px var(--f-display); margin: 0 8px 12px; }
+.tb-item { min-height: 64px; border-radius: 14px; padding: 10px 14px; display: grid; gap: 2px; align-content: center; }
+.tb-item.on { background: oklch(1 0 0 / .1); }
+.tb-det { padding: 40px; display: grid; gap: 16px; align-content: start; }
+.tb-det h4 { font: 800 34px var(--f-display); margin: 0; }
+.tb-det p { margin: 0; color: oklch(.8 .02 270); line-height: 1.5; max-width: 52ch; }
+.tb-btns { display: flex; gap: 12px; }
+.tb-btns span { min-height: 50px; padding: 0 22px; border-radius: 14px; display: inline-grid; place-items: center; font-weight: 700; background: oklch(1 0 0 / .12); }
+.tb-btns span.p { background: oklch(.82 .14 85); color: oklch(.2 .02 85); }
+.tb-seg { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: oklch(1 0 0 / .08); width: max-content; margin: 0 8px 14px; font-size: 15px; font-weight: 700; }
+.tb-seg span { padding: 8px 16px; border-radius: 10px; } .tb-seg .on { background: oklch(1 0 0 / .16); }
+
+/* phone */
+.ph { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr auto; font-size: 16px; }
+.ph-top { padding: 62px 20px 12px; }
+.ph-top h3 { font: 800 32px var(--f-display); margin: 0 0 10px; }
+.ph-list { padding: 0 16px; display: grid; gap: 10px; align-content: start; overflow: hidden; }
+.ph-card { border-radius: 18px; background: oklch(.27 .04 275); padding: 14px 16px; display: grid; gap: 6px; }
+.ph-card .row2 { display: flex; justify-content: space-between; align-items: center; }
+.ph-cta { position: absolute; right: 18px; bottom: 104px; min-height: 56px; padding: 0 22px; border-radius: 18px; background: oklch(.82 .14 85); color: oklch(.2 .02 85); font-weight: 800; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 10px 24px oklch(0 0 0 / .4); }
+.ph-cta .i { width: 22px; height: 22px; }
+.ph-tabs { display: grid; grid-template-columns: repeat(4, 1fr); padding: 10px 8px 34px; background: oklch(.13 .02 270 / .95); border-top: 1px solid oklch(1 0 0 / .08); }
+.ph-tabs span { display: grid; justify-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: oklch(.65 .02 270); min-height: 48px; align-content: center; }
+.ph-tabs .on { color: oklch(.82 .14 85); }
+.ph-tabs .i { width: 24px; height: 24px; }
+.dev-note { font-size: .9rem; margin: 12px 0 0; }
+
+.sizes td, .sizes th { text-align: right; } .sizes td:first-child, .sizes th:first-child { text-align: left; font-weight: 700; }
+
+.pad-zone { position: relative; height: 230px; border-radius: var(--r3); background: linear-gradient(oklch(.3 .05 220), oklch(.22 .04 240)); overflow: hidden; touch-action: none; user-select: none; }
+.pad-zone .hint { position: absolute; top: 10px; left: 12px; right: 12px; font-size: .8rem; color: oklch(.85 .02 240); }
+.pad-zone .base { position: absolute; width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%; background: oklch(1 0 0 / .1); border: 2px solid oklch(1 0 0 / .35); transition: opacity var(--dur-fast) ease; }
+.pad-zone .nub { position: absolute; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: oklch(1 0 0 / .7); }
+.pad-zone .hero { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 6px; background: oklch(.82 .14 85); }
+.pad-zone .miss { position: absolute; bottom: 10px; right: 12px; font: 700 .78rem var(--f-mono); color: oklch(.85 .02 240); }
+.pad-zone .floating .base, .pad-zone.floating .base { opacity: 0; }
+.pad-zone.floating.active .base { opacity: 1; }
+
+.uses { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.use { padding: 16px; border-radius: var(--r3); background: var(--surface); border: 1px solid var(--line); display: grid; gap: 8px; align-content: start; }
+.use h4 { margin: 0; font: 800 1.05rem var(--f-display); display: flex; gap: 8px; align-items: center; }
+.use ul { margin: 0; padding-left: 1.1em; font-size: .9rem; display: grid; gap: 4px; }
+.use .i { width: 22px; height: 22px; color: var(--accent); }
+</style>
+</head>
+<body data-page="screens">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Beyond the browser</p>
+    <h1>TV, tablet and phone</h1>
+    <p class="lede">The same game menu has to work across a room, in two hands on the sofa and in one hand on a train. The content stays; the layout, the input and the reading distance change. Design for each on purpose instead of shrinking one onto the other.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+
+  <section class="tech" id="three" data-short="One menu, three screens">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Viewports</span><h2>One quest log, three screens</h2><p>Switch the device. Each one is drawn at its real size in points and scaled to fit here, so the proportions of text and buttons are true to life.</p></div>
+      <div class="dev-ctl"><div class="seg" role="radiogroup" aria-label="Device" id="dsw"><label><input type="radio" name="dev" value="tv" checked><span>TV, 3 metres away</span></label><label><input type="radio" name="dev" value="tablet"><span>Tablet, in two hands</span></label><label><input type="radio" name="dev" value="phone"><span>Phone, one hand</span></label></div>
+        <label class="check"><input type="checkbox" id="ov"> <span id="ov-l">Show title-safe area</span></label></div>
+      <div class="dev-fit" id="fit"><div class="dev" id="dev" data-d="tv"><div class="screen" id="scr"></div></div></div>
+      <p class="dev-note" id="dnote" aria-live="polite"></p>
+      <div class="tech-body" style="margin-top:12px">
+        <script type="text/plain" data-lang="css" data-title="Let the container and the input decide">.quests { container-type: inline-size; }
+@container (min-width: 900px) { .quest-layout { grid-template-columns: 380px 1fr; } } /* two panes */
+@media (pointer: coarse) { .btn { min-height: 44px; } }        /* fingers */
+@media (hover: hover) and (pointer: fine) { .card:hover { … } } /* mouse */
+.tabbar { padding-bottom: max(12px, env(safe-area-inset-bottom)); } /* phone home bar */
+.tv { padding: 5vh 5vw; }                                       /* TV title-safe */</script>
+        <div class="why"><h3>Why each layout</h3><ul>
+          <li><b>TV</b>: one row of big cards, a focus that scales up with a thick white ring, text of about 29pt, everything inside the 5% title-safe margin, button prompts along the bottom. No hover, no pointer.</li>
+          <li><b>Tablet</b>: list and detail side by side, because there's room and both thumbs reach the edges. Touch targets of 44pt or more; segmented filters instead of bumpers.</li>
+          <li><b>Phone</b>: one pane, cards stacked, the main action and the tabs at the bottom where the thumb rests. Detail opens as its own screen.</li>
+          <li>Same words, same icons, same order on all three, so players moving between devices (a cloud save, a handheld) aren't lost.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="sizes" data-short="Sizes by platform">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Research</span><h2>Text and button sizes by platform</h2><p>Apple's game design guidance gives a default and a minimum for each platform, in points.</p></div>
+      <div class="tech-body">
+        <div class="scroll"><table class="sizes">
+          <tr><th>Platform</th><th>Text default</th><th>Text minimum</th><th>Button default</th><th>Button minimum</th></tr>
+          <tr><td>iOS and iPadOS</td><td>17</td><td>11</td><td>44 × 44</td><td>28 × 28</td></tr>
+          <tr><td>macOS</td><td>13</td><td>10</td><td>28 × 28</td><td>20 × 20</td></tr>
+          <tr><td>tvOS</td><td>29</td><td>23</td><td>66 × 66</td><td>56 × 56</td></tr>
+          <tr><td>visionOS</td><td>17</td><td>12</td><td>60 × 60</td><td>28 × 28</td></tr>
+        </table></div>
+        <div class="why"><h3>Why</h3><ul>
+          <li>The TV numbers are nearly double the phone's because it's watched from about ten times as far away.</li>
+          <li>Minimums are for rare, secondary text. Body text and anything players act on use the default or larger, and scale with the system text size (God of War Ragnarök offers up to extra-extra-large).</li>
+          <li>Plan for different shapes too: Apple lists 16:10, 19.5:9 and 4:3 among the ratios a game should handle, so anchor UI to edges and safe areas instead of absolute positions.</li>
+          <li>Source: <a href="https://developer.apple.com/design/human-interface-guidelines/designing-for-games">Apple Human Interface Guidelines, Designing for games</a>.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="stick" data-short="Phone controls">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Phone · Touch</span><h2>A fixed virtual stick, or one that follows your thumb?</h2><p>Drag in each area (a mouse works too). Steer the yellow square. The counter shows touches that started off the stick.</p></div>
+      <div class="options">
+        <figure class="opt"><figcaption><span class="letter">A</span>Fixed in the corner</figcaption><div class="pad-zone" id="pz-a" data-mode="fixed"><span class="hint">Touch the stick, then drag</span><span class="base" style="left:80px;top:150px"></span><span class="nub" style="left:80px;top:150px"></span><span class="hero" style="left:60%;top:50%"></span><span class="miss">Missed: 0</span></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Floating: appears where you touch</figcaption><div class="pad-zone floating" id="pz-b" data-mode="float"><span class="hint">Touch anywhere in the left half, then drag</span><span class="base"></span><span class="nub" style="opacity:0"></span><span class="hero" style="left:60%;top:50%"></span><span class="miss">Missed: 0</span></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul>
+          <li><b>B</b> for most phone games: thumbs land in different places on different phones and grips, and a floating stick never misses. Show where it can appear the first time.</li>
+          <li><b>A</b> when other buttons crowd the same corner or the game rewards muscle memory, like competitive mobile shooters; let players move and resize it.</li>
+          <li>Better still, avoid virtual sticks when the game can be played with taps and swipes; they're the hardest thing to feel without physical edges. Pair them with a light haptic tick on touch-down.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Floating stick in the left half, actions in the right-thumb arc, layout editable.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="uses" data-short="Use cases">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Use cases</span><h2>What each screen is best at</h2><p>Pick the device by the situation, then let the situation shape the interface.</p></div>
+      <div class="uses" id="uses-list"></div>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  const I = C.icon;
+  const Q = [['The drowned bell', 'Main story', 'Riverside · 3 steps left', true, 'Ring the bell under the old bridge before the flood comes back. The ferryman knows the way down.'], ['A mill without wind', 'Side quest', 'Old mill · 1 step left', false, 'The miller needs a new sail. Copper from the mine might do.'], ['Lights on the hill', 'Side quest', 'Standing stones · new', false, 'Someone has been lighting fires among the stones at night.'], ['Fisher\'s debt', 'Errand', 'Harbour · reward 40 gold', false, 'Return the borrowed net before the market opens.']];
+  const scr = document.getElementById('scr'), dev = document.getElementById('dev'), fit = document.getElementById('fit');
+  let d = 'tv', focus = 0;
+  const views = {
+    tv: () => `<div class="tv"><h3>Quest log</h3><div class="tv-tabs"><span class="glyph">LB</span><span class="on">Active</span><span>Completed</span><span>Journal</span><span class="glyph">RB</span></div><div class="tv-row">${Q.slice(0, 3).map((q, i) => `<div class="tv-card${i === focus ? ' focus' : ''}"><span class="q-tag${q[3] ? ' main' : ''}">${q[1]}</span><p class="q-title">${q[0]}</p><span class="q-meta">${q[2]}</span></div>`).join('')}</div><div class="tv-foot"><span><span class="glyph a">A</span> Track</span><span><span class="glyph">Y</span> Show on map</span><span><span class="glyph b">B</span> Back</span></div></div><div class="safe"></div>`,
+    tablet: () => `<div class="tb"><div class="tb-list"><h3>Quest log</h3><div class="tb-seg"><span class="on">Active</span><span>Completed</span><span>Journal</span></div>${Q.map((q, i) => `<div class="tb-item${i === focus ? ' on' : ''}"><span class="q-title" style="font-size:18px">${q[0]}</span><span class="q-meta" style="font-size:14px">${q[1]} · ${q[2]}</span></div>`).join('')}</div><div class="tb-det"><span class="q-tag${Q[focus][3] ? ' main' : ''}" style="font-size:12px">${Q[focus][1]}</span><h4>${Q[focus][0]}</h4><p>${Q[focus][4]}</p><p class="q-meta" style="font-size:15px">${Q[focus][2]}</p><div class="tb-btns"><span class="p">Track quest</span><span>Show on map</span></div></div></div>`,
+    phone: () => `<div class="ph"><div class="ph-top"><h3>Quests</h3><div class="tb-seg" style="margin:0;font-size:14px"><span class="on">Active</span><span>Done</span><span>Journal</span></div></div><div class="ph-list">${Q.map((q, i) => `<div class="ph-card"><div class="row2"><span class="q-tag${q[3] ? ' main' : ''}" style="font-size:11px">${q[1]}</span>${q[3] ? '<span class="q-meta" style="font-size:12px">Tracked</span>' : ''}</div><p class="q-title" style="font-size:19px">${q[0]}</p><span class="q-meta" style="font-size:13px">${q[2]}</span></div>`).join('')}</div><span class="ph-cta">${I('map')}Show on map</span><div class="ph-tabs"><span class="on">${I('flag', { filled: true })}Quests</span><span>${I('map')}Map</span><span>${I('bag')}Bag</span><span>${I('user')}Party</span></div><div class="thumb"></div></div>`
+  };
+  const notes = { tv: 'TV: viewed from about 3 metres, driven by a controller or remote. Left and right move focus between cards (try the arrow keys while this area is focused).', tablet: 'Tablet: two hands, landscape. List and detail share the screen; touch targets 44pt and up.', phone: 'Phone: one hand, portrait. The tab bar and the main action sit in the bottom third where the thumb reaches.' };
+  const scale = () => { const s = Math.min(1, (fit.clientWidth - 36) / dev.offsetWidth); dev.style.scale = s; fit.style.height = (dev.offsetHeight * s + 36) + 'px'; dev.style.translate = '0 0'; };
+  const render = (animate) => { const go = () => { dev.dataset.d = d; scr.innerHTML = views[d](); document.getElementById('dnote').textContent = notes[d]; document.getElementById('ov-l').textContent = d === 'tv' ? 'Show title-safe area' : d === 'phone' ? 'Show thumb zone' : 'Nothing to overlay on tablet'; document.getElementById('ov').disabled = d === 'tablet'; dev.classList.toggle('show-safe', d === 'tv' && document.getElementById('ov').checked); dev.classList.toggle('show-thumb', d === 'phone' && document.getElementById('ov').checked); scale(); };
+    if (animate && document.startViewTransition && !C.reduced()) document.startViewTransition(go); else go(); };
+  fit.style.placeItems = 'start center'; dev.style.transformOrigin = 'top center';
+  document.getElementById('dsw').addEventListener('change', e => { d = e.target.value; focus = 0; render(true); C.sound.play('select'); });
+  document.getElementById('ov').addEventListener('change', () => render(false));
+  fit.tabIndex = 0; fit.setAttribute('aria-label', 'Device preview. Arrow keys move focus on the TV layout.');
+  fit.addEventListener('keydown', e => { const n = d === 'tv' ? 3 : Q.length; if (['ArrowRight', 'ArrowDown'].includes(e.key)) { e.preventDefault(); focus = Math.min(n - 1, focus + 1); render(false); C.sound.play('tick'); } if (['ArrowLeft', 'ArrowUp'].includes(e.key)) { e.preventDefault(); focus = Math.max(0, focus - 1); render(false); C.sound.play('tick'); } });
+  new ResizeObserver(scale).observe(fit);
+  render(false);
+
+  /* virtual sticks */
+  document.querySelectorAll('.pad-zone').forEach(z => {
+    const fixed = z.dataset.mode === 'fixed', base = z.querySelector('.base'), nub = z.querySelector('.nub'), hero = z.querySelector('.hero'), missEl = z.querySelector('.miss');
+    let act = null, miss = 0, hx = z.clientWidth * .6, hy = z.clientHeight * .5, vx = 0, vy = 0;
+    const R = 50;
+    z.addEventListener('pointerdown', e => { const r = z.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      if (fixed) { if (Math.hypot(x - 80, y - 150) > 55) { miss++; missEl.textContent = 'Missed: ' + miss; C.sound.play('error', { vol: .5 }); return; } act = { cx: 80, cy: 150, id: e.pointerId }; }
+      else { if (x > r.width / 2) { return; } act = { cx: x, cy: y, id: e.pointerId }; base.style.left = x + 'px'; base.style.top = y + 'px'; z.classList.add('active'); nub.style.opacity = 1; }
+      z.setPointerCapture(e.pointerId); C.haptic(8); C.sound.play('tick'); move(x, y); });
+    const move = (x, y) => { let dx = x - act.cx, dy = y - act.cy; const m = Math.hypot(dx, dy); if (m > R) { dx *= R / m; dy *= R / m; } nub.style.left = act.cx + dx + 'px'; nub.style.top = act.cy + dy + 'px'; vx = dx / R; vy = dy / R; };
+    z.addEventListener('pointermove', e => { if (!act || e.pointerId !== act.id) return; const r = z.getBoundingClientRect(); move(e.clientX - r.left, e.clientY - r.top); });
+    const end = () => { if (!act) return; act = null; vx = vy = 0; if (fixed) { nub.style.left = '80px'; nub.style.top = '150px'; } else { z.classList.remove('active'); nub.style.opacity = 0; } };
+    z.addEventListener('pointerup', end); z.addEventListener('pointercancel', end);
+    let last = performance.now(); const loop = t => { const dt = Math.min(.05, (t - last) / 1000); last = t; hx = Math.max(12, Math.min(z.clientWidth - 12, hx + vx * 240 * dt)); hy = Math.max(12, Math.min(z.clientHeight - 12, hy + vy * 240 * dt)); hero.style.left = hx + 'px'; hero.style.top = hy + 'px'; requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+  });
+
+  /* use cases */
+  const uses = [['full', 'TV and big screens', ['Shared viewing: families, parties, streaming, couch co-op', 'Long sessions, cinematic games, sport', 'Controller or remote: focus moves one step at a time', 'Big type, few items per screen, 5% safe margins', 'Sound and rumble carry more, the room is part of the experience']],
+    ['grid', 'Desktop and laptop', ['Precision and density: strategy, management, creative tools', 'Mouse hover, right-click, keyboard shortcuts', 'Many panels at once, small text is fine at arm\'s length', 'Show prompts only when a controller is used']],
+    ['image', 'Tablet', ['Couch and bed: reading, board and puzzle games, drawing', 'Two hands or a stand; landscape for games, either for reading', 'Two panes fit; touch targets 44pt and up', 'Pencil and keyboard sometimes attached: support both']],
+    ['bolt', 'Phone', ['Short sessions: commutes, queues, a few minutes', 'One hand, portrait; the bottom third is the reach zone', 'Interruptions are normal: pause and save instantly', 'Glanceable text, big tap targets, haptics for confirmation']],
+    ['play', 'Handheld consoles', ['Console games on a small screen held at arm\'s length', 'Physical buttons and sticks, sometimes touch too', 'TV-sized layouts can be too small here: test text at 7 inches (Steam Deck verification checks this)']]];
+  document.getElementById('uses-list').innerHTML = uses.map(([ic, n, li]) => `<div class="use"><h4>${I(ic)}${n}</h4><ul>${li.map(l => `<li>${l}</li>`).join('')}</ul></div>`).join('');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maps, HUD and motion in play, Conjectur</title>
+<meta name="claude:search" content="Maps, HUD and motion in play: north-up versus rotating minimaps driven by the same player, a compass bar with waypoints that clamp to the edges, a world map with a free cursor that snaps to places and sets a waypoint, an always-on HUD versus one that appears on change and fades, and a WebGL demo of camera follow with smoothing and look-ahead.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.drive { display: grid; gap: 10px; }
+.drive-ctl { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.mm { width: 100%; max-width: 260px; aspect-ratio: 1; border-radius: 50%; display: block; margin: 0 auto; background: oklch(.22 .03 160); box-shadow: 0 0 0 4px oklch(.15 .02 160), 0 0 0 6px oklch(.5 .04 160 / .4); }
+.compass { position: relative; height: 54px; border-radius: 10px; background: oklch(.16 .02 250 / .92); color: oklch(.94 .01 250); overflow: hidden; outline: none; }
+.compass:focus-visible { box-shadow: 0 0 0 3px var(--focus); }
+.compass .tape { position: absolute; inset: 0; }
+.compass .tk { position: absolute; top: 6px; width: 1px; height: 8px; background: oklch(1 0 0 / .35); }
+.compass .tk.big { height: 12px; background: oklch(1 0 0 / .7); }
+.compass .lb { position: absolute; top: 18px; translate: -50% 0; font: 700 .78rem var(--f-mono); }
+.compass .lb.n { color: oklch(.72 .17 25); }
+.compass .center { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: oklch(.82 .14 85); }
+.compass .wp { position: absolute; top: 30px; translate: -50% 0; display: flex; gap: 4px; align-items: center; font: 700 .72rem var(--f-mono); white-space: nowrap; color: var(--c, oklch(.82 .14 85)); transition: opacity var(--dur-fast) ease; }
+.compass .wp .i { width: 14px; height: 14px; }
+.compass .wp.edge { opacity: .75; }
+.wmap-wrap { position: relative; border-radius: var(--r3); overflow: hidden; background: oklch(.86 .04 95); outline: none; touch-action: none; }
+.wmap-wrap:focus-visible { box-shadow: 0 0 0 3px var(--focus); }
+.wmap { width: 100%; display: block; aspect-ratio: 16 / 10; cursor: grab; }
+.wmap .poi { cursor: pointer; }
+.wmap .poi circle { stroke: oklch(.2 .02 60); stroke-width: 1.5; }
+.wmap .poi.hot circle { stroke: oklch(.55 .2 25); stroke-width: 3; }
+.wmap .poi text { font: 700 11px var(--f-body); fill: oklch(.2 .02 60); paint-order: stroke; stroke: oklch(.9 .03 95); stroke-width: 3px; }
+.wmap .poi.off { display: none; }
+.wcur { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border: 2px solid oklch(.2 .02 60); border-radius: 50%; pointer-events: none; transition: width var(--dur-micro) ease, height var(--dur-micro) ease, margin var(--dur-micro) ease; }
+.wcur::after { content: ""; position: absolute; inset: 11px; border-radius: 50%; background: oklch(.2 .02 60); }
+.wcur.snap { width: 40px; height: 40px; margin: -20px 0 0 -20px; border-color: oklch(.55 .2 25); }
+.wcard { position: absolute; right: 10px; top: 10px; width: 210px; padding: 12px; border-radius: 10px; background: oklch(.98 .01 95 / .95); box-shadow: var(--shadow-2); font-size: .85rem; color: oklch(.2 .02 60); }
+.wcard h4 { margin: 0 0 4px; font: 800 1rem var(--f-display); }
+.wcard p { margin: 0 0 8px; }
+.wlegend { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 4px; flex-wrap: wrap; }
+.wlegend label { display: inline-flex; gap: 4px; align-items: center; background: oklch(.98 .01 95 / .92); padding: 4px 8px; border-radius: 999px; font-size: .75rem; font-weight: 700; color: oklch(.25 .02 60); }
+.wprompts { position: absolute; left: 10px; top: 10px; display: grid; gap: 2px; font-size: .75rem; color: oklch(.25 .02 60); background: oklch(.98 .01 95 / .85); padding: 6px 8px; border-radius: 8px; }
+
+.scene { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r3); overflow: hidden; background: linear-gradient(oklch(.72 .08 230), oklch(.86 .05 200) 55%, oklch(.6 .08 140) 56%, oklch(.45 .07 140)); color: #fff; font-family: var(--f-body); }
+.scene .hill { position: absolute; bottom: 0; left: -10%; width: 70%; height: 55%; border-radius: 50% 50% 0 0; background: oklch(.5 .08 145); }
+.scene .hill.b { left: 45%; width: 70%; height: 46%; background: oklch(.55 .08 150); }
+.hud-hp { position: absolute; left: 14px; bottom: 14px; display: grid; gap: 4px; width: 42%; transition: opacity var(--dur-slow) ease; }
+.hud-hp .bar { height: 10px; border-radius: 5px; background: oklch(0 0 0 / .45); overflow: hidden; box-shadow: 0 0 0 1px oklch(1 0 0 / .4); }
+.hud-hp .bar i { display: block; height: 100%; background: oklch(.7 .17 145); transition: width var(--dur-base) var(--ease-out), background-color var(--dur-base) ease; }
+.hud-hp.low .bar i { background: oklch(.62 .21 25); }
+.hud-hp span { font: 700 .75rem var(--f-mono); text-shadow: 0 1px 2px oklch(0 0 0 / .6); }
+.hud-coins { position: absolute; right: 14px; top: 14px; display: flex; gap: 6px; align-items: center; font: 800 1rem var(--f-mono); text-shadow: 0 1px 2px oklch(0 0 0 / .6); transition: opacity var(--dur-slow) ease; }
+.hud-coins .i { width: 18px; height: 18px; color: oklch(.85 .15 85); }
+.hud-ammo { position: absolute; right: 14px; bottom: 14px; font: 800 1.4rem var(--f-mono); text-shadow: 0 1px 2px oklch(0 0 0 / .6); transition: opacity var(--dur-slow) ease; }
+.hud-ammo small { font-size: .7rem; opacity: .8; }
+.hud-msg { position: absolute; left: 50%; top: 18%; translate: -50% 0; padding: 6px 14px; border-radius: 999px; background: oklch(0 0 0 / .5); font-size: .85rem; font-weight: 700; opacity: 0; transition: opacity var(--dur-base) ease; white-space: nowrap; }
+.hud-mm { position: absolute; left: 14px; top: 14px; width: 64px; height: 64px; border-radius: 50%; background: oklch(.22 .03 160 / .8); box-shadow: 0 0 0 2px oklch(1 0 0 / .5); transition: opacity var(--dur-slow) ease; }
+.ctx-hud .faded { opacity: 0; }
+.vignette { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 0 oklch(.6 .22 25 / 0); transition: box-shadow var(--dur-base) ease; }
+.vignette.hurt { box-shadow: inset 0 0 60px 10px oklch(.6 .22 25 / .55); }
+
+.gl-wrap { position: relative; border-radius: var(--r3); overflow: hidden; background: oklch(.12 .02 270); outline: none; }
+.gl-wrap:focus-visible { box-shadow: 0 0 0 3px var(--focus); }
+.gl-wrap canvas { display: block; width: 100%; aspect-ratio: 16 / 9; }
+.gl-cap { position: absolute; left: 10px; top: 10px; padding: 4px 10px; border-radius: 999px; background: oklch(0 0 0 / .6); color: #fff; font: 700 .72rem var(--f-mono); letter-spacing: .04em; }
+.gl-fallback { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; text-align: center; padding: 20px; }
+.gl-readout { position: absolute; right: 10px; top: 10px; font: .72rem var(--f-mono); color: oklch(.85 .02 270); background: oklch(0 0 0 / .45); padding: 4px 8px; border-radius: 6px; }
+.webgl-note { font-size: .85rem; color: var(--muted); margin: 8px 0 0; }
+</style>
+</head>
+<body data-page="game-maps">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Beyond the browser</p>
+    <h1>Maps, HUD and motion in play</h1>
+    <p class="lede">During play the interface competes with the game for the same eyes. Maps orient, the HUD reports, and the camera itself is an interface: how it moves decides what the player can see coming. The demos below share one little world; steer with the arrow keys, WASD or a controller's left stick.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+
+  <section class="tech compare" id="minimap" data-short="Minimap rotation">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Maps</span><h2>North-up, or turn with the player?</h2><p>Both minimaps show the same player in the same world. Focus "Drive" and steer (left and right turn, up moves forward), or let it drive itself.</p></div>
+      <div class="drive-ctl"><button class="btn sm" type="button" id="drive" aria-describedby="drive-help">Drive</button><span class="muted" id="drive-help" style="font-size:.85rem">Focus Drive, then use arrows or WASD. Auto-drive runs when you're not steering.</span></div>
+      <div class="options" style="margin-top:12px">
+        <figure class="opt"><figcaption><span class="letter">A</span>North-up (map fixed)</figcaption><canvas class="mm" id="mm-a" width="260" height="260" aria-label="North-up minimap"></canvas></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Heading-up (map rotates)</figcaption><canvas class="mm" id="mm-b" width="260" height="260" aria-label="Heading-up minimap"></canvas></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul>
+          <li><b>B</b> for fast, linear or close-quarters play like racing and shooters: "left on the map" always means "turn left", like a car's GPS.</li>
+          <li><b>A</b> for big worlds learned over time, like open worlds and MMOs: landmarks stay put, so players build a mental map.</li>
+          <li>Radek Koncewicz (Game Developer, 2012) argues for offering both as a setting; a rotating map must show where north is.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Offer both. Default heading-up for fast play, north-up for exploration.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="compass" data-short="Compass bar">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">HUD</span><h2>A compass bar with waypoints</h2><p>The strip turns with the same player. Markers outside the view stick to the edge with an arrow so they're never lost. Set your own waypoint on the world map below and it appears here.</p></div>
+      <div class="tech-body">
+        <div class="compass" id="cbar" aria-hidden="true"><div class="tape" id="tape"></div><span class="center"></span></div>
+        <div class="why"><h3>Why</h3><ul>
+          <li>A compass bar costs a thin strip at the top instead of a corner, and works with first-person views where a minimap feels detached.</li>
+          <li>Show the distance on the marker; fade markers that are far away; clamp the ones behind you to the edges instead of hiding them.</li>
+          <li><b>No marker at all</b> is a choice too: Ghost of Tsushima's guiding wind points the way inside the world. It suits slow, exploratory games; keep a HUD option for players who need it.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="worldmap" data-short="World map">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Maps · Gamepad · Mouse</span><h2>A world map that works with a stick and a mouse</h2><p>Mouse: drag to pan, scroll to zoom, click a place. Keyboard or stick: the cursor glides and snaps to places nearby; Enter or A sets a waypoint; + and − or the triggers zoom.</p></div>
+      <div class="wmap-wrap" id="wmw" tabindex="0" aria-label="World map. Arrow keys move the cursor, plus and minus zoom, Enter sets a waypoint.">
+        <svg class="wmap" id="wmap" viewBox="0 0 800 500" role="img" aria-label="Map of the valley with eight places"></svg>
+        <span class="wcur" id="wcur"></span>
+        <div class="wcard" id="wcard" aria-live="polite"><h4>The valley</h4><p>Move the cursor over a place.</p></div>
+        <div class="wlegend" id="wleg"></div>
+        <div class="wprompts" id="wprompts"></div>
+      </div>
+      <div class="tech-body" style="margin-top:16px">
+        <script type="text/plain" data-lang="js" data-title="Cursor magnetism toward places">// slow down near a place, and pull gently toward it
+const near = nearestPlace(cursor, 40);           // within 40 map units
+const speed = near ? 140 : 420;                    // units per second
+cursor.x += stick.x * speed * dt;
+cursor.y += stick.y * speed * dt;
+if (near && stickIsIdle) {                         // only pull when the player lets go
+  cursor.x += (near.x - cursor.x) * (1 - Math.exp(-dt * 12));
+  cursor.y += (near.y - cursor.y) * (1 - Math.exp(-dt * 12));
+}</script>
+        <div class="why"><h3>Why</h3><ul>
+          <li>A map is the one place where a free cursor beats snapping focus: places aren't in a grid.</li>
+          <li><b>Magnetism</b> (slow down and pull when the stick is released) makes small icons easy to land on with a thumb.</li>
+          <li><b>Filters</b> in the legend: dense maps become readable when players can hide what they don't need.</li>
+          <li>The info card sits in a fixed corner so it never covers the place you're looking at.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="hud" data-short="HUD that fades">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">HUD</span><h2>Always on, or only when it matters?</h2><p>Press the events and watch each HUD. The right one shows a part when it changes, then fades it after a few seconds. Low health stays up.</p></div>
+      <div class="row" style="margin-bottom:12px"><button class="btn sm" type="button" data-ev="hit">Take a hit</button><button class="btn sm" type="button" data-ev="coin">Pick up coins</button><button class="btn sm" type="button" data-ev="shoot">Fire</button><button class="btn sm" type="button" data-ev="heal">Heal</button></div>
+      <div class="options">
+        <figure class="opt"><figcaption><span class="letter">A</span>Everything, all the time</figcaption><div class="scene" id="hud-a"></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Contextual: appears on change</figcaption><div class="scene ctx-hud" id="hud-b"></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul>
+          <li><b>B</b> for exploration and story games: the world is the picture. Keep critical states (low health, low ammo) always visible, and offer "always show HUD" in settings.</li>
+          <li><b>A</b> for competitive and information-heavy games where a glance must always work: shooters, strategy, MMOs.</li>
+          <li>Show one message at a time (God of War Ragnarök's rule), and introduce each HUD part only once the game has taught it.</li>
+          <li>Pair visual danger with sound and rumble, and never use red alone: the bar also changes length and the number is printed.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Contextual HUD with persistent critical states and an always-on setting.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="camera" data-short="Camera motion (WebGL)">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Motion in play · WebGL</span><h2>The camera is an interface</h2><p>A ship flies through three layers of stars. Switch the camera and steer (focus the view, then arrows or WASD). This demo is <b>rendered with WebGL</b> so it can draw thousands of moving stars smoothly.</p></div>
+      <div class="row" style="margin-bottom:12px"><div class="seg" role="radiogroup" aria-label="Camera" id="cam"><label><input type="radio" name="cam" value="lock"><span>Locked to ship</span></label><label><input type="radio" name="cam" value="smooth"><span>Smoothed</span></label><label><input type="radio" name="cam" value="ahead" checked><span>Smoothed, looks ahead</span></label></div><label class="check"><input type="checkbox" id="parallax" checked> Parallax layers</label></div>
+      <div class="gl-wrap" id="glw" tabindex="0" aria-label="WebGL camera demo. Arrow keys steer the ship."><canvas id="gl" width="960" height="540"></canvas><span class="gl-cap">WebGL animation</span><span class="gl-readout" id="glr"></span></div>
+      <p class="webgl-note" id="gl-note">Caption: this animation is drawn with WebGL, the browser's GPU graphics interface. Under reduced motion the camera locks and parallax is off.</p>
+      <div class="tech-body" style="margin-top:16px">
+        <script type="text/plain" data-lang="js" data-title="Smoothed camera with look-ahead">const ahead = 0.35;                                   // seconds of velocity to lead by
+const target = { x: ship.x + ship.vx * ahead, y: ship.y + ship.vy * ahead };
+const k = 1 - Math.exp(-dt * 5);                     // frame-rate independent smoothing
+cam.x += (target.x - cam.x) * k;
+cam.y += (target.y - cam.y) * k;
+// parallax: each layer moves a fraction of the camera
+for (const layer of layers) drawStars(layer, cam.x * layer.depth, cam.y * layer.depth);</script>
+        <div class="why"><h3>Why</h3><ul>
+          <li><b>Locked</b> cameras are precise but every jitter of the ship shakes the whole world, which tires the eyes.</li>
+          <li><b>Smoothed</b> cameras feel calm, but lag behind, so the ship drifts toward the edge and the player sees less of what's coming.</li>
+          <li><b>Look-ahead</b> leads the camera in the direction of travel, so the player sees more of where they're going. Squirrel Eiserloh's GDC talk <a href="https://gdcvault.com/play/1023146/Math-for-Game-Programmers-Juicing">"Juicing Your Cameras With Math"</a> covers smoothing, look-ahead and trauma-based shake (see <a href="games.html">Games</a> for shake and hit-stop).</li>
+          <li><b>Parallax</b> layers give depth for free and show speed; offer a setting to reduce them, since large background motion can cause motion sickness (Xbox Accessibility Guideline 117).</li></ul></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  const I = C.icon;
+  /* ---------- shared world ---------- */
+  const WORLD = { w: 800, h: 500 };
+  const PLACES = [['Harbour', 120, 380, 'town', 'Boats, a market and the ferry west.'], ['Old mill', 260, 140, 'quest', 'Someone wants the wheel fixed.'], ['Watchtower', 420, 90, 'view', 'Climb it to reveal the north.'], ['Pine camp', 560, 200, 'camp', 'Rest here to restore health.'], ['Copper mine', 680, 120, 'quest', 'Dangerous after dark.'], ['Riverside', 380, 300, 'town', 'The valley\'s biggest town.'], ['Standing stones', 600, 400, 'view', 'Locals avoid them.'], ['Fisher\'s hut', 220, 450, 'camp', 'A quiet place to rest.']];
+  const KIND = { town: ['home', 'oklch(.6 .15 250)', 'Towns'], quest: ['flag', 'oklch(.62 .2 25)', 'Quests'], view: ['eye', 'oklch(.62 .15 300)', 'Viewpoints'], camp: ['star', 'oklch(.6 .15 145)', 'Camps'] };
+  const ROADS = [[[120, 380], [380, 300], [560, 200], [680, 120]], [[380, 300], [420, 90]], [[260, 140], [380, 300], [600, 400]], [[120, 380], [220, 450]]];
+  const P = { x: 380, y: 300, h: -Math.PI / 2, v: 0 };
+  let waypoint = null;
+  const keys = new Set(); const drive = document.getElementById('drive');
+  drive.addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'a', 'd', 'w', 's'].includes(k)) { e.preventDefault(); keys.add(k); } });
+  drive.addEventListener('keyup', e => keys.delete(e.key.toLowerCase())); drive.addEventListener('blur', () => keys.clear());
+  let autoT = 0;
+  const padStick = () => { for (const p of (navigator.getGamepads ? navigator.getGamepads() : [])) if (p && p.mapping === 'standard') return [p.axes[0] || 0, p.axes[1] || 0, p]; return [0, 0, null]; };
+  const step = dt => {
+    const [sx, sy] = padStick();
+    let turn = (keys.has('arrowright') || keys.has('d')) - (keys.has('arrowleft') || keys.has('a')) + (Math.abs(sx) > .2 ? sx : 0);
+    let thrust = (keys.has('arrowup') || keys.has('w')) - (keys.has('arrowdown') || keys.has('s')) * .5 + (Math.abs(sy) > .2 ? -sy : 0);
+    if (!keys.size && Math.abs(sx) < .2 && Math.abs(sy) < .2) { autoT += dt; turn = Math.sin(autoT * .7) * .6; thrust = .7; }
+    P.h += turn * 2.2 * dt; P.v += (thrust * 90 - P.v) * Math.min(1, dt * 3);
+    P.x = (P.x + Math.cos(P.h) * P.v * dt + WORLD.w) % WORLD.w; P.y = (P.y + Math.sin(P.h) * P.v * dt + WORLD.h) % WORLD.h;
+  };
+
+  /* ---------- minimaps ---------- */
+  const mA = document.getElementById('mm-a').getContext('2d'), mB = document.getElementById('mm-b').getContext('2d');
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v);
+  const drawWorld = (c, zoom) => {
+    c.fillStyle = 'oklch(.3 .05 150)'; c.fillRect(-WORLD.w, -WORLD.h, WORLD.w * 3, WORLD.h * 3);
+    c.strokeStyle = 'oklch(.55 .09 230)'; c.lineWidth = 10 / zoom * 2; c.beginPath(); c.moveTo(0, 260); c.bezierCurveTo(200, 230, 300, 340, 500, 330); c.bezierCurveTo(650, 320, 700, 260, 800, 280); c.stroke();
+    c.strokeStyle = 'oklch(.78 .05 85)'; c.lineWidth = 3 / zoom * 2; ROADS.forEach(r => { c.beginPath(); r.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); });
+    PLACES.forEach(([n, x, y, k]) => { c.fillStyle = KIND[k][1]; c.beginPath(); c.arc(x, y, 7 / zoom * 2, 0, Math.PI * 2); c.fill(); });
+    if (waypoint) { c.strokeStyle = 'oklch(.85 .15 85)'; c.lineWidth = 3 / zoom * 2; c.beginPath(); c.arc(waypoint.x, waypoint.y, 12 / zoom * 2, 0, Math.PI * 2); c.stroke(); }
+  };
+  const drawPlayer = (c, rot) => { c.save(); c.rotate(rot); c.fillStyle = '#fff'; c.strokeStyle = 'oklch(.2 .02 250)'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -12); c.lineTo(8, 9); c.lineTo(0, 4); c.lineTo(-8, 9); c.closePath(); c.fill(); c.stroke(); c.restore(); };
+  const mini = (c, rotating) => { const S = 260, zoom = 2; c.save(); c.clearRect(0, 0, S, S); c.beginPath(); c.arc(S / 2, S / 2, S / 2, 0, Math.PI * 2); c.clip(); c.translate(S / 2, S / 2);
+    const rot = rotating ? -(P.h + Math.PI / 2) : 0; c.save(); c.rotate(rot); c.scale(zoom / 2 * 1.4, zoom / 2 * 1.4); c.translate(-P.x, -P.y); drawWorld(c, zoom); c.restore();
+    drawPlayer(c, rotating ? 0 : P.h + Math.PI / 2);
+    /* north marker */ const na = rot - Math.PI / 2, nr = S / 2 - 16; c.fillStyle = 'oklch(.72 .17 25)'; c.font = '700 14px JetBrains Mono, monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('N', Math.cos(na) * nr, Math.sin(na) * nr);
+    c.restore(); };
+
+  /* ---------- compass bar ---------- */
+  const tape = document.getElementById('tape'), comp = document.getElementById('cbar');
+  const FOV = 180; // degrees across the bar
+  const drawCompass = () => { const W = comp.clientWidth; const hdg = ((P.h * 180 / Math.PI) + 90 + 360) % 360; let html = '';
+    for (let d = -FOV / 2 - 15; d <= FOV / 2 + 15; d += 5) { const a = Math.round((hdg + d) / 5) * 5; const off = (a - hdg); const x = W / 2 + off / FOV * W; if (x < 0 || x > W) continue; const norm = (a % 360 + 360) % 360; const big = norm % 45 === 0; html += `<span class="tk${big ? ' big' : ''}" style="left:${x}px"></span>`; if (big) html += `<span class="lb${norm === 0 ? ' n' : ''}" style="left:${x}px">${{ 0: 'N', 45: 'NE', 90: 'E', 135: 'SE', 180: 'S', 225: 'SW', 270: 'W', 315: 'NW' }[norm]}</span>`; }
+    const marks = PLACES.slice(0, 4).map(p => ({ n: p[0], x: p[1], y: p[2], c: KIND[p[3]][1], ic: KIND[p[3]][0] })); if (waypoint) marks.push({ n: 'Waypoint', x: waypoint.x, y: waypoint.y, c: 'oklch(.85 .15 85)', ic: 'pin' });
+    marks.forEach(m => { const dx = m.x - P.x, dy = m.y - P.y, dist = Math.hypot(dx, dy); let bearing = (Math.atan2(dy, dx) * 180 / Math.PI + 90 + 360) % 360; let off = ((bearing - hdg + 540) % 360) - 180; const edge = Math.abs(off) > FOV / 2 - 8; const x = edge ? (off < 0 ? 36 : W - 36) : W / 2 + off / FOV * W;
+      html += `<span class="wp${edge ? ' edge' : ''}" style="left:${x}px;--c:${m.c}">${edge && off < 0 ? '◀' : ''}${I(m.ic, { filled: true })}${Math.round(dist)}m${edge && off > 0 ? '▶' : ''}</span>`; });
+    tape.innerHTML = html; };
+
+  /* ---------- world map ---------- */
+  const wm = document.getElementById('wmap'), wmw = document.getElementById('wmw'), wcur = document.getElementById('wcur'), wcard = document.getElementById('wcard');
+  let view = { x: 0, y: 0, w: 800, h: 500 }; const shown = { town: true, quest: true, view: true, camp: true };
+  const river = '<path d="M0 260 C200 230 300 340 500 330 S700 260 800 280" fill="none" stroke="oklch(.62 .09 230)" stroke-width="16" stroke-linecap="round"/>';
+  const forest = Array.from({ length: 60 }, (_, i) => { const x = (i * 137.5) % 800, y = (i * 89.3 + 30) % 500; return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${8 + (i % 5) * 3}" fill="oklch(.72 .08 140 / .6)"/>`; }).join('');
+  wm.innerHTML = `<rect width="800" height="500" fill="oklch(.86 .04 95)"/>${forest}${river}${ROADS.map(r => `<polyline points="${r.map(p => p.join(',')).join(' ')}" fill="none" stroke="oklch(.62 .05 60)" stroke-width="4" stroke-dasharray="10 6"/>`).join('')}<g id="wpmark"></g>${PLACES.map(([n, x, y, k], i) => `<g class="poi" data-p="${i}" data-k="${k}" transform="translate(${x} ${y})"><circle r="14" fill="${KIND[k][1]}"/><g transform="translate(-8 -8) scale(.667)" style="color:#fff">${I(KIND[k][0], { filled: true }).replace('<svg', '<svg width="24" height="24"')}</g><text y="30" text-anchor="middle">${n}</text></g>`).join('')}`;
+  const setView = () => { view.w = Math.max(200, Math.min(800, view.w)); view.h = view.w * 500 / 800; view.x = Math.max(0, Math.min(800 - view.w, view.x)); view.y = Math.max(0, Math.min(500 - view.h, view.y)); wm.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`); placeCur(); };
+  const cur = { x: 380, y: 300 }; let hot = -1, wMode = 'mouse';
+  const toScreen = (x, y) => { const r = wm.getBoundingClientRect(), wr = wmw.getBoundingClientRect(); return [(x - view.x) / view.w * r.width + r.left - wr.left, (y - view.y) / view.h * r.height + r.top - wr.top]; };
+  const placeCur = () => { const [sx, sy] = toScreen(cur.x, cur.y); wcur.style.left = sx + 'px'; wcur.style.top = sy + 'px'; wcur.style.display = wMode === 'mouse' ? 'none' : ''; };
+  const setHot = i => { if (i === hot) return; hot = i; wm.querySelectorAll('.poi').forEach(g => g.classList.toggle('hot', +g.dataset.p === i)); wcur.classList.toggle('snap', i >= 0);
+    if (i >= 0) { const p = PLACES[i]; wcard.innerHTML = `<h4>${p[0]}</h4><p>${KIND[p[3]][2].replace(/s$/, '')}. ${p[4]}</p><p><b>${Math.round(Math.hypot(p[1] - P.x, p[2] - P.y))}m</b> away</p><button class="btn sm" type="button" data-setwp="${i}">${I('pin')}Set waypoint</button>`; C.sound.play('tick'); C.haptic(8); }
+    else wcard.innerHTML = '<h4>The valley</h4><p>Move the cursor over a place.</p>'; };
+  const setWaypoint = i => { const p = PLACES[i]; waypoint = { x: p[1], y: p[2] }; document.getElementById('wpmark').innerHTML = `<circle cx="${p[1]}" cy="${p[2]}" r="24" fill="none" stroke="oklch(.75 .17 85)" stroke-width="4" stroke-dasharray="6 4"/>`; C.sound.play('confirm'); C.haptic(15); C.say('Waypoint set: ' + p[0] + '. It now shows on the compass bar and minimaps.'); };
+  wcard.addEventListener('click', e => { const b = e.target.closest('[data-setwp]'); if (b) setWaypoint(+b.dataset.setwp); });
+  wm.addEventListener('click', e => { const g = e.target.closest('.poi'); if (g) { setHot(+g.dataset.p); setWaypoint(+g.dataset.p); } });
+  wm.addEventListener('pointerover', e => { const g = e.target.closest('.poi'); if (g && wMode === 'mouse') setHot(+g.dataset.p); });
+  let drag = null; wm.addEventListener('pointerdown', e => { wMode = 'mouse'; placeCur(); drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y }; wm.setPointerCapture(e.pointerId); });
+  wm.addEventListener('pointermove', e => { if (!drag) return; const r = wm.getBoundingClientRect(); view.x = drag.vx - (e.clientX - drag.x) / r.width * view.w; view.y = drag.vy - (e.clientY - drag.y) / r.height * view.h; setView(); });
+  wm.addEventListener('pointerup', () => drag = null);
+  const zoomAt = (f, fx = .5, fy = .5) => { const nw = Math.max(200, Math.min(800, view.w * f)); view.x += (view.w - nw) * fx; view.y += (view.h - nw * 500 / 800) * fy; view.w = nw; setView(); C.sound.play('tick', { vol: .5 }); };
+  wm.addEventListener('wheel', e => { e.preventDefault(); const r = wm.getBoundingClientRect(); zoomAt(e.deltaY > 0 ? 1.15 : 1 / 1.15, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); }, { passive: false });
+  const legend = document.getElementById('wleg'); legend.innerHTML = Object.entries(KIND).map(([k, [ic, c, n]]) => `<label><input type="checkbox" data-kind="${k}" checked><span style="color:${c}">●</span>${n}</label>`).join('');
+  legend.addEventListener('change', e => { const k = e.target.dataset.kind; shown[k] = e.target.checked; wm.querySelectorAll(`.poi[data-k=${k}]`).forEach(g => g.classList.toggle('off', !shown[k])); C.sound.play('tick'); });
+  const wkeys = new Set(); wmw.addEventListener('keydown', e => { if (e.key.startsWith('Arrow')) { e.preventDefault(); wkeys.add(e.key); wMode = 'kb'; placeCur(); } else if (e.key === '+' || e.key === '=') zoomAt(1 / 1.2); else if (e.key === '-') zoomAt(1.2); else if (e.key === 'Enter' && hot >= 0 && e.target === wmw) setWaypoint(hot); prompts(); });
+  wmw.addEventListener('keyup', e => wkeys.delete(e.key)); wmw.addEventListener('blur', () => wkeys.clear());
+  const prompts = () => { document.getElementById('wprompts').innerHTML = wMode === 'pad' ? '<span>Left stick: move · RT/LT: zoom</span><span>A: set waypoint</span>' : wMode === 'kb' ? '<span>Arrows: move · + −: zoom</span><span>Enter: set waypoint</span>' : '<span>Drag: pan · Scroll: zoom</span><span>Click a place: set waypoint</span>'; };
+  prompts(); setView();
+  let padPrev = false;
+  const wmStep = dt => {
+    let vx = (wkeys.has('ArrowRight') - wkeys.has('ArrowLeft')), vy = (wkeys.has('ArrowDown') - wkeys.has('ArrowUp'));
+    const [sx, sy, pad] = padStick(); if (document.activeElement === wmw && pad) { if (Math.abs(sx) > .15 || Math.abs(sy) > .15) { vx += sx; vy += sy; if (wMode !== 'pad') { wMode = 'pad'; prompts(); } } const t = (pad.buttons[7]?.value || 0) - (pad.buttons[6]?.value || 0); if (Math.abs(t) > .1) { view.w *= 1 - t * dt; view.x += 0; setView(); } const a = pad.buttons[0]?.pressed; if (a && !padPrev && hot >= 0) setWaypoint(hot); padPrev = a; }
+    if (wMode === 'mouse') return;
+    let near = -1, nd = 40 * view.w / 800; PLACES.forEach((p, i) => { if (!shown[p[3]]) return; const d = Math.hypot(p[1] - cur.x, p[2] - cur.y); if (d < nd) { nd = d; near = i; } });
+    const speed = (near >= 0 ? 140 : 420) * view.w / 800 / C.t();
+    cur.x = Math.max(0, Math.min(800, cur.x + vx * speed * dt)); cur.y = Math.max(0, Math.min(500, cur.y + vy * speed * dt));
+    if (near >= 0 && !vx && !vy) { const k = 1 - Math.exp(-dt * 12); cur.x += (PLACES[near][1] - cur.x) * k; cur.y += (PLACES[near][2] - cur.y) * k; }
+    /* keep the cursor in view */ if (cur.x < view.x + 30) view.x = cur.x - 30; if (cur.x > view.x + view.w - 30) view.x = cur.x - view.w + 30; if (cur.y < view.y + 30) view.y = cur.y - 30; if (cur.y > view.y + view.h - 30) view.y = cur.y - view.h + 30; setView();
+    setHot(near);
+  };
+
+  /* ---------- HUD ---------- */
+  const hudHTML = `<div class="hill"></div><div class="hill b"></div><div class="vignette"></div><div class="hud-mm" data-part="mm"></div><div class="hud-coins" data-part="coins">${I('coin', { filled: true })}<b>120</b></div><div class="hud-hp" data-part="hp"><span>HEALTH <b>100</b></span><div class="bar"><i style="width:100%"></i></div></div><div class="hud-ammo" data-part="ammo"><b>24</b><small> / 96</small></div><div class="hud-msg"></div>`;
+  const huds = ['hud-a', 'hud-b'].map(id => { const el = document.getElementById(id); el.innerHTML = hudHTML; return el; });
+  const S = { hp: 100, coins: 120, ammo: 24 }; const timers = {};
+  const ctxEl = huds[1];
+  const fade = (part, show) => { const el = ctxEl.querySelector(`[data-part=${part}]`); clearTimeout(timers[part]); el.classList.remove('faded'); if (part === 'hp' && S.hp <= 30) return; timers[part] = setTimeout(() => el.classList.add('faded'), 3000 * C.t()); };
+  ['mm', 'coins', 'hp', 'ammo'].forEach(p => ctxEl.querySelector(`[data-part=${p}]`).classList.add('faded'));
+  const msg = t => huds.forEach(h => { const m = h.querySelector('.hud-msg'); m.textContent = t; m.style.opacity = 1; clearTimeout(m._t); m._t = setTimeout(() => m.style.opacity = 0, 1600 * C.t()); });
+  const render = () => huds.forEach(h => { h.querySelector('.hud-hp b').textContent = S.hp; h.querySelector('.hud-hp i').style.width = S.hp + '%'; h.querySelector('.hud-hp').classList.toggle('low', S.hp <= 30); h.querySelector('.hud-coins b').textContent = S.coins; h.querySelector('.hud-ammo b').textContent = S.ammo; });
+  document.querySelectorAll('[data-ev]').forEach(b => b.addEventListener('click', () => { const ev = b.dataset.ev;
+    if (ev === 'hit') { S.hp = Math.max(5, S.hp - 25); fade('hp'); huds.forEach(h => { const v = h.querySelector('.vignette'); v.classList.add('hurt'); setTimeout(() => v.classList.remove('hurt'), 350 * C.t()); }); C.sound.play('thud'); C.haptic(40); if (S.hp <= 30) msg('Low health: find a camp'); }
+    if (ev === 'coin') { S.coins += 15; fade('coins'); C.sound.play('reward', { vol: .7 }); huds.forEach(h => C.animate(h.querySelector('.hud-coins'), [{ scale: 1.25 }, { scale: 1 }], { duration: 260 })); }
+    if (ev === 'shoot') { S.ammo = S.ammo > 0 ? S.ammo - 1 : 24; fade('ammo'); C.sound.play('tap'); if (!S.ammo) msg('Reload'); }
+    if (ev === 'heal') { S.hp = 100; fade('hp'); C.sound.play('confirm'); msg('Rested at camp'); }
+    render(); }));
+
+  /* ---------- WebGL camera ---------- */
+  const glw = document.getElementById('glw'), canvas = document.getElementById('gl'), glr = document.getElementById('glr');
+  const gl = canvas.getContext('webgl', { antialias: true, alpha: false });
+  let glDraw = () => {};
+  if (!gl) { glw.insertAdjacentHTML('beforeend', '<div class="gl-fallback"><p>WebGL isn\'t available in this browser, so the camera demo can\'t run. The code and notes below still apply.</p></div>'); }
+  else {
+    const vs = `attribute vec2 p; uniform vec2 cam; uniform float f; uniform vec2 res; uniform float ps; uniform float wrap; uniform float spin; uniform vec2 at;
+      void main(){ vec2 q = p; if (spin != 0.0 || at != vec2(0.0)) { float c = cos(spin), s = sin(spin); q = vec2(c*p.x - s*p.y, s*p.x + c*p.y) + at; }
+        vec2 v = q - cam * f; if (wrap > 0.5) v = mod(v + res * 0.5, res) - res * 0.5; gl_Position = vec4(v / (res * 0.5) * vec2(1.0, -1.0), 0.0, 1.0); gl_PointSize = ps; }`;
+    const fs = `precision mediump float; uniform vec4 col; uniform float pt; void main(){ if (pt > 0.5 && length(gl_PointCoord - 0.5) > 0.5) discard; gl_FragColor = col; }`;
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+    const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog); gl.useProgram(prog);
+    const U = n => gl.getUniformLocation(prog, n), loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc);
+    const RES = [960, 540]; gl.uniform2f(U('res'), ...RES);
+    const buf = arr => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW); return { b, n: arr.length / 2 }; };
+    const rnd = (n, w, h) => Array.from({ length: n * 2 }, (_, i) => Math.random() * (i % 2 ? h : w));
+    const layers = [{ d: .15, size: 1.5, col: [.6, .65, .85, .7], b: buf(rnd(900, 960, 540)) }, { d: .4, size: 2.5, col: [.8, .85, 1, .85], b: buf(rnd(350, 960, 540)) }, { d: 1, size: 5, col: [1, .85, .55, 1], b: buf(rnd(40, 960, 540)) }];
+    const ship = buf([0, -16, 11, 12, 0, 6, 0, -16, 0, 6, -11, 12]);
+    const flame = buf([-5, 10, 5, 10, 0, 26]);
+    const S2 = { x: 0, y: 0, vx: 0, vy: 0, h: -Math.PI / 2 }, cam = { x: 0, y: 0 }; const gk = new Set(); let at2 = 0;
+    glw.addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'a', 'd', 'w', 's'].includes(k)) { e.preventDefault(); gk.add(k); } }); glw.addEventListener('keyup', e => gk.delete(e.key.toLowerCase())); glw.addEventListener('blur', () => gk.clear());
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    const draw = (b, mode, col, o) => { gl.bindBuffer(gl.ARRAY_BUFFER, b.b); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0); gl.uniform4f(U('col'), ...col); gl.uniform1f(U('f'), o.f); gl.uniform1f(U('ps'), o.ps || 1); gl.uniform1f(U('wrap'), o.wrap || 0); gl.uniform1f(U('pt'), mode === gl.POINTS ? 1 : 0); gl.uniform1f(U('spin'), o.spin || 0); gl.uniform2f(U('at'), ...(o.at || [0, 0])); gl.uniform2f(U('cam'), o.cam[0], o.cam[1]); gl.drawArrays(mode, 0, b.n); };
+    glDraw = dt => {
+      const mode = document.querySelector('[name=cam]:checked').value, par = document.getElementById('parallax').checked && !C.reduced();
+      let turn = (gk.has('arrowright') || gk.has('d')) - (gk.has('arrowleft') || gk.has('a')), thr = (gk.has('arrowup') || gk.has('w')) - (gk.has('arrowdown') || gk.has('s')) * .4;
+      if (document.activeElement === glw) { const [sx, sy] = padStick(); if (Math.abs(sx) > .2) turn += sx; if (Math.abs(sy) > .2) thr += -sy; }
+      if (!gk.size && document.activeElement !== glw) { at2 += dt; turn = Math.sin(at2 * .9) * .9 + Math.sin(at2 * 2.3) * .4; thr = .8 + Math.sin(at2 * .5) * .2; }
+      S2.h += turn * 2.6 * dt; S2.vx += Math.cos(S2.h) * thr * 520 * dt; S2.vy += Math.sin(S2.h) * thr * 520 * dt; const drag = Math.exp(-dt * 1.3); S2.vx *= drag; S2.vy *= drag; S2.x += S2.vx * dt; S2.y += S2.vy * dt;
+      const m = C.reduced() ? 'lock' : mode; const tgt = m === 'ahead' ? [S2.x + S2.vx * .35, S2.y + S2.vy * .35] : [S2.x, S2.y];
+      if (m === 'lock') { cam.x = tgt[0]; cam.y = tgt[1]; } else { const k = 1 - Math.exp(-dt * 5); cam.x += (tgt[0] - cam.x) * k; cam.y += (tgt[1] - cam.y) * k; }
+      gl.viewport(0, 0, 960, 540); gl.clearColor(.06, .06, .12, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+      layers.forEach(L => draw(L.b, gl.POINTS, L.col, { f: par ? L.d : 1, ps: L.size, wrap: 1, cam: [cam.x, cam.y] }));
+      const sp = S2.h + Math.PI / 2; if (thr > .1) draw(flame, gl.TRIANGLES, [1, .55, .2, .9], { f: 1, spin: sp, at: [S2.x, S2.y], cam: [cam.x, cam.y] });
+      draw(ship, gl.TRIANGLES, [.95, .97, 1, 1], { f: 1, spin: sp, at: [S2.x, S2.y], cam: [cam.x, cam.y] });
+      const off = Math.hypot(S2.x - cam.x, S2.y - cam.y); glr.textContent = `speed ${Math.round(Math.hypot(S2.vx, S2.vy))} · ship ${Math.round(off)}px from centre`;
+    };
+  }
+
+  /* ---------- one loop for everything, paused when off screen ---------- */
+  const vis = new Set(); const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? vis.add(e.target.id) : vis.delete(e.target.id)));
+  ['minimap', 'compass', 'worldmap', 'camera'].forEach(id => io.observe(document.getElementById(id)));
+  let last = performance.now();
+  const loop = now => { const dt = Math.min(.05, (now - last) / 1000) / C.t(); last = now;
+    step(dt);
+    if (vis.has('minimap')) { mini(mA, false); mini(mB, true); }
+    if (vis.has('compass')) drawCompass();
+    if (vis.has('worldmap')) wmStep(dt);
+    if (vis.has('camera')) glDraw(dt);
+    requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+  addEventListener('resize', () => setView());
+}
+</script>
+</body>
+</html>

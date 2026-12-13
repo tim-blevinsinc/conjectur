@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iconography, Conjectur</title>
+<meta name="claude:search" content="Iconography: icons with visible labels versus icon-only toolbars, one icon family with stroke matched to text weight versus mixed sets, outline at rest and filled when selected, optical sizing so strokes stay even from 14 to 64 pixels, icons that animate their meaning (bell, check, heart, menu to close, play to pause), and icons for apps, games, wayfinding, packaging and film.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.toolbar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border-radius: var(--r3); background: var(--paper-2); }
+.tb { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: var(--r2); border: 0; background: transparent; color: var(--ink); cursor: pointer; position: relative; font-size: 1.15rem; }
+.tb:hover { background: var(--surface); }
+.tb.lab { grid-auto-flow: row; gap: 2px; padding: 6px 8px; font-size: 1.1rem; }
+.tb.lab small { font-size: .72rem; font-weight: 650; }
+.tb[data-tip]:hover::after { content: attr(data-tip); position: absolute; top: calc(100% + 4px); left: 50%; translate: -50% 0; white-space: nowrap; background: var(--ink); color: var(--paper); font-size: .75rem; padding: 3px 8px; border-radius: 6px; z-index: 2; pointer-events: none; }
+.guess { min-height: 3em; font-size: .9rem; color: var(--muted); margin: 0; }
+
+.family { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; padding: 16px; border-radius: var(--r3); background: var(--paper-2); align-items: center; justify-items: center; }
+.family p { grid-column: 1 / -1; justify-self: stretch; margin: 0; font-size: 1.05rem; display: flex; gap: .4em; align-items: center; flex-wrap: wrap; }
+.mix1 { --i-stroke: 1; } .mix2 { --i-stroke: 2.8; } .mix3 { --fill: 1; } .mix4 { --i-stroke: 1.5; stroke-linecap: butt; stroke-linejoin: miter; } .mix5 { width: 1.6em; height: 1.6em; }
+.family .i { width: 28px; height: 28px; }
+.family .mix5 { width: 36px; height: 36px; }
+
+.tabbar { display: grid; grid-template-columns: repeat(5, 1fr); border-radius: var(--r4); background: var(--surface); border: 1px solid var(--line); padding: 6px; width: min(100%, 460px); }
+.tabbar button { display: grid; justify-items: center; gap: 3px; min-height: 56px; border: 0; background: transparent; color: var(--muted); font: 650 .72rem var(--f-body); cursor: pointer; border-radius: var(--r3); }
+.tabbar button .i { width: 24px; height: 24px; transition: transform var(--dur-fast) var(--ease-out); }
+.tabbar button[aria-selected=true] { color: var(--accent); }
+.tabbar button[aria-selected=true] .i { --fill: 1; }
+.tabbar .pill { justify-self: center; display: grid; place-items: center; width: 56px; height: 30px; border-radius: 15px; transition: background-color var(--dur-base) var(--ease-out); }
+.tabbar button[aria-selected=true] .pill { background: var(--accent-soft); }
+:root[data-motion=full] .tabbar button:active .i { transform: scale(.88); }
+
+.opsz { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.opsz > div { display: grid; gap: 8px; place-items: center; padding: 18px 10px; border-radius: var(--r3); background: var(--paper-2); min-height: 170px; align-content: center; }
+.opsz .row-i { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.opsz small { color: var(--muted); font-size: .8rem; text-align: center; }
+
+.moves { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.mv { display: grid; justify-items: center; gap: 8px; padding: 16px 8px 12px; border-radius: var(--r3); background: var(--paper-2); border: 0; color: var(--ink); cursor: pointer; font: 650 .82rem var(--f-body); }
+.mv:hover { background: color-mix(in oklch, var(--ink) 7%, var(--paper-2)); }
+.mv .i { width: 36px; height: 36px; }
+.mv .meta { color: var(--muted); font-weight: 400; font-size: .75rem; }
+.burger .i path { transition: transform var(--dur-moderate) var(--ease-out), opacity var(--dur-fast) ease; transform-box: fill-box; transform-origin: center; }
+.burger[aria-pressed=true] .l1 { transform: translateY(5px) rotate(45deg); }
+.burger[aria-pressed=true] .l2 { opacity: 0; }
+.burger[aria-pressed=true] .l3 { transform: translateY(-5px) rotate(-45deg); }
+:root[data-motion=reduced] .burger .i path { transition: opacity var(--dur-fast) ease; }
+.pp .i { position: absolute; }
+.pp .stack { position: relative; width: 36px; height: 36px; display: grid; place-items: center; }
+.pp .stack .i { transition: scale var(--dur-base) var(--ease-out), opacity var(--dur-fast) ease, rotate var(--dur-base) var(--ease-out); }
+.pp .on-pause { scale: .4; opacity: 0; rotate: -90deg; }
+.pp[aria-pressed=true] .on-play { scale: .4; opacity: 0; rotate: 90deg; }
+.pp[aria-pressed=true] .on-pause { scale: 1; opacity: 1; rotate: 0deg; }
+.heart-btn { color: var(--ink); }
+.heart-btn[aria-pressed=true] { color: oklch(60% .21 15); }
+.heart-btn[aria-pressed=true] .i { --fill: 1; }
+.burst { position: absolute; inset: 0; pointer-events: none; }
+
+.inv { display: grid; grid-template-columns: repeat(4, 64px); gap: 8px; justify-content: center; }
+.slot { width: 64px; height: 64px; border-radius: 10px; display: grid; place-items: center; background: oklch(25% .02 260); color: oklch(92% .02 260); position: relative; }
+.slot .i { width: 34px; height: 34px; --i-stroke: 1.75; }
+.slot.r1 { box-shadow: inset 0 0 0 2px oklch(70% .02 260); }
+.slot.r2 { box-shadow: inset 0 0 0 2px oklch(70% .14 240); border-radius: 10px 10px 10px 2px; }
+.slot.r3 { box-shadow: inset 0 0 0 2px oklch(68% .2 300); clip-path: polygon(12% 0, 88% 0, 100% 12%, 100% 88%, 88% 100%, 12% 100%, 0 88%, 0 12%); }
+.slot.r4 { box-shadow: inset 0 0 0 3px oklch(80% .15 80); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.slot.r4 .i { width: 26px; height: 26px; }
+.inv.sil .slot { color: oklch(0% 0 0); background: oklch(80% .01 260); box-shadow: none; }
+.inv.sil .slot .i { --fill: 1; --i-stroke: 3; }
+.inv.tiny { grid-template-columns: repeat(4, 32px); }
+.inv.tiny .slot { width: 32px; height: 32px; border-radius: 6px; } .inv.tiny .slot .i { width: 18px; height: 18px; }
+.picto { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.picto span { width: 84px; height: 84px; display: grid; place-items: center; border-radius: 8px; background: oklch(40% .1 250); color: white; }
+.picto .i { width: 56px; height: 56px; --i-stroke: 2.6; --fill: 1; }
+.picto .exit { background: oklch(52% .15 150); }
+.keyline { position: relative; width: 192px; height: 192px; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 8px 8px; border: 1px solid var(--line-2); }
+.keyline::before { content: ""; position: absolute; inset: 16px; border: 1px dashed var(--accent); }
+.keyline::after { content: ""; position: absolute; inset: 24px; border-radius: 50%; border: 1px dashed var(--teal); }
+.keyline .i { position: absolute; inset: 0; width: 100%; height: 100%; --i-stroke: 2; }
+.fui { position: relative; background: oklch(14% .03 220); color: oklch(85% .12 190); border-radius: 8px; padding: 18px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; font: 500 10px var(--f-mono); letter-spacing: .1em; }
+.fui div { display: grid; justify-items: center; gap: 6px; }
+.fui .i { width: 30px; height: 30px; --i-stroke: 1; }
+</style>
+</head>
+<body data-page="icons">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Foundations</p>
+    <h1>Iconography</h1>
+    <p class="lede">An icon is a word people have to learn. A few are known everywhere; most only work beside a label, drawn as one family, at a size they were drawn for. Every icon on this page comes from the site's own set: a 24-unit grid with a 2-unit stroke.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+
+  <section class="tech compare" id="labels" data-short="Labels">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6 Icons</span><h2>Do people know what it does?</h2><p>Press an icon in toolbar A before you hover it. Then try B.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Icons alone, names on hover</figcaption>
+          <div class="toolbar" id="tb-a"></div><p class="guess" id="guess" aria-live="polite">Guess first, then press.</p></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Icon and word together</figcaption>
+          <div class="toolbar" id="tb-b"></div><p class="guess">Nothing to guess. It costs a little width.</p></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul>
+          <li><b>B</b> by default. NN/g found only a handful of icons are understood everywhere (home, print and search), and that people skip features hidden behind icons they don't know: "obscure icon = wasted feature".</li>
+          <li>Hover names don't exist on touch screens or gamepads, so they can't be the only label.</li>
+          <li><b>A</b> works for the few universal icons, in dense tool palettes people use daily (a drawing app), and where a visible tooltip appears on focus and long-press too.</li>
+          <li>The five-second rule: if you can't think of an icon for an action in five seconds, use a word.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Label icons unless they're universal. Icon-only buttons still get an accessible name and a visible tooltip.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="family" data-short="One family">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6 Icons</span><h2>One family, matched to the text</h2><p>A has icons collected from five places. B is one family whose stroke follows the weight of the text beside it. Move the weight slider.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Mixed sets</figcaption>
+          <div class="family" id="fam-a"></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>One family, stroke follows text weight</figcaption>
+          <div class="family" id="fam-b"></div></figure>
+      </div>
+      <div class="stage-bar"><label class="field" style="min-width:240px;flex:1">Text weight <output id="w-out" class="out">400</output><input type="range" id="w" min="300" max="800" step="50" value="400"></label></div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul>
+          <li><b>B</b> always. Mixed stroke widths, fills and corner styles read as noise even when no single icon is wrong.</li>
+          <li>Match the icon's stroke to the text's stem weight: thin text, thin icons. Variable icon fonts do this with a weight axis (Material Symbols runs 100 to 700) and a grade axis for small emphasis changes.</li>
+          <li>Size icons at 1 to 1.25 times the text size, centered on the cap height, not the line box.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>One family per product. If you must borrow an icon, redraw it on your grid and stroke.</p></div>
+      </div>
+      <script type="text/plain" data-lang="css" data-title="Icon stroke that follows the text">/* SVG icons on a 24-unit grid; the stroke is a variable */
+.i { width: 1.25em; height: 1.25em; vertical-align: -.25em;
+  fill: none; stroke: currentColor; stroke-width: var(--i-stroke, 2);
+  stroke-linecap: round; stroke-linejoin: round; }
+.light  { font-weight: 300; --i-stroke: 1.5; }
+.bold   { font-weight: 700; --i-stroke: 2.5; }
+
+/* Material Symbols: the same idea as font axes */
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+/* light icons on a dark background glow: drop the grade a little */
+.dark .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' -25, 'opsz' 24; }</script>
+    </div>
+  </section>
+
+  <section class="tech" id="states" data-short="Selected states">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6 Icons</span><h2>Outline at rest, filled when selected</h2><p>A tab bar where the chosen tab fills its icon, takes the accent color and gets a pill behind it. The label stays, so color isn't the only signal.</p></div>
+      <div class="tech-body">
+        <div><div class="stage"><div class="tabbar" role="tablist" aria-label="Sections" id="tabbar"></div></div></div>
+        <div class="why"><h3>Why</h3><ul>
+          <li><b>Fill is a second cue</b> besides color, so the selected tab still stands out in grayscale and for color-blind people.</li>
+          <li>The fill fades in over 150ms. Tabs are pressed often, so the change is fast and small.</li>
+          <li>The press shrinks the icon to 88% for the length of the press, a cue that it heard you.</li>
+          <li>In an icon font, animate <code>'FILL' 0</code> to <code>1</code> with a transition on <code>font-variation-settings</code>.</li></ul></div>
+      </div>
+      <script type="text/plain" data-lang="css" data-title="Fill on selection">.i .f { fill: currentColor; fill-opacity: var(--fill, 0);
+  transition: fill-opacity 150ms cubic-bezier(.23, 1, .32, 1); }
+[aria-selected="true"] .i { --fill: 1; }
+
+/* with Material Symbols */
+.tab .material-symbols-outlined { transition: font-variation-settings 150ms ease-out; }
+.tab[aria-selected="true"] .material-symbols-outlined { font-variation-settings: 'FILL' 1; }</script>
+    </div>
+  </section>
+
+  <section class="tech compare" id="optical" data-short="Optical size">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6 Icons</span><h2>Draw for the size it's shown at</h2><p>Scaling an icon scales its stroke: hairlines when small, heavy when big. Optical sizing keeps the stroke in proportion to what the eye expects. Move the size.</p></div>
+      <div class="opsz">
+        <div><div class="row-i" id="op-a"></div><small><b>A</b> Scaled: stroke grows and shrinks with the icon</small></div>
+        <div><div class="row-i" id="op-b"></div><small><b>B</b> Optically sized: thicker when small, lighter when big</small></div>
+      </div>
+      <div class="stage-bar"><label class="field" style="min-width:240px;flex:1">Icon size <output id="sz-out" class="out">24 px</output><input type="range" id="sz" min="14" max="72" step="2" value="24"></label></div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul>
+          <li><b>B</b> when one icon appears at very different sizes: a 16px list icon and a 64px empty-state illustration. Material Symbols' optical size axis runs 20 to 48; set it to the size you render.</li>
+          <li><b>A</b> is fine within a narrow range (20 to 28px), which covers most interface icons.</li>
+          <li>For very small sizes (under 16px), simplify the drawing too: fewer details, not just a heavier line.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Icons used across sizes get optical sizing or a separate small drawing.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="motion" data-short="Icon motion">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§6.6 Micro-interactions</span><h2>Icons that move to say what happened</h2><p>Each one animates its meaning once and then rests. Press them. Under reduced motion they change state with a short fade instead.</p></div>
+      <div class="tech-body">
+        <div class="moves" id="moves">
+          <button class="mv bell" type="button" data-k="bell"><span data-ic="bell"></span>New message<span class="meta">swings once, 600ms</span></button>
+          <button class="mv chk" type="button" data-k="check"><span data-ic="check"></span>Saved<span class="meta">draws in, 300ms</span></button>
+          <button class="mv heart-btn" type="button" data-k="heart" aria-pressed="false" style="position:relative"><span data-ic="heart"></span>Like<span class="meta">fills with a spring</span><span class="burst"></span></button>
+          <button class="mv burger" type="button" data-k="menu" aria-pressed="false" aria-label="Open menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/></svg>Menu<span class="meta">lines cross to close</span></button>
+          <button class="mv pp" type="button" data-k="play" aria-pressed="false" aria-label="Play"><span class="stack"><span data-ic="play" class="on-play"></span><span data-ic="pause" class="on-pause"></span></span>Play<span class="meta">swaps with a turn</span></button>
+          <button class="mv dl" type="button" data-k="download"><span data-ic="download"></span>Download<span class="meta">arrow drops in</span></button>
+        </div>
+        <div class="why"><h3>Why</h3><ul>
+          <li><b>One motion, one meaning.</b> The bell swings because something arrived; the check draws because something finished. The motion is the message, so it plays once.</li>
+          <li><b>Toggles reverse</b>: the menu lines cross to an X and uncross on close, so people see it's the same control.</li>
+          <li>Never loop an icon to get attention. A badge or a count says it without motion.</li>
+          <li>Pair with sound and touch on the <a href="sound.html">Sound and haptics</a> page.</li></ul></div>
+      </div>
+      <script type="text/plain" data-lang="js" data-title="Draw a check, then rest">const path = svg.querySelector('path');
+const len = path.getTotalLength();
+path.animate(
+  [{ strokeDasharray: len, strokeDashoffset: len }, { strokeDasharray: len, strokeDashoffset: 0 }],
+  { duration: reduced ? 0 : 300, easing: 'cubic-bezier(.23, 1, .32, 1)' }
+);</script>
+    </div>
+  </section>
+
+  <section class="tech" id="media" data-short="Across media">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Media</span><h2>Icons in apps, games, signs, packs and film</h2><p>The same job (a picture that stands for a word) changes with distance, speed and material.</p></div>
+      <div class="variants" data-label="Medium">
+        <div data-variant="App">
+          <div class="tech-body"><div class="stage"><div class="keyline" id="keyline"></div></div>
+          <div class="why"><ul><li><b>24-unit grid with 2 units of padding</b> (the dashed square): artwork lives in the middle 20.</li><li><b>Keylines</b> (the circle and square) make round and square icons look the same size: a circle reaches further out than a square to feel equal.</li><li>Stroke 1.5 to 2 at 24px; corners and caps the same on every icon.</li></ul></div></div>
+        </div>
+        <div data-variant="Game">
+          <div class="tech-body"><div class="stage" style="gap:14px"><div class="inv" id="inv"></div><div class="row"><button class="btn sm" type="button" id="sil" aria-pressed="false">Silhouette test</button><button class="btn sm" type="button" id="tiny" aria-pressed="false">Show at 32px</button></div></div>
+          <div class="why"><ul><li><b>Silhouette first.</b> Players read items mid-action, so each one needs a shape that's recognizable filled in solid black. Press the test.</li><li><b>Rarity by shape and color</b>: plain square, notched corner, cut corners, diamond. Color alone fails color-blind players.</li><li>Draw for the smallest size the HUD uses, then add detail for the inventory, not the other way round.</li></ul></div></div>
+        </div>
+        <div data-variant="Wayfinding">
+          <div class="tech-body"><div class="stage"><div class="picto" id="picto"></div></div>
+          <div class="why"><ul><li><b>Filled, heavy, simple</b>: signs are read from 10 to 30 meters while walking. Thin outlines disappear.</li><li>Use the standard sets people already know: ISO 7001 public information symbols, and the 50 symbols drawn for the US Department of Transportation (1974, extended 1979).</li><li>Pair with a word in the local language and English where travelers are expected; arrows belong at the side the arrow points to.</li></ul></div></div>
+        </div>
+        <div data-variant="Packaging">
+          <div class="why"><ul><li><b>Regulated marks</b> (recycling codes, care labels, hazard pictograms) have fixed shapes and minimum sizes: use the official artwork, never a restyle.</li><li><b>Physical icons</b>: embossed or debossed marks can be felt as well as seen, which helps in low light and for people with low vision. Tactile warning triangles on hazardous products are an EU legal requirement.</li><li>Print adds dot gain: open up counters and thicken strokes for small icons on uncoated board.</li></ul></div>
+        </div>
+        <div data-variant="Film and sci-fi">
+          <div class="tech-body"><div class="stage" style="background:oklch(10% .02 220)"><div class="fui" id="fui"></div></div>
+          <div class="why"><ul><li><b>Screen graphics in film are read in a second and never used</b>, so they can be thin, dense and decorative. Territory Studio's David Sheldon-Hicks describes the goal as "supporting rather than hijacking the story".</li><li>Don't copy film interfaces into real products: hairline strokes and glowing cyan on black fail contrast and size rules the moment someone has to act on them.</li><li>See <a href="languages.html">Design languages</a> for a sci-fi look that still passes.</li></ul></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="accessible" data-short="Accessible icon buttons">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">§8 Accessibility</span><h2>An icon button that everyone can use</h2><p>The icon is hidden from assistive tech; the button has a name; the tooltip shows on focus and long-press, not just hover.</p></div>
+      <script type="text/plain" data-lang="html" data-title="Icon-only button">&lt;button class="icon-btn" aria-label="Share" aria-describedby="tip-share"&gt;
+  &lt;svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"&gt;…&lt;/svg&gt;
+&lt;/button&gt;
+&lt;div role="tooltip" id="tip-share" popover="hint"&gt;Share&lt;/div&gt;
+
+&lt;!-- decorative icon next to a visible word: hide it --&gt;
+&lt;button&gt;&lt;svg class="i" aria-hidden="true"&gt;…&lt;/svg&gt; Share&lt;/button&gt;</script>
+      <script type="text/plain" data-lang="css" data-title="Size and target">.icon-btn { inline-size: 44px; block-size: 44px; display: grid; place-items: center; }
+.icon-btn .i { inline-size: 24px; block-size: 24px; }
+/* the icon can be small; the target can't */</script>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  const I = C.icon;
+  document.querySelectorAll('[data-ic]').forEach(s => { const el = document.createElement('span'); el.innerHTML = I(s.dataset.ic); const svg = el.firstChild; s.classList.forEach(c => svg.classList.add(c)); s.replaceWith(svg); });
+
+  /* labels */
+  const tools = [['heart', 'Save'], ['star', 'Rate'], ['clock', 'History'], ['sliders', 'Settings'], ['share', 'Share'], ['filter', 'Filter']];
+  const a = document.getElementById('tb-a'), b = document.getElementById('tb-b'), g = document.getElementById('guess');
+  a.innerHTML = tools.map(([i, l]) => `<button class="tb" type="button" data-tip="${l}" aria-label="${l}">${I(i)}</button>`).join('');
+  b.innerHTML = tools.map(([i, l]) => `<button class="tb lab" type="button">${I(i)}<small>${l}</small></button>`).join('');
+  a.addEventListener('click', e => { const t = e.target.closest('.tb'); if (!t) return; C.sound.play('tap');
+    const n = t.dataset.tip; g.textContent = n === 'History' ? 'That was History. In NN/g\'s test, nobody pressed a clock to find their history.' : n === 'Save' ? 'That was Save. A heart can mean like, save or favorite, depending on the app.' : n === 'Rate' ? 'That was Rate. A star can also mean favorite or featured.' : `That was ${n}.`; });
+
+  /* family */
+  const fam = ['home', 'search', 'bell', 'user', 'cart', 'trash'];
+  document.getElementById('fam-a').innerHTML = fam.map((i, k) => I(i, { cls: 'mix' + ((k % 5) + 1) })).join('') + '<p>Your order ships Friday</p>';
+  const fb = document.getElementById('fam-b');
+  const drawB = w => { fb.style.fontWeight = w; fb.style.setProperty('--i-stroke', (1.1 + (w - 300) / 500 * 1.6).toFixed(2)); fb.innerHTML = fam.map(i => I(i)).join('') + `<p style="font-weight:${w}">${I('bell')} Your order ships Friday</p>`; };
+  const w = document.getElementById('w'); w.addEventListener('input', () => { document.getElementById('w-out').textContent = w.value; drawB(+w.value); }); drawB(400);
+
+  /* states */
+  const tb = document.getElementById('tabbar');
+  const tabs = [['home', 'Home'], ['search', 'Search'], ['heart', 'Saved'], ['bag', 'Bag'], ['user', 'You']];
+  tb.innerHTML = tabs.map(([i, l], k) => `<button role="tab" type="button" aria-selected="${k === 0}" tabindex="${k === 0 ? 0 : -1}"><span class="pill">${I(i)}</span>${l}</button>`).join('');
+  const pick = btn => { [...tb.children].forEach(x => { x.setAttribute('aria-selected', x === btn); x.tabIndex = x === btn ? 0 : -1; }); C.sound.play('tick'); C.haptic(8); };
+  tb.addEventListener('click', e => { const t = e.target.closest('[role=tab]'); if (t) pick(t); });
+  tb.addEventListener('keydown', e => { const list = [...tb.children], i = list.indexOf(document.activeElement); const n = e.key === 'ArrowRight' ? (i + 1) % list.length : e.key === 'ArrowLeft' ? (i - 1 + list.length) % list.length : -1; if (n < 0) return; e.preventDefault(); list[n].focus(); pick(list[n]); });
+
+  /* optical size */
+  const sz = document.getElementById('sz'), opA = document.getElementById('op-a'), opB = document.getElementById('op-b');
+  const opIcons = ['bell', 'search', 'heart'];
+  const drawOp = () => { const s = +sz.value; document.getElementById('sz-out').textContent = s + ' px';
+    opA.innerHTML = opIcons.map(i => I(i)).join(''); opA.querySelectorAll('.i').forEach(x => { x.style.width = x.style.height = s + 'px'; x.style.setProperty('--i-stroke', 2); });
+    /* keep the drawn stroke near 1.5px at 14px rising slowly to ~2.6px at 72px: in grid units = px * 24 / size */
+    const px = 1.35 + (s - 14) * 0.022; opB.innerHTML = opIcons.map(i => I(i)).join(''); opB.querySelectorAll('.i').forEach(x => { x.style.width = x.style.height = s + 'px'; x.style.setProperty('--i-stroke', (px * 24 / s).toFixed(2)); }); };
+  sz.addEventListener('input', drawOp); drawOp();
+
+  /* motion */
+  const moves = document.getElementById('moves');
+  moves.addEventListener('click', e => {
+    const btn = e.target.closest('.mv'); if (!btn) return; const k = btn.dataset.k, svg = btn.querySelector('svg');
+    if (k === 'bell') { C.animate(svg, [{ rotate: '0deg' }, { rotate: '18deg' }, { rotate: '-14deg' }, { rotate: '9deg' }, { rotate: '-5deg' }, { rotate: '0deg' }], { duration: 600, easing: 'ease-out', fill: 'none' }); svg.style.transformOrigin = '50% 10%'; C.sound.play('notify'); C.haptic([10, 60, 10]); }
+    if (k === 'check') { const p = svg.querySelector('path'), L = p.getTotalLength(); if (C.reduced()) C.animate(svg, [{ opacity: 0 }, { opacity: 1 }], { fill: 'none' }); else p.animate([{ strokeDasharray: L, strokeDashoffset: L }, { strokeDasharray: L, strokeDashoffset: 0 }], { duration: 300 * C.t(), easing: 'cubic-bezier(.23,1,.32,1)' }); C.sound.play('confirm'); C.haptic(15); }
+    if (k === 'heart') { const on = btn.getAttribute('aria-pressed') !== 'true'; btn.setAttribute('aria-pressed', on);
+      if (on) { const sp = C.spring(0.35, 0.45); C.animate(svg, [{ scale: 0.6 }, { scale: 1 }], { duration: sp.settle, easing: sp.linear, fill: 'none' }); C.sound.play('select'); C.haptic(12);
+        if (!C.reduced()) { const burst = btn.querySelector('.burst'); for (let i = 0; i < 6; i++) { const d = document.createElement('i'); const ang = i / 6 * Math.PI * 2; Object.assign(d.style, { position: 'absolute', left: '50%', top: '34px', width: '5px', height: '5px', borderRadius: '50%', background: 'currentColor' }); burst.append(d); d.animate([{ transform: 'translate(-50%,-50%)', opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(ang) * 30}px), calc(-50% + ${Math.sin(ang) * 30}px)) scale(.3)`, opacity: 0 }], { duration: 420 * C.t(), easing: 'cubic-bezier(.23,1,.32,1)' }).onfinish = () => d.remove(); } } }
+      else C.sound.play('back'); }
+    if (k === 'menu') { const on = btn.getAttribute('aria-pressed') !== 'true'; btn.setAttribute('aria-pressed', on); btn.setAttribute('aria-label', on ? 'Close menu' : 'Open menu'); C.sound.play(on ? 'open' : 'close'); }
+    if (k === 'play') { const on = btn.getAttribute('aria-pressed') !== 'true'; btn.setAttribute('aria-pressed', on); btn.setAttribute('aria-label', on ? 'Pause' : 'Play'); C.sound.play('tap'); }
+    if (k === 'download') { C.animate(svg.querySelectorAll('path')[0].parentNode, [{ translate: '0 -6px', opacity: .3 }, { translate: '0 0', opacity: 1 }], { duration: 320, fill: 'none' }); C.sound.play('tick'); }
+  });
+
+  /* media */
+  document.getElementById('keyline').innerHTML = I('bell');
+  const items = [['sword', 'r1'], ['shieldp', 'r2'], ['potion', 'r3'], ['gem', 'r4'], ['coin', 'r1'], ['bolt', 'r2'], ['flag', 'r3'], ['sparkle', 'r4']];
+  const inv = document.getElementById('inv'); inv.innerHTML = items.map(([i, r]) => `<span class="slot ${r}">${I(i)}</span>`).join('');
+  for (const [id, cls] of [['sil', 'sil'], ['tiny', 'tiny']]) { const bt = document.getElementById(id); bt.addEventListener('click', () => { const on = inv.classList.toggle(cls); bt.setAttribute('aria-pressed', on); }); }
+  document.getElementById('picto').innerHTML = [['info', ''], ['pin', ''], ['back', 'exit']].map(([i, c]) => `<span class="${c}">${I(i)}</span>`).join('');
+  document.getElementById('fui').innerHTML = [['compass', 'NAV.07'], ['shield', 'HULL 98'], ['bolt', 'PWR'], ['eye', 'SCAN'], ['flag', 'WPT 3']].map(([i, l]) => `<div>${I(i)}<span>${l}</span></div>`).join('');
+}
+</script>
+</body>
+</html>

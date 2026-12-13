@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Texture and material, Conjectur</title>
+<meta name="claude:search" content="Texture and material: film grain on gradients versus flat banded gradients, paper, fabric, metal and glass surfaces on screen, packaging finishes (matte, soft-touch, spot UV, foil, emboss and deboss) with a light you can move, an elegant versus a playful T-shirt, a T-shirt builder that reads your choices, and print methods by how they feel in the hand.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=Fraunces:opsz,wght@9..144,300..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.grad { height: 220px; border-radius: var(--r3); background: linear-gradient(160deg, oklch(.32 .06 260), oklch(.22 .03 250) 60%, oklch(.18 .02 240)); position: relative; overflow: hidden; color: #fff; display: grid; align-content: end; padding: 18px; }
+.grad h4 { margin: 0; font: 800 1.6rem/1 var(--f-display); font-stretch: 112%; }
+.grad p { margin: 4px 0 0; opacity: .8; font-size: .9rem; }
+.grad.grain::before { content: ""; position: absolute; inset: 0; background-image: var(--noise); opacity: var(--g, .18); mix-blend-mode: overlay; pointer-events: none; }
+
+.mats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.mat { height: 150px; border-radius: var(--r3); display: grid; align-content: end; padding: 12px; font-weight: 700; position: relative; overflow: hidden; }
+.mat small { display: block; font-weight: 500; font-size: .78rem; opacity: .8; }
+.m-paper { background: var(--noise), oklch(.95 .02 85); background-blend-mode: multiply; color: oklch(.3 .02 60); }
+.m-fabric { background: repeating-linear-gradient(45deg, oklch(.45 .08 250 / .5) 0 2px, transparent 2px 4px), repeating-linear-gradient(-45deg, oklch(.3 .07 250 / .5) 0 2px, transparent 2px 4px), oklch(.42 .08 250); color: #fff; }
+.m-metal { background: repeating-linear-gradient(90deg, oklch(1 0 0 / .06) 0 1px, transparent 1px 3px), linear-gradient(115deg, oklch(.62 .01 250), oklch(.82 .005 250) 40%, oklch(.58 .01 250) 70%, oklch(.75 .005 250)); color: oklch(.2 .01 250); }
+.m-glass { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='30' cy='40' r='28' fill='%23e8743b'/%3E%3Ccircle cx='75' cy='65' r='24' fill='%233b8fe8'/%3E%3C/svg%3E") center/cover; color: #fff; }
+.m-glass span { position: absolute; inset: 22px 18px auto; padding: 10px 12px; border-radius: 12px; background: oklch(1 0 0 / .18); backdrop-filter: blur(14px) saturate(1.4); border: 1px solid oklch(1 0 0 / .35); text-shadow: 0 1px 2px oklch(0 0 0 / .3); }
+
+.pack { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: 20px; align-items: start; }
+@media (max-width: 760px) { .pack { grid-template-columns: 1fr; } }
+.light { aspect-ratio: 4 / 3; border-radius: var(--r3); background: radial-gradient(circle at var(--lx, 30%) var(--ly, 20%), oklch(.98 .01 80), oklch(.86 .01 80) 70%); display: grid; place-items: center; touch-action: none; cursor: crosshair; perspective: 900px; }
+.box { --lx: 30%; --ly: 20%; width: 62%; aspect-ratio: 1 / 1.15; border-radius: 6px; position: relative; background: oklch(.24 .03 160); box-shadow: 18px 26px 40px oklch(0 0 0 / .28); display: grid; place-items: center; overflow: hidden; transform: rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg)); transition: transform var(--dur-fast) var(--ease-out); }
+.box::before { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.box[data-base=gloss]::before { background: radial-gradient(circle at var(--lx) var(--ly), oklch(1 0 0 / .45), transparent 35%); }
+.box[data-base=matte]::before { background: radial-gradient(circle at var(--lx) var(--ly), oklch(1 0 0 / .1), transparent 70%); }
+.box[data-base=soft]::before { background: var(--noise), radial-gradient(circle at var(--lx) var(--ly), oklch(1 0 0 / .06), transparent 80%); opacity: .5; mix-blend-mode: soft-light; }
+.logo { font: 600 2.4rem/1 Fraunces, Georgia, serif; letter-spacing: .02em; color: oklch(.86 .03 90); position: relative; text-align: center; }
+.logo small { display: block; font: 600 .62rem/1.4 var(--f-body); letter-spacing: .3em; text-transform: uppercase; margin-top: 8px; opacity: .8; }
+.box.uv .logo { color: oklch(.3 .04 160); background: radial-gradient(circle at calc(var(--lx) - 0%) var(--ly), oklch(1 0 0 / .95), oklch(.4 .04 160) 30%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.box.foil .logo { background: linear-gradient(calc(var(--ang, 120) * 1deg), oklch(.58 .1 70), oklch(.92 .09 90) 45%, oklch(.6 .11 65) 55%, oklch(.85 .08 85)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.box.emboss .logo { text-shadow: calc(var(--sx) * -1px) calc(var(--sy) * -1px) 0 oklch(1 0 0 / .25), calc(var(--sx) * 1px) calc(var(--sy) * 1px) 1px oklch(0 0 0 / .5); }
+.box.deboss .logo { text-shadow: calc(var(--sx) * 1px) calc(var(--sy) * 1px) 0 oklch(1 0 0 / .18), calc(var(--sx) * -1px) calc(var(--sy) * -1px) 1px oklch(0 0 0 / .55); }
+.box.emboss.foil .logo, .box.deboss.foil .logo, .box.emboss.uv .logo, .box.deboss.uv .logo { filter: drop-shadow(calc(var(--sx) * 1px) calc(var(--sy) * 1px) 1px oklch(0 0 0 / .45)); text-shadow: none; }
+.finish-ctl { display: grid; gap: 14px; }
+.finish-ctl fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
+.finish-ctl legend { font-weight: 700; font-size: .9rem; margin-bottom: 4px; }
+.finish-ctl label.chk { display: flex; gap: 8px; align-items: center; font-size: .92rem; }
+.finish-note { font-size: .88rem; color: var(--muted); min-height: 4.2em; margin: 0; }
+
+.tees { display: grid; grid-template-columns: 1fr; }
+.tee { width: 100%; max-width: 300px; margin: 0 auto; display: block; }
+.tee .body { stroke: oklch(0 0 0 / .18); stroke-width: 1.5; }
+.tee .seam { fill: none; stroke: oklch(0 0 0 / .14); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.tee .fab { opacity: .5; mix-blend-mode: multiply; }
+
+.builder2 { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 760px) { .builder2 { grid-template-columns: 1fr; } }
+.dials { display: grid; gap: 12px; }
+.dials .lbl { display: block; margin-bottom: 4px; }
+.meter { display: grid; gap: 6px; margin-top: 10px; }
+.meter .track { height: 10px; border-radius: 5px; background: linear-gradient(90deg, oklch(.6 .02 250), var(--accent)); position: relative; }
+.meter .knob { position: absolute; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--surface); border: 3px solid var(--ink); transition: left var(--dur-base) var(--ease-out); }
+.meter .ends { display: flex; justify-content: space-between; font-size: .8rem; font-weight: 700; color: var(--muted); }
+.reads { font-size: .92rem; margin: 6px 0 0; }
+
+.hand td:nth-child(3) { white-space: nowrap; }
+.feel { display: inline-flex; gap: 2px; }
+.feel i { width: 8px; height: 14px; border-radius: 2px; background: var(--line-2); }
+.feel i.on { background: var(--teal); }
+</style>
+</head>
+<body data-page="texture">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Senses and style</p>
+    <h1>Texture and material</h1>
+    <p class="lede">Texture is what a surface would feel like. On paper, fabric and packaging people actually touch it; on screen it's implied by grain, light and depth. Either way it sets the price and the mood before a word is read: soft-touch says premium, a puffy print says fun.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+
+  <section class="tech compare" id="grain" data-short="Grain">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Screen</span><h2>A flat gradient, or one with grain?</h2><p>Dark, slow gradients band into visible stripes on many screens. A few percent of noise hides the steps and adds warmth.</p></div>
+      <div class="options">
+        <figure class="opt"><figcaption><span class="letter">A</span>Flat gradient</figcaption><div class="grad"><h4>Night shift</h4><p>Look closely at the dark corner for stripes.</p></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Same gradient, plus grain</figcaption><div class="grad grain" id="grained"><h4>Night shift</h4><p>Noise breaks up the steps.</p></div>
+          <div class="stage-bar"><label class="field" style="flex:1">Grain <output class="out" id="g-out">18%</output><input type="range" id="g" min="0" max="60" value="18"></label></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul>
+          <li><b>B</b> for large, dark or slow gradients, hero images, film-like or print-like brands. Keep grain still: animated noise is busy and costs battery.</li>
+          <li><b>A</b> for small surfaces and data interfaces, where grain reads as dirt and makes text harder to read. Never put grain behind body text.</li>
+          <li>Past about 25% grain stops being texture and becomes a style statement (lo-fi, zine, hip hop).</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Grain only on big expressive surfaces, 8 to 20%, static, generated with an SVG filter so it costs no download.</p></div>
+      </div>
+      <script type="text/plain" data-lang="css" data-title="Grain from an SVG filter, no image file">:root {
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.hero { position: relative; }
+.hero::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: var(--noise);
+  opacity: .15; mix-blend-mode: overlay;
+}</script>
+    </div>
+  </section>
+
+  <section class="tech" id="materials" data-short="Materials">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Screen</span><h2>Materials on screen</h2><p>Four surfaces drawn with CSS only. Each implies a different object and a different price.</p></div>
+      <div class="tech-body">
+        <div class="mats">
+          <div class="mat m-paper">Paper<small>Warm, quiet, editorial</small></div>
+          <div class="mat m-fabric">Fabric<small>Soft, crafted, apparel</small></div>
+          <div class="mat m-metal">Brushed metal<small>Precise, technical, hardware</small></div>
+          <div class="mat m-glass"><span>Frosted glass</span><small>Layered, light, system</small></div>
+        </div>
+        <div class="why"><h3>Why</h3><ul>
+          <li>Material is a promise: it tells people what kind of thing they're holding before they read it.</li>
+          <li>Use one material family per product, the way you'd use one icon family. Paper cards on a glass toolbar over a metal panel feel like three products.</li>
+          <li>Glass needs a busy background to read as glass, and a solid fallback when <code>backdrop-filter</code> isn't there or contrast drops. See <a href="surfaces.html">Surfaces</a>.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="finishes" data-short="Packaging finishes">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Packaging</span><h2>Finishes, under a light you control</h2><p>Drag across the light box (or use the arrow keys when it's focused) to move the lamp. Finishes only show themselves when light moves over them, which is exactly how people examine a box in a shop.</p></div>
+      <div class="pack">
+        <div class="light" id="light" tabindex="0" role="application" aria-label="Light box. Drag or use arrow keys to move the light."><div class="box" id="box" data-base="soft"><div class="logo">Aster<small>Tea, first flush</small></div></div></div>
+        <div class="finish-ctl">
+          <fieldset><legend>Base coat</legend><div class="seg" role="radiogroup" aria-label="Base coat"><label><input type="radio" name="base" value="gloss"><span>Gloss</span></label><label><input type="radio" name="base" value="matte"><span>Matte</span></label><label><input type="radio" name="base" value="soft" checked><span>Soft-touch</span></label></div></fieldset>
+          <fieldset><legend>On the logo</legend>
+            <label class="chk"><input type="checkbox" data-fin="uv"> Spot UV (gloss only on the logo)</label>
+            <label class="chk"><input type="checkbox" data-fin="foil" checked> Foil</label>
+            <label class="chk"><input type="radio" name="relief" value="none"> Flat</label>
+            <label class="chk"><input type="radio" name="relief" value="emboss" checked> Emboss (raised)</label>
+            <label class="chk"><input type="radio" name="relief" value="deboss"> Deboss (pressed in)</label></fieldset>
+          <p class="finish-note" id="fnote" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="verdict">
+        <div><h3>How the combinations read</h3><ul>
+          <li><b>Soft-touch plus foil plus emboss</b>: the classic premium box. Matte velvet makes the shiny raised logo the only thing that catches the light.</li>
+          <li><b>Matte plus spot UV</b>: modern and quiet. The logo appears only when the box tilts.</li>
+          <li><b>Full gloss</b>: bright, mass-market, cheerful, shows fingerprints. Fine for snacks and toys.</li>
+          <li>Contrast of finish is the point. Foil on gloss on gloss has nothing to stand out from.</li>
+          <li>Emboss and foil need tooling, so they cost more per design; raised (hi-rise) UV coatings fake some of that feel on press (Dieline).</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>One hero finish, one contrasting base. Never more than two special effects on one face.</p></div>
+      </div>
+      <script type="text/plain" data-lang="js" data-title="A light that follows the pointer, as CSS variables">const box = document.querySelector('.box');
+light.addEventListener('pointermove', e => {
+  const r = light.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  box.style.setProperty('--lx', x * 100 + '%');      // highlight position
+  box.style.setProperty('--ly', y * 100 + '%');
+  box.style.setProperty('--ang', 90 + x * 90);        // foil gradient angle
+  box.style.setProperty('--sx', (0.5 - x) * 4);       // emboss shadow offset
+  box.style.setProperty('--sy', (0.5 - y) * 4);
+});</script>
+    </div>
+  </section>
+
+  <section class="tech compare" id="tees" data-short="Elegant vs playful tee">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Apparel</span><h2>What makes a T-shirt elegant, and what makes it playful?</h2><p>Same brand name, two shirts. Nothing here is decoration for its own sake; every difference is a dial.</p></div>
+      <div class="options">
+        <figure class="opt"><figcaption><span class="letter">A</span>Elegant</figcaption><div class="tees" id="tee-a"></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Playful</figcaption><div class="tees" id="tee-b"></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>The dials</h3><div class="scroll"><table>
+          <tr><th>Dial</th><th>Elegant</th><th>Playful</th></tr>
+          <tr><td>Size and placement</td><td>Small, left chest or back neck</td><td>Big, centre, can wrap or tilt</td></tr>
+          <tr><td>Ink colours</td><td>One, tone on tone</td><td>Three or more, bright, contrasting</td></tr>
+          <tr><td>Type</td><td>Light or high-contrast serif, wide tracking</td><td>Heavy, rounded, bouncy baseline</td></tr>
+          <tr><td>Shape</td><td>Thin rules, straight lines</td><td>Blobs, stickers, wobble</td></tr>
+          <tr><td>Method and feel</td><td>Embroidery or soft discharge print</td><td>Puff or plastisol screen print you can feel</td></tr>
+          <tr><td>Fabric</td><td>Heavyweight, muted, garment-dyed</td><td>Bright colour, standard weight</td></tr>
+        </table></div></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Move the dials together. A tiny chest logo in five neon colours reads as a mistake, not a middle ground.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="builder" data-short="Tee builder">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Apparel</span><h2>Turn the dials yourself</h2><p>Each choice nudges the meter. Watch what happens when the dials disagree.</p></div>
+      <div class="builder2">
+        <div class="dials" id="dials"></div>
+        <div><div id="tee-c"></div>
+          <div class="meter" aria-live="polite"><div class="track"><span class="knob" id="knob"></span></div><div class="ends"><span>Elegant</span><span>Playful</span></div><p class="reads" id="reads"></p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="methods" data-short="Print methods">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Apparel</span><h2>Print methods by how they feel</h2><p>Printers call the feel of a print its "hand". A soft hand disappears into the fabric; a heavy hand sits on top.</p></div>
+      <div class="tech-body">
+        <div class="scroll"><table class="hand">
+          <tr><th>Method</th><th>Good for</th><th>Hand</th><th>Limits</th></tr>
+          <tr><td>Screen print (plastisol)</td><td>Bold logos, runs of many shirts</td><td><span class="feel" aria-label="heavy"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></td><td>About 1 to 6 spot colours, one screen each</td></tr>
+          <tr><td>Water-based or discharge</td><td>Vintage, soft, premium</td><td><span class="feel" aria-label="very soft"><i class="on"></i><i></i><i></i><i></i></span></td><td>Best on cotton; discharge needs dyed fabric</td></tr>
+          <tr><td>Direct to garment (DTG)</td><td>Photos, gradients, small runs</td><td><span class="feel" aria-label="soft"><i class="on"></i><i></i><i></i><i></i></span></td><td>Unlimited colours, less punch on dark fabric</td></tr>
+          <tr><td>Puff print</td><td>Playful, streetwear, kids</td><td><span class="feel" aria-label="raised"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></td><td>Raised ink, chunky shapes only</td></tr>
+          <tr><td>Embroidery</td><td>Small marks, caps, premium</td><td><span class="feel" aria-label="textured"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></td><td>About 15 thread colours; text at least 0.25in tall, lines at least 0.05in</td></tr>
+        </table></div>
+        <div class="why"><h3>Why</h3><ul>
+          <li>The method is part of the design. A fine serif can't survive puff print; a photo can't be embroidered.</li>
+          <li>Figures from Custom Ink's printing guide; check with your printer for exact limits.</li>
+          <li>The same idea on screen: grain and texture are the "hand" of a digital surface.</li></ul></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  const NOISE = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
+  document.documentElement.style.setProperty('--noise', NOISE);
+
+  /* grain */
+  const g = document.getElementById('g'); g.addEventListener('input', () => { document.getElementById('grained').style.setProperty('--g', g.value / 100); document.getElementById('g-out').textContent = g.value + '%'; });
+
+  /* finishes */
+  const light = document.getElementById('light'), box = document.getElementById('box'), note = document.getElementById('fnote');
+  let lx = .3, ly = .2;
+  const setLight = (x, y) => { lx = Math.min(1, Math.max(0, x)); ly = Math.min(1, Math.max(0, y));
+    light.style.setProperty('--lx', lx * 100 + '%'); light.style.setProperty('--ly', ly * 100 + '%');
+    box.style.setProperty('--lx', lx * 100 + '%'); box.style.setProperty('--ly', ly * 100 + '%'); box.style.setProperty('--ang', 90 + lx * 90);
+    box.style.setProperty('--sx', ((.5 - lx) * 4).toFixed(2)); box.style.setProperty('--sy', ((.5 - ly) * 4).toFixed(2));
+    if (!C.reduced()) { box.style.setProperty('--ry', ((lx - .5) * 14).toFixed(1) + 'deg'); box.style.setProperty('--rx', ((.5 - ly) * 10).toFixed(1) + 'deg'); } };
+  setLight(lx, ly);
+  light.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) { const r = light.getBoundingClientRect(); setLight((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); } });
+  light.addEventListener('keydown', e => { const s = .06, m = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key]; if (m) { e.preventDefault(); setLight(lx + m[0], ly + m[1]); } });
+  const notes = { gloss: 'Gloss: bright and slick, shows the whole highlight.', matte: 'Matte: the highlight spreads out; colours look deeper and calmer.', soft: 'Soft-touch: a velvety coating you can feel; almost no highlight, so anything shiny on top stands out.' };
+  const syncFin = () => { const base = document.querySelector('[name=base]:checked').value, rel = document.querySelector('[name=relief]:checked').value; box.dataset.base = base; box.classList.toggle('emboss', rel === 'emboss'); box.classList.toggle('deboss', rel === 'deboss');
+    document.querySelectorAll('[data-fin]').forEach(c => box.classList.toggle(c.dataset.fin, c.checked));
+    const fx = [...document.querySelectorAll('[data-fin]:checked')].length + (rel !== 'none' ? 1 : 0);
+    note.textContent = notes[base] + (box.classList.contains('uv') && box.classList.contains('foil') ? ' Foil and spot UV on the same mark fight each other: pick one.' : '') + (fx > 2 ? ' That\'s three effects on one mark, which starts to look busy.' : ''); };
+  document.querySelectorAll('.finish-ctl input').forEach(i => i.addEventListener('change', () => { syncFin(); C.sound.play('tick'); })); syncFin();
+
+  /* tees */
+  let teeN = 0; const TEE = 'M70 30 L110 18 Q150 42 190 18 L230 30 L290 78 L258 122 L232 104 L232 300 L68 300 L68 104 L42 122 L10 78 Z';
+  const tee = (fab, art, label) => { const id = 'tc' + (++teeN); return `<svg class="tee" viewBox="0 0 300 310" role="img" aria-label="${label}"><defs><clipPath id="${id}"><path d="${TEE}"/></clipPath></defs><path class="body" d="${TEE}" fill="${fab}"/><g clip-path="url(#${id})"><rect class="fab" width="300" height="310" fill="url(#weave)"/></g><path class="seam" d="M110 22 Q150 52 190 22 M68 104 L68 300 M232 104 L232 300"/>${art}</svg>`; };
+  const weave = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="weave" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0h4v1H0zM0 2h4v.6H0z" fill="#000" fill-opacity=".07"/></pattern></defs></svg>`;
+  document.body.insertAdjacentHTML('beforeend', weave);
+  const artA = `<g transform="translate(186 92)"><text font-family="Fraunces, Georgia, serif" font-weight="400" font-size="12" letter-spacing="2.6" fill="oklch(.74 .02 90)" text-anchor="middle">ASTER</text><line x1="-16" y1="6" x2="16" y2="6" stroke="oklch(.74 .02 90)" stroke-width=".7"/><text y="15" font-family="Archivo, sans-serif" font-size="4.2" letter-spacing="1.6" fill="oklch(.74 .02 90)" text-anchor="middle">EST. 2026</text></g>`;
+  const artB = `<g transform="translate(150 175) rotate(-6)"><path d="M-78 -40 Q-40 -70 0 -48 Q44 -76 80 -38 Q100 0 72 40 Q30 66 -10 50 Q-60 70 -84 30 Q-104 -6 -78 -40z" fill="oklch(.86 .17 95)"/><text font-family="Archivo, sans-serif" font-weight="900" font-size="44" font-stretch="125%" text-anchor="middle" y="10" fill="oklch(.55 .22 25)" stroke="oklch(.22 .05 270)" stroke-width="2.5" paint-order="stroke">ASTER!</text><circle cx="72" cy="-44" r="14" fill="oklch(.62 .2 300)"/><text x="72" y="-40" font-size="11" font-weight="800" font-family="Archivo, sans-serif" text-anchor="middle" fill="#fff">hi</text><path d="M-70 36 q8 -10 16 0 t16 0 t16 0" fill="none" stroke="oklch(.22 .05 270)" stroke-width="3" stroke-linecap="round"/></g>`;
+  document.getElementById('tee-a').innerHTML = tee('oklch(.27 .015 250)', artA, 'Elegant tee: charcoal heavyweight cotton, small tone-on-tone serif wordmark on the left chest');
+  document.getElementById('tee-b').innerHTML = tee('oklch(.72 .13 220)', artB, 'Playful tee: bright blue, big tilted multi-colour wordmark on a yellow blob with a sticker and a squiggle');
+
+  /* builder */
+  const dials = [
+    ['size', 'Print size', [['chest', 'Small chest', 0], ['mid', 'Medium centre', 1.5], ['big', 'Big centre', 3]]],
+    ['inks', 'Ink colours', [['1', 'One', 0], ['2', 'Two', 1.5], ['5', 'Five', 3]]],
+    ['type', 'Type', [['serif', 'Light serif', 0], ['grot', 'Clean sans', 1.5], ['round', 'Heavy rounded', 3]]],
+    ['fabric', 'Fabric', [['char', 'Charcoal', 0], ['oat', 'Oatmeal', 1], ['pink', 'Hot pink', 3]]],
+    ['method', 'Method', [['emb', 'Embroidery', 0], ['dtg', 'DTG', 1.5], ['puff', 'Puff', 3]]]];
+  const state = { size: 'chest', inks: '1', type: 'serif', fabric: 'char', method: 'emb' };
+  document.getElementById('dials').innerHTML = dials.map(([k, n, opts]) => `<div><span class="lbl">${n}</span><div class="seg" role="radiogroup" aria-label="${n}">${opts.map(([v, l]) => `<label><input type="radio" name="d-${k}" value="${v}" ${state[k] === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div></div>`).join('');
+  const fabs = { char: 'oklch(.27 .015 250)', oat: 'oklch(.9 .025 85)', pink: 'oklch(.7 .2 350)' };
+  const drawC = () => {
+    const sc = dials.map(([k, , o]) => o.find(x => x[0] === state[k])[2]); const avg = sc.reduce((a, b) => a + b) / sc.length; const spread = Math.max(...sc) - Math.min(...sc);
+    const scale = { chest: .38, mid: .7, big: 1 }[state.size], cx = state.size === 'chest' ? 186 : 150, cy = state.size === 'chest' ? 96 : 168;
+    const inkSet = { '1': ['oklch(.78 .03 90)'], '2': ['oklch(.78 .03 90)', 'oklch(.6 .16 30)'], '5': ['oklch(.86 .17 95)', 'oklch(.55 .22 25)', 'oklch(.62 .2 300)', 'oklch(.7 .15 160)', 'oklch(.22 .05 270)'] }[state.inks];
+    const dark = state.fabric === 'char'; const main = state.inks === '1' ? (dark ? inkSet[0] : 'oklch(.35 .03 60)') : inkSet[1] || inkSet[0];
+    const font = { serif: 'font-family="Fraunces, Georgia, serif" font-weight="350" letter-spacing="6"', grot: 'font-family="Archivo, sans-serif" font-weight="600" letter-spacing="2"', round: 'font-family="Archivo, sans-serif" font-weight="900" font-stretch="125%"' }[state.type];
+    const stitch = state.method === 'emb' ? 'stroke-dasharray="1.2 .8" stroke="' + main + '" stroke-width="1"' : state.method === 'puff' ? 'stroke="oklch(0 0 0 / .25)" stroke-width="3" paint-order="stroke"' : '';
+    const blob = state.inks === '5' ? `<path d="M-78 -40 Q-40 -70 0 -48 Q44 -76 80 -38 Q100 0 72 40 Q30 66 -10 50 Q-60 70 -84 30 Q-104 -6 -78 -40z" fill="${inkSet[0]}"/><circle cx="72" cy="-44" r="14" fill="${inkSet[2]}"/><circle cx="-80" cy="42" r="9" fill="${inkSet[3]}"/>` : state.inks === '2' ? `<rect x="-70" y="18" width="140" height="5" rx="2.5" fill="${inkSet[0]}"/>` : `<line x1="-50" y1="18" x2="50" y2="18" stroke="${main}" stroke-width="1"/>`;
+    const art = `<g transform="translate(${cx} ${cy}) scale(${scale}) rotate(${state.type === 'round' ? -6 : 0})">${blob}<text text-anchor="middle" y="8" font-size="${state.type === 'round' ? 44 : 34}" ${font} fill="${main}" ${stitch}>ASTER</text></g>`;
+    document.getElementById('tee-c').innerHTML = tee(fabs[state.fabric], art, 'Your tee');
+    document.getElementById('knob').style.left = (avg / 3 * 100) + '%';
+    document.getElementById('reads').textContent = spread >= 3 ? 'Mixed signals: some dials say elegant and some say playful, so it reads as unsure rather than balanced. Bring the outliers closer.' : avg < .9 ? 'Reads as elegant and restrained.' : avg > 2.1 ? 'Reads as loud and playful.' : 'Reads as relaxed and everyday, which is a fine place to be if it\'s on purpose.';
+  };
+  document.getElementById('dials').addEventListener('change', e => { state[e.target.name.slice(2)] = e.target.value; drawC(); C.sound.play('tick'); }); drawC();
+}
+</script>
+</body>
+</html>

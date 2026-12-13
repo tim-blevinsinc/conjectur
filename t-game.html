@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Template: phone game, Conjectur</title>
+<meta name="claude:search" content="Template: a small playable phone game, Starcatch, combining a main menu with the main action in the thumb zone, a HUD kept inside the safe area, game feel (squash, particles, screen shake, hit pause), sound and haptics on every catch and miss, a pause menu with sound, haptics and reduced motion settings, a game over screen with a reward count-up, and a playful design language.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.phone { width: 360px; max-width: 100%; height: 740px; border-radius: 46px; background: #0d0b1a; padding: 12px; box-shadow: var(--shadow-3), inset 0 0 0 2px oklch(1 0 0 / .08); margin: 0 auto; position: relative; }
+.screen { position: relative; width: 100%; height: 100%; border-radius: 36px; overflow: hidden; background: radial-gradient(120% 80% at 50% 0%, oklch(.42 .16 290), oklch(.2 .09 280) 60%, oklch(.14 .06 270)); color: #fff; font-family: var(--f-display); user-select: none; touch-action: none; }
+.notch { position: absolute; top: 10px; left: 50%; translate: -50% 0; width: 110px; height: 30px; border-radius: 16px; background: #000; z-index: 9; }
+.screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hud { position: absolute; top: 52px; left: 18px; right: 18px; display: flex; align-items: center; gap: 10px; z-index: 5; pointer-events: none; }
+.hud .score { font: 900 1.7rem/1 var(--f-display); font-stretch: 112%; font-variant-numeric: tabular-nums; text-shadow: 0 2px 0 oklch(0 0 0 / .3); flex: 1; }
+.hud .hearts { display: flex; gap: 4px; }
+.hud .hearts svg { width: 22px; height: 22px; color: oklch(.72 .2 10); }
+.hud .hearts svg.lost { color: oklch(1 0 0 / .25); }
+.hud .pause { pointer-events: auto; width: 44px; height: 44px; border-radius: 14px; border: 0; background: oklch(1 0 0 / .14); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.layer { position: absolute; inset: 0; z-index: 7; display: grid; grid-template-rows: 1fr auto; padding: 70px 24px 40px; text-align: center; }
+.layer[hidden] { display: none; }
+.layer.dim { background: oklch(.12 .06 280 / .72); backdrop-filter: blur(6px); }
+:root[data-motion=full] .layer:not([hidden]) { animation: lyr calc(280ms * var(--t)) var(--ease-out); }
+@keyframes lyr { from { opacity: 0; } }
+.logo { align-self: center; display: grid; gap: 8px; justify-items: center; }
+.logo h2 { font: 900 3.2rem/0.9 var(--f-display); font-stretch: 125%; margin: 0; letter-spacing: -.02em; background: linear-gradient(180deg, #fff, oklch(.86 .14 85)); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 0 oklch(.45 .2 300)); }
+:root[data-motion=full] .logo h2 { animation: bob calc(2.4s * var(--t)) ease-in-out infinite; }
+@keyframes bob { 50% { translate: 0 -6px; rotate: -2deg; } }
+.logo p { margin: 0; opacity: .8; font: 600 .95rem var(--f-body); }
+.best { font: 700 .85rem var(--f-body); opacity: .75; }
+.thumb { display: grid; gap: 12px; }
+.gbtn { min-height: 56px; border: 0; border-radius: 18px; font: 900 1.15rem var(--f-display); font-stretch: 112%; letter-spacing: .02em; cursor: pointer; color: #2a1640; background: linear-gradient(180deg, oklch(.9 .15 90), oklch(.8 .17 70)); box-shadow: 0 6px 0 oklch(.55 .16 55), 0 10px 20px oklch(0 0 0 / .3); transition: translate var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out); }
+.gbtn:active { translate: 0 4px; box-shadow: 0 2px 0 oklch(.55 .16 55), 0 4px 10px oklch(0 0 0 / .3); }
+.gbtn.alt { background: oklch(1 0 0 / .14); color: #fff; box-shadow: 0 4px 0 oklch(0 0 0 / .25); font-size: 1rem; min-height: 50px; }
+.gbtn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.toggles { display: grid; gap: 8px; align-self: center; text-align: left; }
+.toggles h3 { margin: 0 0 8px; font: 900 2rem var(--f-display); font-stretch: 120%; text-align: center; }
+.tg { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: oklch(1 0 0 / .1); border-radius: 14px; padding: 12px 14px; font: 700 1rem var(--f-body); cursor: pointer; }
+.tg input { appearance: none; width: 50px; height: 30px; border-radius: 15px; background: oklch(1 0 0 / .25); position: relative; cursor: pointer; transition: background var(--dur-fast); flex: none; }
+.tg input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: translate var(--dur-fast) var(--spring-snappy); }
+.tg input:checked { background: oklch(.75 .17 150); }
+.tg input:checked::after { translate: 20px 0; }
+.tg input:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.over .big { font: 900 4rem/1 var(--f-display); font-variant-numeric: tabular-nums; }
+.over .stars { display: flex; gap: 8px; justify-content: center; font-size: 2.4rem; }
+.over .stars span { opacity: .25; }
+.over .stars span.on { opacity: 1; filter: drop-shadow(0 0 10px oklch(.85 .16 85)); }
+.hint { position: absolute; bottom: 30px; left: 0; right: 0; text-align: center; font: 700 .9rem var(--f-body); opacity: .75; z-index: 4; pointer-events: none; }
+.layout-note { display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: start; }
+@media (max-width: 760px) { .layout-note { grid-template-columns: 1fr; } }
+.legend-note { display: grid; gap: 10px; font-size: .95rem; }
+.legend-note label { display: flex; gap: 8px; align-items: center; }
+.zones { position: absolute; inset: 0; z-index: 8; pointer-events: none; display: none; }
+.zones[data-on=true] { display: block; }
+.zones .safe { position: absolute; inset: 44px 8px 22px; border: 2px dashed oklch(.85 .15 90); border-radius: 30px; }
+.zones .thumbz { position: absolute; left: 0; right: 0; bottom: 0; height: 42%; background: oklch(.75 .17 150 / .18); border-top: 2px dashed oklch(.75 .17 150); }
+.zones span { position: absolute; font: 700 .7rem var(--f-mono); background: oklch(0 0 0 / .6); padding: 2px 6px; border-radius: 4px; }
+</style>
+</head>
+<body data-page="t-game">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Templates</p>
+    <h1>Template: a game on a phone</h1>
+    <p class="lede">Starcatch is a tiny game you can actually play: drag or tap to move the basket, catch stars, miss the rocks. It has a main menu, a HUD, a pause menu with settings and a game over screen. Turn sound on in Settings at the top of this site for the full effect. On a phone it also buzzes, if you allow haptics.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+  <section class="tech" id="template" data-short="The template">
+    <div class="wrap layout-note">
+      <div class="phone"><div class="screen" id="screen"><div class="notch"></div><canvas id="cv" aria-hidden="true"></canvas>
+        <div class="hud" id="hud" hidden><span class="score" id="score" aria-live="off">0</span><span class="hearts" id="hearts" aria-label="3 lives"></span><button class="pause" type="button" id="pause" aria-label="Pause"></button></div>
+        <div class="hint" id="hint" hidden>Drag, tap a side, or use the arrow keys</div>
+        <div class="layer" id="menu"><div class="logo"><h2>Star<br>catch</h2><p>Catch the falling stars</p><span class="best" id="best">Best: 0</span></div><div class="thumb"><button class="gbtn" type="button" id="play">Play</button><button class="gbtn alt" type="button" id="m-set">Settings</button></div></div>
+        <div class="layer dim" id="paused" hidden><div class="toggles"><h3>Paused</h3><label class="tg">Sound<input type="checkbox" id="t-snd"></label><label class="tg">Haptics<input type="checkbox" id="t-hap"></label><label class="tg">Reduce motion<input type="checkbox" id="t-mot"></label></div><div class="thumb"><button class="gbtn" type="button" id="resume">Resume</button><button class="gbtn alt" type="button" id="quit">Quit to menu</button></div></div>
+        <div class="layer dim over" id="over" hidden><div class="logo"><p>Game over</p><span class="big" id="final">0</span><div class="stars" id="ostars" aria-hidden="true"><span>★</span><span>★</span><span>★</span></div><span class="best" id="obest"></span></div><div class="thumb"><button class="gbtn" type="button" id="again">Play again</button><button class="gbtn alt" type="button" id="o-menu">Menu</button></div></div>
+        <div class="zones" id="zones"><div class="safe"><span style="top:6px;left:12px">safe area</span></div><div class="thumbz"><span style="top:6px;right:12px">easy thumb reach</span></div></div>
+      </div></div>
+      <div class="legend-note">
+        <p><b>How it is laid out.</b> Everything you press while playing or in a menu sits in the bottom 40% of the screen, where a thumb reaches without shifting grip. The score, lives and pause button sit below the notch, inside the safe area, and pause is the one control up top because it is rare and must never be pressed by accident.</p>
+        <label class="check"><input type="checkbox" id="show-z"> Show the safe area and thumb zone</label>
+        <p class="muted">Keyboard: arrows or A and D move, Space or Escape pauses. A gamepad works too: stick or D-pad moves, Start pauses.</p>
+      </div>
+    </div>
+  </section>
+  <section class="tech" id="used" data-short="Techniques used">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Inside</span><h2>Techniques in this template</h2></div>
+      <ul class="used">
+        <li><a href="screens.html">Thumb zone and safe area</a>: actions low, HUD below the notch.</li>
+        <li><a href="games.html">Game feel</a>: the basket squashes on a catch, stars burst, a short hit pause and shake on a miss.</li>
+        <li><a href="sound.html">Sound</a>: a rising note for each catch in a streak, a low thud for a miss, a short tune at the end.</li>
+        <li><a href="sound.html">Haptics</a>: one short tick for a catch, a longer double pulse for a miss, nothing for menus.</li>
+        <li><a href="game-menus.html">Pause menu</a> that pauses everything, with settings you can change mid-game.</li>
+        <li><a href="inputs.html">Every input</a>: touch drag or tap, keyboard and gamepad, all driving the same move.</li>
+        <li><a href="languages.html">Playful language</a>: wide heavy type, chunky pressable buttons, bright stars, bouncy springs.</li>
+        <li><a href="micro.html">Count-up reward</a> and stars on the game over screen.</li>
+        <li><a href="motion-system.html">Reduced motion</a> keeps the game but turns off shake, bob and particles.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  const I = C.icon, $ = id => document.getElementById(id);
+  const scr = $('screen'), cv = $('cv'), cx = cv.getContext('2d');
+  let W = 0, H = 0, dpr = Math.min(2, devicePixelRatio || 1);
+  const size = () => { W = scr.clientWidth; H = scr.clientHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  size(); new ResizeObserver(size).observe(scr);
+  $('pause').innerHTML = I('pause');
+  const calm = () => C.reduced() || localGameCalm; let localGameCalm = false;
+  let state = 'menu', score = 0, lives = 3, streak = 0, best = +(C.store.get('starcatch-best') || 0);
+  $('best').textContent = `Best: ${best}`;
+  const bk = { x: 0, w: 74, target: 0, squash: 0 }; let items = [], parts = [], shake = 0, freeze = 0, spawnT = 0, speed = 1, last = 0;
+  const hearts = () => { $('hearts').innerHTML = [0, 1, 2].map(i => C.icon('heart', { filled: true, cls: i >= lives ? 'lost' : '' })).join(''); $('hearts').setAttribute('aria-label', `${lives} ${lives === 1 ? 'life' : 'lives'}`); };
+  const show = id => { ['menu', 'paused', 'over'].forEach(l => $(l).hidden = l !== id); $('hud').hidden = !(id === null || id === 'paused'); };
+  const start = () => { score = 0; lives = 3; streak = 0; items = []; parts = []; speed = 1; spawnT = 0; bk.x = bk.target = W / 2; $('score').textContent = '0'; hearts(); show(null); state = 'play'; $('hint').hidden = false; setTimeout(() => $('hint').hidden = true, 2500); C.sound.play('confirm', { palette: 'playful' }); last = performance.now(); scr.focus?.(); };
+  const pause = () => { if (state !== 'play') return; state = 'paused'; $('t-snd').checked = C.sound.on(); $('t-hap').checked = C.store.get('haptics') === 'on'; $('t-mot').checked = calm(); show('paused'); C.sound.play('open', { palette: 'playful' }); $('resume').focus(); };
+  const resume = () => { if (state !== 'paused') return; show(null); state = 'play'; last = performance.now(); C.sound.play('close', { palette: 'playful' }); };
+  const over = () => { state = 'over'; const nb = score > best; if (nb) { best = score; C.store.set('starcatch-best', best); } show('over'); $('obest').textContent = nb ? 'New best!' : `Best: ${best}`; const stars = score >= 30 ? 3 : score >= 15 ? 2 : score >= 5 ? 1 : 0;
+    const f = $('final'); const s0 = $('ostars').children; [...s0].forEach(s => s.classList.remove('on'));
+    if (calm()) { f.textContent = score; [...s0].slice(0, stars).forEach(s => s.classList.add('on')); }
+    else { const t0 = performance.now(), dur = 600 + score * 15; const tick = now => { const p = Math.min(1, (now - t0) / dur); f.textContent = Math.round(score * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(tick); else [...s0].slice(0, stars).forEach((s, i) => setTimeout(() => { s.classList.add('on'); C.animate(s, [{ scale: .3 }, { scale: 1 }], { duration: 400, easing: C.spring(.4, .5).linear }); C.sound.play('reward', { palette: 'playful' }); }, i * 220)); }; requestAnimationFrame(tick); }
+    C.sound.play(score ? 'notify' : 'error', { palette: 'playful' }); C.say(`Game over. Score ${score}.${nb ? ' New best.' : ''}`); $('again').focus(); };
+  $('play').addEventListener('click', start); $('again').addEventListener('click', start);
+  $('pause').addEventListener('click', pause); $('resume').addEventListener('click', resume);
+  $('quit').addEventListener('click', () => { state = 'menu'; show('menu'); $('best').textContent = `Best: ${best}`; });
+  $('o-menu').addEventListener('click', () => { state = 'menu'; show('menu'); $('best').textContent = `Best: ${best}`; });
+  $('m-set').addEventListener('click', () => { state = 'paused-menu'; $('t-snd').checked = C.sound.on(); $('t-hap').checked = C.store.get('haptics') === 'on'; $('t-mot').checked = calm(); ['menu', 'over'].forEach(l => $(l).hidden = true); $('paused').hidden = false; $('resume').textContent = 'Back'; $('quit').hidden = true; });
+  $('resume').addEventListener('click', () => { if (state === 'paused-menu') { state = 'menu'; show('menu'); $('resume').textContent = 'Resume'; $('quit').hidden = false; } });
+  $('t-snd').addEventListener('change', e => { C.store.set('sound', e.target.checked ? 'on' : null); const h = document.getElementById('snd'); if (h) h.checked = e.target.checked; document.dispatchEvent(new Event('soundchange')); if (e.target.checked) C.sound.play('tap', { palette: 'playful' }); });
+  $('t-hap').addEventListener('change', e => { C.store.set('haptics', e.target.checked ? 'on' : null); const h = document.getElementById('hap'); if (h) h.checked = e.target.checked; if (e.target.checked) C.haptic(15); });
+  $('t-mot').addEventListener('change', e => { localGameCalm = e.target.checked; });
+  $('show-z').addEventListener('change', e => $('zones').dataset.on = e.target.checked);
+  /* input: drag, tap sides, keys, gamepad */
+  let keys = {}, drag = false;
+  scr.addEventListener('pointerdown', e => { if (state !== 'play' || e.target.closest('button')) return; drag = true; const r = scr.getBoundingClientRect(); bk.target = e.clientX - r.left; });
+  scr.addEventListener('pointermove', e => { if (!drag) return; const r = scr.getBoundingClientRect(); bk.target = e.clientX - r.left; });
+  addEventListener('pointerup', () => drag = false);
+  scr.tabIndex = 0; scr.setAttribute('aria-label', 'Game screen');
+  scr.addEventListener('keydown', e => { if (['ArrowLeft', 'ArrowRight', 'a', 'd', ' '].includes(e.key)) e.preventDefault(); keys[e.key] = true; if ((e.key === ' ' || e.key === 'Escape') && !e.repeat) state === 'play' ? pause() : state === 'paused' && resume(); });
+  scr.addEventListener('keyup', e => keys[e.key] = false);
+  let startWas = false;
+  const pad = () => { const g = navigator.getGamepads ? [...navigator.getGamepads()].find(Boolean) : null; if (!g) return 0; const st = g.buttons[9]?.pressed; if (st && !startWas) state === 'play' ? pause() : state === 'paused' && resume(); startWas = st; let ax = g.axes[0] || 0; if (Math.abs(ax) < .2) ax = 0; if (g.buttons[14]?.pressed) ax = -1; if (g.buttons[15]?.pressed) ax = 1; return ax; };
+  /* game loop */
+  const burst = (x, y, col) => { if (calm()) return; for (let i = 0; i < 14; i++) { const a = Math.random() * Math.PI * 2, s = 60 + Math.random() * 160; parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, l: .6, c: col }); } };
+  const star = (x, y, r, rot) => { cx.beginPath(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * .45 : r, a = rot + i * Math.PI / 5; cx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } cx.closePath(); };
+  const bg = []; for (let i = 0; i < 50; i++) bg.push([Math.random(), Math.random(), Math.random() * 1.5 + .3]);
+  const loop = now => { requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000) || 0; last = now;
+    const ax = pad(); if (state === 'play') {
+      if (freeze > 0) { freeze -= dt; } else {
+        const kx = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0) + ax; if (kx) bk.target = bk.x + kx * 420 * dt * 2;
+        bk.target = Math.max(bk.w / 2 + 8, Math.min(W - bk.w / 2 - 8, bk.target)); bk.x += (bk.target - bk.x) * Math.min(1, dt * 18);
+        speed += dt * .02; spawnT -= dt; if (spawnT <= 0) { spawnT = Math.max(.35, .9 - score * .012); items.push({ x: 30 + Math.random() * (W - 60), y: 90, v: (150 + Math.random() * 80) * speed, rock: Math.random() < .22, rot: Math.random() * 6 }); }
+        const by = H - 100;
+        items.forEach(it => { it.y += it.v * dt; it.rot += dt * 2; if (!it.done && it.y > by - 12 && it.y < by + 16 && Math.abs(it.x - bk.x) < bk.w / 2 + 6) { it.done = true;
+            if (it.rock) { lives--; streak = 0; hearts(); shake = .3; freeze = .08; C.sound.play('thud', { palette: 'playful' }); C.haptic([40, 60, 40]); burst(it.x, it.y, '#b8a4d8'); if (lives <= 0) setTimeout(over, 350); }
+            else { score++; streak++; $('score').textContent = score; bk.squash = 1; C.sound.play('tick', { palette: 'playful' }); C.haptic(10); burst(it.x, it.y, '#ffd86b'); if (!calm()) C.animate($('score'), [{ scale: 1.35 }, { scale: 1 }], { duration: 260, easing: C.spring(.26, .5).linear }); if (streak % 5 === 0) C.sound.play('reward', { palette: 'playful' }); } }
+          if (!it.done && !it.rock && it.y > H + 20) { it.done = true; streak = 0; } });
+        items = items.filter(it => !it.done && it.y < H + 40); }
+    }
+    parts.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 400 * dt; p.l -= dt; }); parts = parts.filter(p => p.l > 0);
+    bk.squash = Math.max(0, bk.squash - dt * 5); shake = Math.max(0, shake - dt);
+    cx.clearRect(0, 0, W, H); cx.save(); if (shake && !calm()) cx.translate((Math.random() - .5) * 12 * shake / .3, (Math.random() - .5) * 12 * shake / .3);
+    bg.forEach(([x, y, r]) => { cx.fillStyle = `rgba(255,255,255,${.25 + r * .2})`; cx.beginPath(); cx.arc(x * W, ((y * H + (calm() ? 0 : now * .01 * r)) % H), r, 0, 7); cx.fill(); });
+    if (state !== 'menu') { items.forEach(it => { if (it.rock) { cx.fillStyle = '#8f7fb2'; cx.beginPath(); cx.ellipse(it.x, it.y, 16, 13, it.rot, 0, 7); cx.fill(); cx.fillStyle = '#6e5f94'; cx.beginPath(); cx.arc(it.x - 4, it.y - 2, 3, 0, 7); cx.fill(); } else { cx.fillStyle = '#ffd86b'; cx.shadowColor = '#ffd86b'; cx.shadowBlur = 14; star(it.x, it.y, 15, it.rot); cx.fill(); cx.shadowBlur = 0; } });
+      const by = H - 100, sq = calm() ? 0 : Math.sin(bk.squash * Math.PI) * .25; cx.save(); cx.translate(bk.x, by); cx.scale(1 + sq, 1 - sq); cx.fillStyle = '#ff7aa8'; cx.beginPath(); cx.roundRect(-bk.w / 2, -10, bk.w, 26, [4, 4, 14, 14]); cx.fill(); cx.fillStyle = '#ffb3cc'; cx.fillRect(-bk.w / 2, -10, bk.w, 6); cx.restore(); }
+    parts.forEach(p => { cx.globalAlpha = Math.max(0, p.l / .6); cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, p.y, 3, 0, 7); cx.fill(); }); cx.globalAlpha = 1; cx.restore(); };
+  requestAnimationFrame(loop);
+  addEventListener('blur', pause); document.addEventListener('visibilitychange', () => document.hidden && pause());
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design languages, Conjectur</title>
+<meta name="claude:search" content="Design languages: one product card dressed as sci-fi, hip hop, elegant minimal and playful, where type, colour, shape, texture, icons, motion and sound all change together; a table of the dials for each style; a mixed style versus a cohesive one; building a style as one set of tokens; what game developers say about style and legibility.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=Fraunces:opsz,wght@9..144,300..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+/* each language is one set of tokens; the card below only reads tokens */
+.lang { --bg: oklch(.97 .01 90); --fg: oklch(.22 .02 260); --sub: oklch(.5 .02 260); --acc: oklch(.6 .17 30); --on-acc: #fff; --line-c: oklch(.85 .01 260);
+  --font-h: var(--f-display); --font-b: var(--f-body); --h-wght: 800; --h-wdth: 100%; --h-case: none; --h-track: 0; --h-size: 2rem;
+  --rad: 12px; --bw: 1px; --icon: 2; --pad: 22px; --tex: none; --tex-o: 0; --tilt: 0deg;
+  --mdur: 240ms; --mease: cubic-bezier(.2, .8, .2, 1); --clip: none; }
+.lang[data-lang=scifi] { --bg: oklch(.17 .03 250); --fg: oklch(.92 .03 210); --sub: oklch(.68 .06 210); --acc: oklch(.83 .14 195); --on-acc: oklch(.17 .03 250); --line-c: oklch(.83 .14 195 / .35);
+  --font-h: var(--f-mono); --font-b: var(--f-mono); --h-wght: 600; --h-case: uppercase; --h-track: .12em; --h-size: 1.5rem;
+  --rad: 0px; --bw: 1px; --icon: 1.25; --tex: repeating-linear-gradient(0deg, oklch(1 0 0 / .05) 0 1px, transparent 1px 3px); --tex-o: 1;
+  --mdur: 140ms; --mease: steps(4, end); --clip: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
+.lang[data-lang=hiphop] { --bg: oklch(.15 .005 60); --fg: oklch(.96 .01 90); --sub: oklch(.75 .01 90); --acc: oklch(.83 .16 88); --on-acc: oklch(.15 .005 60); --line-c: oklch(.96 .01 90 / .2);
+  --font-h: var(--f-display); --h-wght: 900; --h-wdth: 125%; --h-case: uppercase; --h-track: -.01em; --h-size: 2.6rem;
+  --rad: 4px; --bw: 3px; --icon: 2.75; --tex: var(--noise); --tex-o: .35; --tilt: -3deg;
+  --mdur: 320ms; --mease: cubic-bezier(.3, 1.6, .5, 1); }
+.lang[data-lang=elegant] { --bg: oklch(.975 .006 85); --fg: oklch(.24 .01 60); --sub: oklch(.52 .01 60); --acc: oklch(.24 .01 60); --on-acc: oklch(.975 .006 85); --line-c: oklch(.24 .01 60 / .2);
+  --font-h: Fraunces, Georgia, serif; --h-wght: 320; --h-track: .02em; --h-size: 2.3rem;
+  --rad: 0px; --bw: .5px; --icon: 1; --pad: 34px;
+  --mdur: 520ms; --mease: cubic-bezier(.45, 0, .2, 1); }
+.lang[data-lang=playful] { --bg: oklch(.95 .04 330); --fg: oklch(.3 .1 290); --sub: oklch(.48 .08 290); --acc: oklch(.66 .2 25); --on-acc: #fff; --line-c: oklch(.3 .1 290 / .15);
+  --font-h: var(--f-body); --h-wght: 800; --h-size: 2.1rem;
+  --rad: 26px; --bw: 2px; --icon: 2.5; --tilt: 0deg;
+  --mdur: 420ms; --mease: cubic-bezier(.34, 1.8, .5, 1); }
+
+.lang-stage { display: grid; place-items: center; padding: 30px 16px; border-radius: var(--r3); background: var(--paper-2); }
+.pcard { width: min(100%, 420px); background: var(--bg); color: var(--fg); font-family: var(--font-b); border-radius: var(--rad); border: var(--bw) solid var(--line-c); padding: var(--pad); position: relative; overflow: hidden; clip-path: var(--clip); box-shadow: 0 14px 40px oklch(0 0 0 / .18);
+  transition: background-color var(--mdur) var(--mease), color var(--mdur) var(--mease), border-radius var(--mdur) var(--mease), padding var(--mdur) var(--mease); }
+.pcard::before { content: ""; position: absolute; inset: 0; background: var(--tex); opacity: var(--tex-o); pointer-events: none; mix-blend-mode: overlay; }
+.pcard > * { position: relative; }
+.pcard .art { aspect-ratio: 16 / 9; border-radius: calc(var(--rad) * .6); margin-bottom: 18px; overflow: hidden; background: var(--art); display: grid; place-items: center; }
+.pcard .art svg { width: 100%; height: 100%; }
+.pcard .kicker { font-size: .72rem; text-transform: uppercase; letter-spacing: .18em; color: var(--sub); margin: 0 0 6px; }
+.pcard h3 { font-family: var(--font-h); font-weight: var(--h-wght); font-stretch: var(--h-wdth); text-transform: var(--h-case); letter-spacing: var(--h-track); font-size: var(--h-size); line-height: 1; margin: 0 0 8px; rotate: var(--tilt); transform-origin: left; }
+.pcard p.copy { margin: 0 0 16px; color: var(--sub); font-size: .95rem; line-height: 1.5; }
+.pcard .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+.pcard .tags span { font-size: .75rem; padding: 4px 10px; border-radius: calc(var(--rad) * .8 + 2px); border: var(--bw) solid var(--line-c); }
+.pcard .acts { display: flex; gap: 10px; align-items: center; }
+.pcard .play { --i-stroke: var(--icon); width: 52px; height: 52px; border-radius: calc(var(--rad) + 4px); border: 0; background: var(--acc); color: var(--on-acc); display: grid; place-items: center; cursor: pointer; flex: none; }
+.lang[data-lang=elegant] .pcard .play { border-radius: 50%; background: transparent; color: var(--fg); border: 1px solid var(--fg); }
+.pcard .play .i { width: 22px; height: 22px; }
+.pcard .buy { flex: 1; min-height: 52px; border-radius: calc(var(--rad) + 4px); border: var(--bw) solid var(--fg); background: transparent; color: var(--fg); font: inherit; font-weight: 700; cursor: pointer; text-transform: var(--h-case); letter-spacing: calc(var(--h-track) * .6); display: inline-flex; align-items: center; justify-content: center; gap: 8px; --i-stroke: var(--icon); }
+.lang[data-lang=elegant] .pcard .buy { font-weight: 400; letter-spacing: .14em; text-transform: uppercase; font-size: .8rem; }
+.pcard .bar { height: 4px; background: var(--line-c); margin-top: 18px; border-radius: 2px; overflow: hidden; }
+.pcard .bar i { display: block; height: 100%; width: 0; background: var(--acc); }
+.lang[data-lang=elegant] .pcard .bar { height: 1px; }
+.lang-switch { display: flex; justify-content: center; margin-bottom: 16px; }
+.lang-out { font-size: .9rem; color: var(--muted); text-align: center; margin: 12px 0 0; min-height: 1.5em; }
+
+.dial-table th:first-child, .dial-table td:first-child { font-weight: 700; white-space: nowrap; }
+.dial-table td { font-size: .88rem; vertical-align: top; }
+.swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 2px; border: 1px solid oklch(0 0 0 / .15); }
+
+.mini { display: grid; gap: 10px; }
+.mini .lang { display: block; }
+.tok-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+</style>
+</head>
+<body data-page="languages">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Senses and style</p>
+    <h1>Design languages</h1>
+    <p class="lede">A design language is every small choice pointing the same way: type, colour, shape, texture, icons, motion, sound, even the words. Change the genre and all of them move together. Sci-fi isn't a font; it's a font plus a palette plus a way of moving plus a sound.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+
+  <section class="tech" id="one-card" data-short="One card, four styles">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Cohesion</span><h2>One product, four languages</h2><p>The same card and the same content. Switch the language, then press play and buy. With sounds on (Settings, top right), each language has its own voice: the same seven sounds, retuned.</p></div>
+      <div class="tech-body">
+        <div>
+          <div class="lang-switch"><div class="seg" role="radiogroup" aria-label="Design language" id="lsw"><label><input type="radio" name="lang" value="scifi" checked><span>Sci-fi</span></label><label><input type="radio" name="lang" value="hiphop"><span>Hip hop</span></label><label><input type="radio" name="lang" value="elegant"><span>Elegant minimal</span></label><label><input type="radio" name="lang" value="playful"><span>Playful</span></label></div></div>
+          <div class="lang-stage"><div class="lang" id="lang" data-lang="scifi"><article class="pcard" id="pcard">
+            <div class="art" id="art"></div>
+            <p class="kicker" id="kick">New album</p>
+            <h3 id="title">Orbit</h3>
+            <p class="copy" id="copy">Ten tracks recorded in one night. Out Friday on vinyl and every streaming service.</p>
+            <div class="tags"><span>10 tracks</span><span>42 min</span><span>Vinyl</span></div>
+            <div class="acts"><button class="play" type="button" id="play" aria-label="Play preview" aria-pressed="false"></button><button class="buy" type="button" id="buy"></button></div>
+            <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+          </article></div></div>
+          <p class="lang-out" id="lout" aria-live="polite"></p>
+        </div>
+        <div class="why"><h3>Why</h3><ul>
+          <li>Every token changes at once, so each version feels like a whole world, not the same card with a new font.</li>
+          <li><b>Motion is part of the language</b>: sci-fi steps (machines move in ticks), hip hop hits and overshoots on the beat, elegant glides slowly, playful bounces.</li>
+          <li><b>Sound too</b>: square waves for sci-fi, low triangle thumps for hip hop, soft sine for elegant, a brighter pitch for playful. Same vocabulary (see <a href="sound.html">Sound and haptics</a>), different accent.</li>
+          <li>Under reduced motion each language keeps its colour, type and sound and drops the movement.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="dials" data-short="The dials">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Cohesion</span><h2>The dials for each language</h2><p>Use this as a starting point, not a rulebook. Genres are conventions; Leanne Bayley of Atomhawk's advice to game teams is to know the conventions before you break them.</p></div>
+      <div class="scroll"><table class="dial-table">
+        <tr><th>Dial</th><th>Sci-fi</th><th>Hip hop</th><th>Elegant minimal</th><th>Playful</th></tr>
+        <tr><td>Type</td><td>Monospace or squared sans, uppercase, wide tracking</td><td>Heavy, wide or condensed display, all caps, tight</td><td>Light high-contrast serif, generous tracking</td><td>Rounded, heavy, friendly</td></tr>
+        <tr><td>Colour</td><td><span class="swatch" style="background:oklch(.17 .03 250)"></span><span class="swatch" style="background:oklch(.83 .14 195)"></span> Dark field, one glowing accent</td><td><span class="swatch" style="background:oklch(.15 .005 60)"></span><span class="swatch" style="background:oklch(.83 .16 88)"></span> Black, gold or a loud primary</td><td><span class="swatch" style="background:oklch(.975 .006 85)"></span><span class="swatch" style="background:oklch(.24 .01 60)"></span> Paper and ink, almost no colour</td><td><span class="swatch" style="background:oklch(.95 .04 330)"></span><span class="swatch" style="background:oklch(.66 .2 25)"></span> Pastel field, bright accent</td></tr>
+        <tr><td>Shape</td><td>Chamfered corners, thin lines, brackets</td><td>Hard edges, thick strokes, tilt, stickers</td><td>Square, hairlines, lots of space</td><td>Big radius, blobs</td></tr>
+        <tr><td>Texture</td><td>Scan lines, grid, glow</td><td>Heavy grain, photocopy, halftone</td><td>Paper, none</td><td>Flat, maybe soft shadow</td></tr>
+        <tr><td>Icons</td><td>Thin, geometric</td><td>Thick, bold</td><td>Hairline</td><td>Rounded, filled</td></tr>
+        <tr><td>Motion</td><td>Fast, stepped, typed-on, scan reveals</td><td>On the beat, hard hits, overshoot</td><td>Slow, eased, fades</td><td>Springy, squash and stretch</td></tr>
+        <tr><td>Sound</td><td>Synthetic blips, square waves</td><td>Low kicks, vinyl scratch, bass</td><td>Soft sine, or silence</td><td>Pops, rising chimes</td></tr>
+        <tr><td>Words</td><td>Terse, systems voice: "ACCESS GRANTED"</td><td>Confident, slang where it fits</td><td>Few, precise</td><td>Warm, exclamation allowed</td></tr>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="mixed" data-short="Mixed vs cohesive">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Cohesion</span><h2>Mixed signals, or one voice?</h2><p>Both cards use parts of the dials above. One takes them from four different languages.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Parts from every language</figcaption><div class="lang-stage"><div class="lang" id="mix-a" style="--bg:oklch(.17 .03 250);--fg:oklch(.92 .03 210);--sub:oklch(.68 .06 210);--acc:oklch(.66 .2 25);--line-c:oklch(1 0 0 / .2);--font-h:Fraunces,Georgia,serif;--h-wght:320;--h-size:2.3rem;--rad:26px;--bw:3px;--icon:1;--tilt:-3deg;--mdur:420ms;--mease:cubic-bezier(.34,1.8,.5,1)"><article class="pcard"><p class="kicker">New album</p><h3>Orbit</h3><p class="copy">Ten tracks recorded in one night.</p><div class="acts"><button class="play" type="button" data-mix="a" aria-label="Play preview"></button><button class="buy" type="button" data-mix="a"></button></div></article></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>One language, all the way</figcaption><div class="lang-stage"><div class="lang" data-lang="scifi" id="mix-b"><article class="pcard"><p class="kicker">New album</p><h3>Orbit</h3><p class="copy">Ten tracks recorded in one night.</p><div class="acts"><button class="play" type="button" data-mix="b" aria-label="Play preview"></button><button class="buy" type="button" data-mix="b"></button></div></article></div></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul>
+          <li><b>B</b> almost always: a dark sci-fi field with a delicate serif, a bubbly radius and a bouncy hip hop tilt (A) reads as nobody being in charge.</li>
+          <li>Deliberate contrast is different from accident: one elegant serif headline on an otherwise brutal layout can be a statement, if it's the only exception and it repeats.</li>
+          <li>Gregory Lobanov on Beastieball's interface: one shape motif applied everywhere, so even small panels feel like the same game.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Pick the language first, then derive every token from it. One deliberate exception at most.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="tokens" data-short="As tokens">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Build</span><h2>A language is a set of tokens</h2><p>Components never name a colour or a duration. They read tokens, and the language swaps the tokens. That is how this page changes everything with one attribute.</p></div>
+      <div class="tech-body">
+        <div class="tok-grid">
+          <script type="text/plain" data-lang="css" data-title="Tokens per language">[data-lang=scifi] {
+  --bg: oklch(.17 .03 250); --acc: oklch(.83 .14 195);
+  --font-h: "JetBrains Mono", monospace; --h-case: uppercase;
+  --rad: 0; --icon-stroke: 1.25;
+  --dur: 140ms; --ease: steps(4, end);
+}
+[data-lang=elegant] {
+  --bg: oklch(.975 .006 85); --acc: oklch(.24 .01 60);
+  --font-h: Fraunces, serif; --h-case: none;
+  --rad: 0; --icon-stroke: 1;
+  --dur: 520ms; --ease: cubic-bezier(.45, 0, .2, 1);
+}
+.card { background: var(--bg); border-radius: var(--rad);
+  transition: background-color var(--dur) var(--ease); }</script>
+          <script type="text/plain" data-lang="js" data-title="Sound belongs to the language too">const voice = {
+  scifi:   { wave: 'square',   pitch: 1.5 },
+  hiphop:  { wave: 'triangle', pitch: 0.5 },
+  elegant: { wave: 'sine',     pitch: 1.0, volume: 0.6 },
+  playful: { wave: 'triangle', pitch: 1.26 }
+};
+function play(kind) {
+  const v = voice[document.documentElement.dataset.lang];
+  earcons[kind](v);   // same vocabulary, different accent
+}</script>
+        </div>
+        <div class="why"><h3>Why</h3><ul>
+          <li>Indexed palettes and token sets let a whole game or brand change theme without touching components (Lobanov does this for Beastieball's colours).</li>
+          <li>The <a href="motion-system.html">motion system</a> page shows the same idea for durations and easings.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="legible" data-short="Style vs legibility">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">What developers say</span><h2>Style is earned by legibility</h2><p>The most stylish game menus were the hardest to make.</p></div>
+      <div class="tech-body">
+        <div class="why" style="max-width:none"><ul>
+          <li><b>Katsura Hashino</b> (Persona, Metaphor: ReFantazio) told GamesRadar+ in 2024 that each menu is designed as its own program, which is slow, and that Persona 5's style "was impossible to read at first"; the team adjusted it until it read clearly.</li>
+          <li><b>Zach Bohn</b> (God of War Ragnarök, interviewed by 80.lv, 2023): players on couches struggled with the earlier game's text, so Ragnarök added text scaling with layouts that make room for it.</li>
+          <li><b>Territory Studio</b> (film interfaces for sci-fi): each ship or set gets its own visual language drawn from the production's world, but all part of one system, and screen graphics should support the story rather than hijack it.</li>
+          <li>The lesson for every genre: push the style, then test it at the real distance and speed people will read it. Keep the parts that survive.</li></ul></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  const NOISE = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
+  document.documentElement.style.setProperty('--noise', NOISE);
+  const L = document.getElementById('lang'), card = document.getElementById('pcard'), out = document.getElementById('lout');
+  const art = {
+    scifi: `<svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="oklch(.12 .03 250)"/><g fill="none" stroke="oklch(.83 .14 195)" stroke-width="1"><circle cx="160" cy="90" r="44"/><ellipse cx="160" cy="90" rx="110" ry="22" stroke-dasharray="4 4"/><path d="M0 150h320M0 160h320M0 170h320" stroke-opacity=".3"/><path d="M14 14h18M14 14v18M306 166h-18M306 166v-18"/></g><circle cx="270" cy="84" r="4" fill="oklch(.83 .14 195)"/></svg>`,
+    hiphop: `<svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="oklch(.83 .16 88)"/><circle cx="160" cy="90" r="70" fill="oklch(.15 .005 60)"/><circle cx="160" cy="90" r="22" fill="oklch(.6 .2 28)"/><g stroke="oklch(.25 .005 60)" fill="none"><circle cx="160" cy="90" r="50"/><circle cx="160" cy="90" r="38"/><circle cx="160" cy="90" r="60"/></g><circle cx="160" cy="90" r="3" fill="oklch(.15 .005 60)"/></svg>`,
+    elegant: `<svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="oklch(.93 .01 85)"/><circle cx="160" cy="90" r="46" fill="none" stroke="oklch(.24 .01 60)" stroke-width=".6"/><line x1="60" y1="90" x2="260" y2="90" stroke="oklch(.24 .01 60)" stroke-width=".6"/></svg>`,
+    playful: `<svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="oklch(.88 .09 200)"/><path d="M90 120 Q60 60 120 50 Q170 20 210 60 Q270 70 240 120 Q210 160 150 140 Q110 160 90 120z" fill="oklch(.85 .15 95)"/><circle cx="135" cy="88" r="8" fill="oklch(.3 .1 290)"/><circle cx="185" cy="88" r="8" fill="oklch(.3 .1 290)"/><path d="M140 112 q20 16 40 0" fill="none" stroke="oklch(.3 .1 290)" stroke-width="6" stroke-linecap="round"/></svg>`
+  };
+  const words = {
+    scifi: ['TRANSMISSION 07', 'Orbit', 'Ten tracks recorded in one night. Out Friday on vinyl and every streaming service.', 'Pre-order', 'Sci-fi: monospace caps, one glowing accent, stepped motion, square-wave blips.'],
+    hiphop: ['Drop alert', 'Orbit', 'Ten tracks. One night. Friday, everywhere, and on wax.', 'Cop it', 'Hip hop: heavy wide caps, gold on black, grain, tilt, motion that hits on the beat, low thumps.'],
+    elegant: ['New album', 'Orbit', 'Ten tracks, recorded in a single night. Available Friday.', 'Reserve', 'Elegant minimal: light serif, paper and ink, hairlines, slow eased fades, a soft sine or nothing.'],
+    playful: ['Yay, it\'s here!', 'Orbit', 'Ten little songs we made in one night. Out Friday!', 'Grab it', 'Playful: rounded heavy type, pastel and bright, big radius, springy bounce, bright pops.']
+  };
+  const palette = { scifi: 'scifi', hiphop: 'hiphop', elegant: 'minimal', playful: 'playful' };
+  const fill = (root, lang) => { root.querySelectorAll('.play').forEach(b => { b.innerHTML = C.icon(b.getAttribute('aria-pressed') === 'true' ? 'pause' : 'play', { filled: lang !== 'elegant' }); }); root.querySelectorAll('.buy').forEach(b => { b.innerHTML = C.icon(lang === 'playful' ? 'heart' : 'bag', { filled: lang === 'playful' }) + '<span>' + (words[lang] || words.scifi)[3] + '</span>'; }); };
+  const enter = lang => {
+    if (C.reduced()) return;
+    const kids = [...card.children];
+    const kf = { scifi: [{ opacity: 0, clipPath: 'inset(0 100% 0 0)' }, { opacity: 1, clipPath: 'inset(0 0 0 0)' }], hiphop: [{ opacity: 0, scale: 1.25, rotate: '-4deg' }, { opacity: 1, scale: 1, rotate: '0deg' }], elegant: [{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }], playful: [{ opacity: 0, scale: .6, translate: '0 16px' }, { opacity: 1, scale: 1, translate: '0 0' }] }[lang];
+    const o = { scifi: [140, 'steps(4, end)', 45], hiphop: [260, 'cubic-bezier(.3,1.6,.5,1)', 70], elegant: [520, 'cubic-bezier(.45,0,.2,1)', 90], playful: [C.spring(0.5, 0.45).settle, C.spring(0.5, 0.45).linear, 55] }[lang];
+    kids.forEach((k, i) => C.animate(k, kf, { duration: o[0], easing: o[1], delay: i * o[2], fill: 'backwards' }));
+  };
+  const setLang = lang => { L.dataset.lang = lang; document.getElementById('art').innerHTML = art[lang]; const w = words[lang]; document.getElementById('kick').textContent = w[0]; document.getElementById('title').textContent = w[1]; document.getElementById('copy').textContent = w[2]; out.textContent = w[4]; fill(L, lang); enter(lang); C.sound.play('select', { palette: palette[lang] }); };
+  document.getElementById('lsw').addEventListener('change', e => setLang(e.target.value));
+  setLang('scifi');
+
+  /* play: motion per language, with progress */
+  let prog = null;
+  const playBtn = document.getElementById('play');
+  playBtn.addEventListener('click', () => {
+    const lang = L.dataset.lang, on = playBtn.getAttribute('aria-pressed') !== 'true'; playBtn.setAttribute('aria-pressed', on); playBtn.setAttribute('aria-label', on ? 'Pause preview' : 'Play preview'); fill(L, lang);
+    C.sound.play(on ? 'confirm' : 'back', { palette: palette[lang] }); C.haptic(on ? 15 : 10);
+    const kf = { scifi: [{ scale: 1 }, { scale: .9 }, { scale: 1 }], hiphop: [{ scale: 1, rotate: '0deg' }, { scale: 1.25, rotate: '-8deg' }, { scale: 1, rotate: '0deg' }], elegant: [{ opacity: 1 }, { opacity: .5 }, { opacity: 1 }], playful: [{ scale: '1 1' }, { scale: '1.25 .8' }, { scale: '.9 1.15' }, { scale: '1 1' }] }[lang];
+    C.animate(playBtn, kf, { duration: { scifi: 140, hiphop: 260, elegant: 500, playful: 420 }[lang], easing: lang === 'scifi' ? 'steps(3, end)' : 'ease-out', spatial: lang !== 'elegant' });
+    const bar = document.getElementById('prog');
+    if (prog) { prog.pause(); prog = null; }
+    if (on) { prog = bar.animate([{ width: getComputedStyle(bar).width }, { width: '100%' }], { duration: 12000, easing: 'linear', fill: 'forwards' }); prog.onfinish = () => { playBtn.click(); bar.style.width = '0'; prog = null; }; }
+  });
+  document.getElementById('buy').addEventListener('click', e => { const lang = L.dataset.lang; C.sound.play('reward', { palette: palette[lang] }); C.haptic([10, 40, 18]);
+    const kf = { scifi: [{ filter: 'brightness(1)' }, { filter: 'brightness(2)' }, { filter: 'brightness(1)' }], hiphop: [{ translate: '0 0' }, { translate: '0 3px' }, { translate: '0 0' }], elegant: [{ letterSpacing: '.14em' }, { letterSpacing: '.22em' }, { letterSpacing: '.14em' }], playful: [{ scale: 1 }, { scale: 1.08 }, { scale: 1 }] }[lang];
+    C.animate(e.currentTarget, kf, { duration: { scifi: 160, hiphop: 180, elegant: 600, playful: 380 }[lang], easing: lang === 'playful' ? C.spring(0.38, 0.5).linear : 'ease-out', spatial: lang !== 'scifi' });
+    C.say({ scifi: 'Pre-order confirmed', hiphop: 'Copped', elegant: 'Reserved', playful: 'Grabbed it!' }[lang]); });
+
+  /* mixed vs cohesive */
+  fill(document.getElementById('mix-a'), 'playful'); fill(document.getElementById('mix-b'), 'scifi');
+  document.getElementById('mix-a').querySelector('.buy span').textContent = 'Cop it';
+  document.querySelectorAll('[data-mix]').forEach(b => b.addEventListener('click', () => {
+    const a = b.dataset.mix === 'a';
+    C.sound.play(b.classList.contains('play') ? 'confirm' : 'reward', { palette: a ? ['hiphop', 'playful', 'scifi', 'minimal'][Math.floor(Math.random() * 4)] : 'scifi' });
+    C.animate(b, a ? [{ scale: '1 1', rotate: '0deg' }, { scale: '1.2 .8', rotate: '-8deg' }, { scale: '1 1', rotate: '0deg' }] : [{ scale: 1 }, { scale: .9 }, { scale: 1 }], { duration: a ? 520 : 140, easing: a ? 'ease-out' : 'steps(3, end)' });
+  }));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Template: analytics dashboard, Conjectur</title>
+<meta name="claude:search" content="Template: a complete website analytics dashboard combining container-query layout, KPI tiles with sparklines and deltas marked by sign and arrow, skeleton loading and count-up numbers on a range change, an interactive line chart with a crosshair and keyboard support, a ranked table with inline bars, a live visitor dot, a notifications popover, light and dark themes, icons, optional sound.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.db { --d-bg: oklch(.985 .004 260); --d-panel: #fff; --d-ink: oklch(.22 .02 260); --d-sub: oklch(.5 .02 260); --d-line: oklch(.9 .01 260); --d-acc: oklch(.55 .17 265); --d-acc2: oklch(.68 .12 190); --d-up: oklch(.52 .14 150); --d-dn: oklch(.55 .19 25); --d-soft: oklch(.95 .02 265);
+  display: grid; grid-template-columns: 220px 1fr; min-height: 640px; background: var(--d-bg); color: var(--d-ink); font-family: var(--f-body); font-size: 15px; }
+.db[data-theme=dark] { --d-bg: oklch(.17 .015 260); --d-panel: oklch(.21 .018 260); --d-ink: oklch(.94 .01 260); --d-sub: oklch(.7 .02 260); --d-line: oklch(.3 .02 260); --d-acc: oklch(.72 .14 265); --d-acc2: oklch(.78 .1 190); --d-up: oklch(.75 .14 150); --d-dn: oklch(.72 .16 25); --d-soft: oklch(.27 .03 265); }
+.db-side { border-right: 1px solid var(--d-line); padding: 18px 12px; display: grid; gap: 4px; align-content: start; background: var(--d-panel); }
+.db-brand { font: 800 1.1rem var(--f-display); display: flex; gap: 8px; align-items: center; padding: 4px 10px 16px; }
+.db-brand i { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(135deg, var(--d-acc), var(--d-acc2)); }
+.db-nav { display: flex; gap: 10px; align-items: center; padding: 9px 10px; border-radius: 8px; color: var(--d-sub); font-weight: 600; text-decoration: none; border: 0; background: none; font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
+.db-nav[aria-current=page] { background: var(--d-soft); color: var(--d-ink); }
+.db-nav:hover { color: var(--d-ink); }
+.db-main { padding: 20px 24px; display: grid; gap: 18px; align-content: start; min-width: 0; }
+.db-head { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.db-head h2 { font: 800 1.5rem var(--f-display); margin: 0; flex: 1; min-width: 160px; }
+.db-seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--d-soft); gap: 2px; }
+.db-seg button { border: 0; background: none; color: var(--d-sub); font: 600 .85rem var(--f-body); padding: 6px 12px; border-radius: 8px; cursor: pointer; min-height: 34px; }
+.db-seg button[aria-pressed=true] { background: var(--d-panel); color: var(--d-ink); box-shadow: 0 1px 3px oklch(0 0 0 / .12); }
+.db-ib { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--d-line); background: var(--d-panel); color: var(--d-ink); display: inline-grid; place-items: center; cursor: pointer; position: relative; anchor-name: --bell; }
+.db-ib .badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--d-dn); color: #fff; font: 700 .68rem var(--f-mono); display: grid; place-items: center; padding: 0 4px; }
+.db-pop { position-anchor: --bell; position: fixed; inset: auto; top: anchor(bottom); right: anchor(right); margin-top: 8px; width: 300px; border-radius: 12px; border: 1px solid var(--d-line); background: var(--d-panel); color: var(--d-ink); padding: 8px; box-shadow: 0 16px 40px oklch(0 0 0 / .2); font-family: var(--f-body); }
+.db-pop:popover-open { animation: dbpop calc(180ms * var(--t)) var(--ease-out); }
+@keyframes dbpop { from { opacity: 0; translate: 0 -6px; } }
+.db-pop h4 { margin: 4px 8px 8px; font-size: .9rem; }
+.db-pop li { list-style: none; padding: 8px; border-radius: 8px; display: grid; gap: 2px; font-size: .85rem; }
+.db-pop li small { color: var(--d-sub); }
+.db-pop ul { margin: 0; padding: 0; }
+.live { display: inline-flex; gap: 8px; align-items: center; font-size: .85rem; color: var(--d-sub); }
+.live b { color: var(--d-ink); font-variant-numeric: tabular-nums; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--d-up); position: relative; }
+:root[data-motion=full] .dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--d-up); animation: ping calc(1.8s * var(--t)) ease-out infinite; }
+@keyframes ping { to { scale: 3; opacity: 0; } }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.kpi { background: var(--d-panel); border: 1px solid var(--d-line); border-radius: 14px; padding: 14px; display: grid; gap: 4px; }
+.kpi span { font-size: .8rem; color: var(--d-sub); font-weight: 600; }
+.kpi b { font: 800 1.6rem var(--f-display); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.kpi .delta { font: 700 .78rem var(--f-mono); }
+.kpi .delta.up { color: var(--d-up); } .kpi .delta.dn { color: var(--d-dn); }
+.kpi svg { width: 100%; height: 34px; }
+.kpi svg path { fill: none; stroke: var(--d-acc); stroke-width: 2; }
+.kpi svg .area { fill: color-mix(in oklch, var(--d-acc) 14%, transparent); stroke: none; }
+.sk { background: linear-gradient(90deg, var(--d-soft), color-mix(in oklch, var(--d-soft) 40%, var(--d-panel)), var(--d-soft)); background-size: 200% 100%; border-radius: 6px; color: transparent !important; }
+:root[data-motion=full] .sk { animation: shimmer calc(1.2s * var(--t)) linear infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.row2 { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 12px; }
+.panel { background: var(--d-panel); border: 1px solid var(--d-line); border-radius: 14px; padding: 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.panel h3 { margin: 0; font: 700 1rem var(--f-display); display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.panel h3 small { font: 500 .8rem var(--f-body); color: var(--d-sub); }
+.chart { position: relative; outline: none; border-radius: 8px; }
+.chart:focus-visible { box-shadow: 0 0 0 3px var(--focus); }
+.chart svg { width: 100%; height: 230px; display: block; overflow: visible; }
+.chart .grid line { stroke: var(--d-line); }
+.chart .axis text { fill: var(--d-sub); font: 11px var(--f-mono); }
+.chart .l1 { fill: none; stroke: var(--d-acc); stroke-width: 2.5; stroke-linejoin: round; }
+.chart .l2 { fill: none; stroke: var(--d-acc2); stroke-width: 2; stroke-dasharray: 5 4; }
+.chart .ar { fill: color-mix(in oklch, var(--d-acc) 12%, transparent); }
+.chart .xh { stroke: var(--d-sub); stroke-dasharray: 3 3; }
+.chart .pt { fill: var(--d-panel); stroke: var(--d-acc); stroke-width: 2.5; }
+.ctip { position: absolute; top: 0; pointer-events: none; background: var(--d-ink); color: var(--d-panel); border-radius: 8px; padding: 6px 10px; font: .78rem var(--f-body); white-space: nowrap; translate: -50% 0; }
+.ctip b { font-variant-numeric: tabular-nums; }
+.legend { display: flex; gap: 14px; font-size: .8rem; color: var(--d-sub); }
+.legend i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 4px; background: var(--d-acc); }
+.legend i.b { background: repeating-linear-gradient(90deg, var(--d-acc2) 0 5px, transparent 5px 8px); }
+.toptable { width: 100%; border-collapse: collapse; font-size: .86rem; }
+.toptable th { text-align: left; font-size: .75rem; color: var(--d-sub); font-weight: 600; padding: 4px 0; border-bottom: 1px solid var(--d-line); }
+.toptable th:last-child, .toptable td:last-child { text-align: right; }
+.toptable td { padding: 8px 0; border-bottom: 1px solid var(--d-line); font-variant-numeric: tabular-nums; }
+.toptable .pg { display: grid; gap: 4px; }
+.toptable .bar { height: 4px; border-radius: 2px; background: color-mix(in oklch, var(--d-acc) 70%, transparent); transform-origin: left; }
+.sources { display: grid; gap: 10px; }
+.src { display: grid; grid-template-columns: 80px 1fr 44px; gap: 8px; align-items: center; font-size: .85rem; }
+.src .track { height: 10px; border-radius: 5px; background: var(--d-soft); overflow: hidden; }
+.src .track i { display: block; height: 100%; border-radius: 5px; background: var(--d-acc2); transform-origin: left; }
+.src b { text-align: right; font-variant-numeric: tabular-nums; font-size: .82rem; }
+
+@supports not (anchor-name: --a) { .db-pop { inset: 90px 24px auto auto; margin: 0; } }
+@container tpl (max-width: 900px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .row2 { grid-template-columns: 1fr; } }
+@container tpl (max-width: 700px) {
+  .db { grid-template-columns: 1fr; padding-bottom: 64px; }
+  .db-side { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; grid-auto-flow: column; padding: 6px; border-right: 0; border-top: 1px solid var(--d-line); }
+  .db-brand { display: none; }
+  .db-nav { flex-direction: column; gap: 2px; font-size: .68rem; padding: 6px 4px; align-items: center; }
+  .db-main { padding: 16px; }
+  .chart svg { height: 180px; }
+}
+</style>
+</head>
+<body data-page="t-dashboard">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Templates</p>
+    <h1>Template: analytics dashboard</h1>
+    <p class="lede">A complete dashboard for a small website, built from techniques on this site. Change the date range, hover or arrow through the chart, open the bell, switch the theme and the viewport. Everything is fake data, generated on the spot.</p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+  <section class="tech" id="template" data-short="The template">
+    <div class="wrap">
+      <div class="tpl-ctl"><div class="seg" role="radiogroup" aria-label="Viewport" id="vp"><label><input type="radio" name="vp" value="desktop" checked><span>Desktop</span></label><label><input type="radio" name="vp" value="tablet"><span>Tablet</span></label><label><input type="radio" name="vp" value="phone"><span>Phone</span></label></div>
+        <div class="seg" role="radiogroup" aria-label="Theme" id="th"><label><input type="radio" name="th" value="light" checked><span>Light</span></label><label><input type="radio" name="th" value="dark"><span>Dark</span></label></div></div>
+      <div class="tpl-stage"><div class="tpl-frame" id="frame" data-vp="desktop">
+        <div class="db" id="db" data-theme="light">
+          <nav class="db-side" aria-label="Dashboard"><div class="db-brand"><i></i>Fieldnote</div></nav>
+          <div class="db-main">
+            <div class="db-head"><h2>Overview</h2><span class="live" aria-live="off"><span class="dot"></span><b id="live">37</b> on the site now</span>
+              <div class="db-seg" role="group" aria-label="Date range" id="range"><button type="button" aria-pressed="false" data-r="7">7 days</button><button type="button" aria-pressed="true" data-r="30">30 days</button><button type="button" aria-pressed="false" data-r="90">90 days</button></div>
+              <button class="db-ib" type="button" popovertarget="db-pop" aria-label="Notifications, 2 new" id="bell"><span id="bell-i"></span><span class="badge" id="badge">2</span></button>
+              <div class="db-pop" id="db-pop" popover><h4>Notifications</h4><ul id="notes"></ul></div></div>
+            <div class="kpis" id="kpis"></div>
+            <div class="row2">
+              <div class="panel"><h3>Visitors <small id="chart-sum"></small></h3><div class="legend"><span><i></i>This period</span><span><i class="b"></i>Previous period</span></div><div class="chart" id="chart" tabindex="0" role="img" aria-label="Line chart of daily visitors. Use left and right arrows to read each day."></div></div>
+              <div class="panel"><h3>Where they came from</h3><div class="sources" id="sources"></div></div>
+            </div>
+            <div class="panel"><h3>Top pages <small>by views</small></h3><table class="toptable"><thead><tr><th>Page</th><th>Views</th></tr></thead><tbody id="pages"></tbody></table></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+  </section>
+  <section class="tech" id="used" data-short="Techniques used">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Inside</span><h2>Techniques in this template</h2></div>
+      <ul class="used">
+        <li><a href="layout.html">Container queries</a>: the frame, not the window, decides columns; the sidebar becomes a bottom tab bar on a phone.</li>
+        <li><a href="type.html">Tabular numbers</a> so figures don't jiggle while counting up.</li>
+        <li><a href="color.html">Colour that isn't the only signal</a>: deltas carry a sign and an arrow; previous period is dashed, not just another colour.</li>
+        <li><a href="patterns.html">Skeletons</a> while a range loads, then numbers <a href="micro.html">count up</a> once.</li>
+        <li><a href="choreography.html">Stagger</a>: tiles, bars and rows arrive in reading order, about 30ms apart.</li>
+        <li><a href="overlays.html">Popover with anchor positioning</a> for notifications.</li>
+        <li><a href="accessibility.html">Keyboard chart</a>: arrows read each day aloud; the table is a real table.</li>
+        <li><a href="icons.html">One icon family</a>, outline at rest and filled when current.</li>
+        <li><a href="surfaces.html">Light and dark themes</a> from the same tokens.</li>
+        <li><a href="sound.html">Sound</a> only for a new alert, and only if you turned sounds on.</li>
+        <li><a href="motion-system.html">Reduced motion</a>: no shimmer, no pulse, no count-up; values just appear.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  const I = C.icon, db = document.getElementById('db');
+  document.getElementById('vp').addEventListener('change', e => { document.getElementById('frame').dataset.vp = e.target.value; setTimeout(drawChart, 420 * C.t()); });
+  document.getElementById('th').addEventListener('change', e => { db.dataset.theme = e.target.value; });
+  /* nav */
+  const nav = [['chart', 'Overview'], ['user', 'Audience'], ['grid', 'Pages'], ['sliders', 'Settings']];
+  db.querySelector('.db-side').insertAdjacentHTML('beforeend', nav.map(([ic, n], i) => `<button class="db-nav" type="button" ${i === 0 ? 'aria-current="page"' : ''}>${I(ic, { filled: i === 0 })}<span>${n}</span></button>`).join(''));
+  db.querySelector('.db-side').addEventListener('click', e => { const b = e.target.closest('.db-nav'); if (!b) return; db.querySelectorAll('.db-nav').forEach(n => { const on = n === b; on ? n.setAttribute('aria-current', 'page') : n.removeAttribute('aria-current'); n.querySelector('svg').classList.toggle('filled', on); }); C.sound.play('tick'); });
+  document.getElementById('bell-i').innerHTML = I('bell');
+  /* data */
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const series = (n, base) => Array.from({ length: n }, (_, i) => Math.round(base * (1 + .25 * Math.sin(i / 3.2) + .12 * Math.sin(i / 1.3) + (rnd() - .5) * .25) * (1 + i / n * .3)));
+  let range = 30, cur = [], prev = [];
+  const fmt = n => n >= 10000 ? (n / 1000).toFixed(1) + 'k' : n.toLocaleString('en-US');
+  const kpiDefs = [['Visitors', v => v.reduce((a, b) => a + b, 0), ''], ['Page views', v => Math.round(v.reduce((a, b) => a + b, 0) * 2.7), ''], ['Avg. time', v => 120 + Math.round(v.reduce((a, b) => a + b, 0) / v.length) % 60, 's'], ['Sign-ups', v => Math.round(v.reduce((a, b) => a + b, 0) * .021), '']];
+  const spark = v => { const max = Math.max(...v), min = Math.min(...v), w = 100, h = 34; const pts = v.map((y, i) => [i / (v.length - 1) * w, h - 3 - (y - min) / (max - min || 1) * (h - 6)]); const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(''); return `<svg viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><path class="area" d="${d}L100 34L0 34Z"/><path d="${d}"/></svg>`; };
+  const countUp = (el, to, suffix) => { if (C.reduced()) { el.textContent = (suffix === 's' ? `${Math.floor(to / 60)}m ${to % 60}s` : fmt(to)); return; } const t0 = performance.now(), dur = 700 * C.t(); const f = now => { const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3), v = Math.round(to * e); el.textContent = suffix === 's' ? `${Math.floor(v / 60)}m ${v % 60}s` : fmt(v); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+  const renderKpis = loading => { document.getElementById('kpis').innerHTML = kpiDefs.map(([n, f, s]) => { if (loading) return `<div class="kpi"><span>${n}</span><b class="sk">0000</b><span class="delta sk">+0%</span><div class="sk" style="height:34px"></div></div>`; const a = f(cur), b = f(prev), d = ((a - b) / b * 100); const up = d >= 0; return `<div class="kpi"><span>${n}</span><b data-to="${a}" data-s="${s}">0</b><span class="delta ${up ? 'up' : 'dn'}">${up ? '▲ +' : '▼ '}${d.toFixed(1)}% <span style="color:var(--d-sub);font-weight:500">vs previous</span></span>${spark(n === 'Avg. time' ? cur.map((x, i) => 150 + Math.sin(i) * 10 + x / 200) : cur)}</div>`; }).join('');
+    if (!loading) document.querySelectorAll('.kpi b[data-to]').forEach((b, i) => { countUp(b, +b.dataset.to, b.dataset.s); C.animate(b.parentElement, [{ opacity: 0, translate: '0 6px' }, { opacity: 1, translate: '0 0' }], { duration: 260, delay: i * 30 }); }); };
+  const pages = [['/', 'Home'], ['/blog/motion-that-respects-people', 'Motion that respects people'], ['/pricing', 'Pricing'], ['/blog/fonts-for-screens', 'Fonts for screens'], ['/about', 'About']];
+  const renderTable = () => { const tot = cur.reduce((a, b) => a + b, 0) * 2.7; const sh = [.34, .21, .14, .09, .06]; document.getElementById('pages').innerHTML = pages.map(([p, n], i) => `<tr><td><div class="pg"><span>${n}</span><span class="bar" style="width:${sh[i] / sh[0] * 100}%"></span></div></td><td>${fmt(Math.round(tot * sh[i]))}</td></tr>`).join('');
+    document.querySelectorAll('#pages .bar').forEach((b, i) => C.animate(b, [{ scale: '0 1' }, { scale: '1 1' }], { duration: 420, delay: 80 + i * 30 })); };
+  const srcs = [['Search', .46], ['Direct', .24], ['Social', .17], ['Email', .08], ['Other', .05]];
+  const renderSources = () => { document.getElementById('sources').innerHTML = srcs.map(([n, v]) => `<div class="src"><span>${n}</span><span class="track"><i style="width:${v * 100 / .46}%"></i></span><b>${Math.round(v * 100)}%</b></div>`).join(''); document.querySelectorAll('.src i').forEach((b, i) => C.animate(b, [{ scale: '0 1' }, { scale: '1 1' }], { duration: 420, delay: i * 30 })); };
+  /* chart */
+  const chart = document.getElementById('chart'); let hov = -1;
+  const drawChart = () => { if (!cur.length) return; const W = Math.max(280, chart.clientWidth), H = chart.clientWidth < 500 ? 180 : 230, pl = 40, pb = 22, pt = 10; const max = Math.ceil(Math.max(...cur, ...prev) / 100) * 100;
+    const x = i => pl + i / (cur.length - 1) * (W - pl - 6), y = v => pt + (1 - v / max) * (H - pt - pb);
+    const line = v => v.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p).toFixed(1)).join('');
+    const ticks = [0, .25, .5, .75, 1].map(f => Math.round(max * f));
+    const dayLabels = [0, Math.floor(cur.length / 2), cur.length - 1].map(i => `<text x="${x(i)}" y="${H - 4}" text-anchor="${i === 0 ? 'start' : i === cur.length - 1 ? 'end' : 'middle'}">${i === cur.length - 1 ? 'Today' : (cur.length - 1 - i) + 'd ago'}</text>`).join('');
+    chart.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="height:${H}px"><g class="grid">${ticks.map(t => `<line x1="${pl}" x2="${W}" y1="${y(t)}" y2="${y(t)}"/>`).join('')}</g><g class="axis">${ticks.map(t => `<text x="${pl - 6}" y="${y(t) + 4}" text-anchor="end">${fmt(t)}</text>`).join('')}${dayLabels}</g><path class="ar" d="${line(cur)}L${x(cur.length - 1)} ${y(0)}L${x(0)} ${y(0)}Z"/><path class="l2" d="${line(prev)}"/><path class="l1" id="l1" d="${line(cur)}"/>${hov >= 0 ? `<line class="xh" x1="${x(hov)}" x2="${x(hov)}" y1="${pt}" y2="${H - pb}"/><circle class="pt" cx="${x(hov)}" cy="${y(cur[hov])}" r="5"/>` : ''}</svg>${hov >= 0 ? `<div class="ctip" style="left:${x(hov) / W * 100}%"><b>${fmt(cur[hov])}</b> visitors · ${cur.length - 1 - hov === 0 ? 'today' : (cur.length - 1 - hov) + ' days ago'}<br>previous: ${fmt(prev[hov])}</div>` : ''}`;
+    chart._x = i => x(i) / W; };
+  const drawIn = () => { drawChart(); const p = document.getElementById('l1'); if (p && !C.reduced()) { const L = p.getTotalLength(); p.style.strokeDasharray = L; C.animate(p, [{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: 700, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'none' }).finished.then(() => p.style.strokeDasharray = ''); } };
+  chart.addEventListener('pointermove', e => { const r = chart.getBoundingClientRect(); const f = (e.clientX - r.left) / r.width; const W = Math.max(280, chart.clientWidth), pl = 40; const i = Math.round(((f * W) - pl) / (W - pl - 6) * (cur.length - 1)); const n = Math.max(0, Math.min(cur.length - 1, i)); if (n !== hov) { hov = n; drawChart(); } });
+  chart.addEventListener('pointerleave', () => { hov = -1; drawChart(); });
+  chart.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); hov = Math.max(0, Math.min(cur.length - 1, (hov < 0 ? cur.length - 1 : hov) + (e.key === 'ArrowRight' ? 1 : -1))); drawChart(); C.say(`${cur.length - 1 - hov === 0 ? 'Today' : (cur.length - 1 - hov) + ' days ago'}: ${cur[hov]} visitors, previous period ${prev[hov]}`); } if (e.key === 'Escape') { hov = -1; drawChart(); } });
+  new ResizeObserver(() => drawChart()).observe(chart);
+  /* range change: skeleton, then data */
+  const load = r => { range = r; seed = r * 13; renderKpis(true); chart.innerHTML = '<div class="sk" style="height:200px"></div>'; document.getElementById('chart-sum').textContent = '';
+    setTimeout(() => { cur = series(r, r === 90 ? 380 : 420); prev = series(r, r === 90 ? 340 : 360); renderKpis(false); hov = -1; drawIn(); renderTable(); renderSources(); document.getElementById('chart-sum').textContent = `last ${r} days`; }, (C.reduced() ? 250 : 650)); };
+  document.getElementById('range').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b || b.getAttribute('aria-pressed') === 'true') return; document.querySelectorAll('#range button').forEach(x => x.setAttribute('aria-pressed', x === b)); C.sound.play('tap'); load(+b.dataset.r); });
+  load(30);
+  /* live visitors and a new alert */
+  const live = document.getElementById('live'); setInterval(() => { live.textContent = Math.max(12, +live.textContent + Math.round((Math.random() - .5) * 6)); }, 3000);
+  const notes = [['Traffic spike on "Motion that respects people"', '2 hours ago'], ['Weekly report is ready', 'Yesterday']];
+  const renderNotes = () => { document.getElementById('notes').innerHTML = notes.map(([t, w]) => `<li><span>${t}</span><small>${w}</small></li>`).join(''); };
+  renderNotes();
+  setTimeout(() => { notes.unshift(['New sign-up record: 64 today', 'Just now']); renderNotes(); const b = document.getElementById('badge'); b.textContent = notes.length; document.getElementById('bell').setAttribute('aria-label', `Notifications, ${notes.length} new`); C.sound.play('notify'); C.animate(document.getElementById('bell'), [{ rotate: '0deg' }, { rotate: '14deg' }, { rotate: '-10deg' }, { rotate: '6deg' }, { rotate: '0deg' }], { duration: 600 }); }, 9000);
+  document.getElementById('db-pop').addEventListener('toggle', e => { if (e.newState === 'open') { document.getElementById('badge').hidden = true; document.getElementById('bell').setAttribute('aria-label', 'Notifications'); } });
+}
+</script>
+</body>
+</html>

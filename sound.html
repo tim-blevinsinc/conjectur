@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound and haptics, Conjectur</title>
+<meta name="claude:search" content="Sound and haptics in interfaces: a live Web Audio sound board where every sound has a visual twin, sound on every action versus sound only for outcomes, volume and length by how often a sound plays, an earcon builder that checks Brewster's guidelines, crisp haptic ticks versus buzzy vibration, gamepad rumble with the Gamepad API, timing sound to the moment of impact, and sound in games, streaming, packaging and film.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.sound-gate { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 14px 16px; border-radius: var(--r3); background: var(--accent-soft); }
+.sound-gate p { margin: 0; flex: 1; min-width: 220px; }
+.board { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.pad { display: grid; gap: 6px; justify-items: start; padding: 14px; border-radius: var(--r3); border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; text-align: left; font: inherit; position: relative; overflow: hidden; }
+.pad b { font-family: var(--f-display); font-size: 1.05rem; }
+.pad small { color: var(--muted); font-size: .78rem; }
+.pad .i { width: 22px; height: 22px; color: var(--accent); }
+.pad::after { content: ""; position: absolute; inset: 0; background: var(--accent); opacity: 0; pointer-events: none; }
+.pad.flash::after { animation: padflash calc(260ms * var(--t)) ease-out; }
+@keyframes padflash { from { opacity: .18; } }
+.wave { height: 32px; width: 100%; }
+.wave path { fill: none; stroke: var(--teal); stroke-width: 1.5; }
+
+.form-demo { display: grid; gap: 10px; width: 100%; }
+.form-demo input { min-height: 44px; border-radius: var(--r2); border: 1px solid var(--line-2); padding: 0 12px; background: var(--surface); color: var(--ink); font: inherit; }
+.form-demo ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.form-demo li { padding: 8px 10px; border-radius: var(--r2); background: var(--paper-2); font-size: .9rem; }
+.form-demo li:hover { background: color-mix(in oklch, var(--ink) 8%, var(--paper-2)); }
+.form-demo .msg { font-size: .85rem; min-height: 1.4em; margin: 0; }
+.counter { font: 600 .8rem var(--f-mono); color: var(--muted); }
+
+.freq-table td:first-child { font-weight: 700; }
+.meterbar { height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; width: 120px; display: inline-block; vertical-align: middle; }
+.meterbar i { display: block; height: 100%; background: var(--accent); }
+
+.builder { display: grid; gap: 14px; }
+.notes { display: flex; gap: 6px; align-items: end; height: 120px; padding: 10px; border-radius: var(--r3); background: var(--paper-2); }
+.notes i { flex: 1; background: var(--teal); border-radius: 4px 4px 0 0; min-width: 8px; transition: height var(--dur-fast) var(--ease-out); }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: .9rem; }
+.checks li::before { content: "✓ "; color: var(--good); font-weight: 800; }
+.checks li.no::before { content: "✗ "; color: var(--bad); }
+
+.hap { display: grid; gap: 8px; }
+.hap svg { width: 100%; height: 70px; border-radius: var(--r2); background: var(--paper-2); }
+.hap .drive { fill: none; stroke: var(--accent); stroke-width: 2; }
+.hap .ring { fill: none; stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.hap .phone { width: 74px; height: 130px; border-radius: 16px; border: 3px solid var(--ink); display: grid; place-items: center; margin: 4px auto; background: var(--surface); }
+:root[data-motion=full] .hap .phone.buzz { animation: buzz calc(400ms * var(--t)) linear; }
+:root[data-motion=full] .hap .phone.tick { animation: tick calc(60ms * var(--t)) linear; }
+@keyframes buzz { 0%, 100% { translate: 0; } 10%, 30%, 50%, 70%, 90% { translate: -2px 0; } 20%, 40%, 60%, 80% { translate: 2px 0; } }
+@keyframes tick { 50% { translate: 1px 0; } }
+
+.drop-stage { position: relative; height: 180px; border-radius: var(--r3); background: var(--paper-2); overflow: hidden; }
+.drop-stage .card { position: absolute; left: 50%; width: 110px; height: 70px; margin-left: -55px; top: 96px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line-2); box-shadow: var(--shadow-2); display: grid; place-items: center; font-weight: 700; }
+.drop-stage .floor { position: absolute; left: 0; right: 0; bottom: 12px; height: 2px; background: var(--line-2); }
+.drop-stage .mark { position: absolute; right: 10px; top: 8px; font: 600 .75rem var(--f-mono); color: var(--muted); }
+.pulse { position: absolute; left: 50%; bottom: 14px; width: 140px; height: 10px; margin-left: -70px; border-radius: 50%; background: var(--accent); opacity: 0; }
+.mix { display: grid; gap: 10px; width: 100%; max-width: 420px; }
+.mix label { display: grid; grid-template-columns: 110px 1fr 44px; gap: 10px; align-items: center; font-size: .9rem; }
+</style>
+</head>
+<body data-page="sound">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">Senses and style</p>
+    <h1>Sound and haptics</h1>
+    <p class="lede">We use more than our eyes. A click you can hear and a tick you can feel tell you something happened without looking. The rule that holds everywhere: sound and touch support what's on screen, they never carry the meaning alone, and people can turn them off. Every sound on this page is made live in your browser with Web Audio, no files.</p>
+    <div class="sound-gate"><p id="gate-msg">Sounds are off. Turn them on to hear the demos; they stay quiet across the rest of the site unless you leave them on.</p><button class="btn primary" type="button" id="gate" aria-pressed="false">Turn sounds on</button></div>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+
+  <section class="tech" id="board" data-short="Sound board">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Sound</span><h2>A small vocabulary of interface sounds</h2><p>Seven sounds cover most of an interface. Each one flashes its pad as it plays (the visual twin) and, on Android, gives a matching tick.</p></div>
+      <div class="tech-body">
+        <div class="board" id="pads"></div>
+        <div class="why"><h3>Why</h3><ul>
+          <li><b>Pitch direction carries meaning</b>: rising for confirm and forward, falling for back and cancel, a low rough pair for error.</li>
+          <li><b>Short</b>: everything here is under half a second; Microsoft's guidance caps interface sounds at one second.</li>
+          <li><b>One family</b>: the same tone colour for every sound, like one icon family. Switch the palette on the <a href="languages.html">Design languages</a> page to hear the same vocabulary dressed differently.</li>
+          <li>"When in doubt, don't use sound" (Microsoft). The best interface sound is one people barely notice but miss when it's gone.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="outcomes" data-short="When to play">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Sound</span><h2>Sound on everything, or only on outcomes?</h2><p>Type a few letters, hover the list, then press Send in each. Count the sounds.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Every key, hover and press</figcaption>
+          <div class="form-demo" data-mode="all"><input type="text" aria-label="Message A" placeholder="Type here"><ul><li>Reply</li><li>Forward</li><li>Archive</li></ul><div class="row"><button class="btn sm" type="button" data-send>Send</button><span class="counter">Sounds: <b>0</b></span></div><p class="msg"></p></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Only the result</figcaption>
+          <div class="form-demo" data-mode="outcome"><input type="text" aria-label="Message B" placeholder="Type here"><ul><li>Reply</li><li>Forward</li><li>Archive</li></ul><div class="row"><button class="btn sm" type="button" data-send>Send</button><span class="counter">Sounds: <b>0</b></span></div><p class="msg"></p></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul>
+          <li><b>B</b> for productivity: sound marks what finished, failed or arrived. Send with an empty field gives the error sound, with text the confirm sound.</li>
+          <li><b>A</b> belongs to games and toys, where every touch is part of the feel, and to accessibility modes that echo keys on purpose. Even there, hover sounds are soft and rate-limited.</li>
+          <li>In a run of related events, sound only the first (Microsoft); never repeat a sound more than twice in a row.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Productivity UI: sound for outcomes only, off by default or following the system setting. Games: sound everything, with a mix menu.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="frequency" data-short="Volume by frequency">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Sound and haptics</span><h2>The more often it plays, the quieter it is</h2><p>Android's haptics guidance and Microsoft's sound guidance arrive at the same rule from different senses.</p></div>
+      <div class="tech-body">
+        <div class="scroll"><table class="freq-table">
+          <tr><th>How often</th><th>Example</th><th>Sound</th><th>Haptic</th><th>Level</th></tr>
+          <tr><td>Constantly</td><td>Scrolling a picker, dragging a slider</td><td>Tick, about 25ms, or none</td><td>Lightest tick, 10 to 20ms</td><td><span class="meterbar"><i style="width:15%"></i></span></td></tr>
+          <tr><td>Often</td><td>Switching tabs, toggling</td><td>Soft tap</td><td>Light impact</td><td><span class="meterbar"><i style="width:35%"></i></span></td></tr>
+          <tr><td>Sometimes</td><td>Sending, saving, paying</td><td>Two-note confirm</td><td>Success pattern</td><td><span class="meterbar"><i style="width:60%"></i></span></td></tr>
+          <tr><td>Rarely</td><td>Error, alarm, incoming call</td><td>Distinct and louder</td><td>Stronger, may repeat</td><td><span class="meterbar"><i style="width:90%"></i></span></td></tr>
+        </table></div>
+        <div class="why"><h3>Why</h3><ul>
+          <li>Android: "Haptic effects applied to very frequent events, like scrolling or moving a text handle, should be very subtle." Important events, stronger.</li>
+          <li>Microsoft: important sounds slightly louder, frequent ones slightly softer.</li>
+          <li>Ramp toward a target: ticks that get stronger as a slider nears its snap point tell the hand where it is.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="earcons" data-short="Earcon builder">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Sound design</span><h2>Build an earcon that can be told apart</h2><p>An earcon is a short musical message. Stephen Brewster's guidelines (University of Glasgow) say what makes them distinguishable. Shape one and check it.</p></div>
+      <div class="tech-body">
+        <div class="builder">
+          <div class="notes" id="notes" aria-hidden="true"></div>
+          <div class="row" style="gap:16px;align-items:end">
+            <label class="field" style="flex:1;min-width:150px">Notes <output class="out" id="n-out">3</output><input type="range" id="n" min="1" max="6" value="3"></label>
+            <label class="field" style="flex:1;min-width:150px">Lowest pitch <output class="out" id="p-out">520 Hz</output><input type="range" id="p" min="60" max="3000" step="10" value="520"></label>
+            <label class="field" style="flex:1;min-width:150px">Note length <output class="out" id="l-out">90 ms</output><input type="range" id="l" min="20" max="300" step="5" value="90"></label>
+          </div>
+          <div class="row"><div class="seg" role="radiogroup" aria-label="Direction"><label><input type="radio" name="dir" value="up" checked><span>Rising</span></label><label><input type="radio" name="dir" value="down"><span>Falling</span></label><label><input type="radio" name="dir" value="flat"><span>Same pitch</span></label></div>
+          <div class="seg" role="radiogroup" aria-label="Tone"><label><input type="radio" name="tone" value="sine" checked><span>Pure</span></label><label><input type="radio" name="tone" value="triangle"><span>Soft</span></label><label><input type="radio" name="tone" value="square"><span>Rich</span></label></div>
+          <button class="btn primary sm" type="button" id="play-e">Play</button></div>
+          <ul class="checks" id="checks" aria-live="polite"></ul>
+        </div>
+        <div class="why"><h3>Brewster's guidelines, in short</h3><ul>
+          <li><b>Rhythm</b> is the strongest difference: vary the number of notes, accent the first, lengthen the last so it sounds finished.</li>
+          <li><b>Pitch</b> between about 150Hz and 5kHz; most interface sounds sit between 600Hz and 2kHz.</li>
+          <li><b>Note length</b> at least 0.0825s (one or two very short notes can go to 0.03s); leave 0.1s between earcons.</li>
+          <li><b>Tone colour</b>: rich, musical timbres with harmonics are easier to tell apart than pure tones.</li>
+          <li>Keep loudness in a narrow range; don't make volume the only difference.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="haptics" data-short="Haptics">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Haptics</span><h2>A crisp tick, or a buzz?</h2><p>The drawing shows the motor drive (solid) and the ringing after it stops (dashed). On an Android phone with vibration turned on in Settings, you'll feel both.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>One long vibration, 400ms</figcaption>
+          <div class="hap"><div class="phone" id="ph-a"></div><svg viewBox="0 0 400 70" preserveAspectRatio="none" id="hw-a"></svg><button class="btn sm" type="button" id="hb-a">Feel it</button></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Short, sharp ticks, 12ms</figcaption>
+          <div class="hap"><div class="phone" id="ph-b"></div><svg viewBox="0 0 400 70" preserveAspectRatio="none" id="hw-b"></svg><button class="btn sm" type="button" id="hb-b">Feel it</button></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul>
+          <li><b>B</b> for touch feedback: Android's guide says a good key click lasts 10 to 20ms, and "given the choice of buzzy haptics or no haptics for touch feedback, choose no haptics."</li>
+          <li><b>A</b> only for alerts meant to be felt in a pocket: calls, alarms, timers.</li>
+          <li>Apple describes custom haptics with two building blocks, <b>transient</b> (a tap) and <b>continuous</b> (a sustained feel), each with an <b>intensity</b> and a <b>sharpness</b>. Match them to the animation: a soft spring gets a soft, round tap; a hard snap gets a sharp one.</li>
+          <li>Use the platform's named patterns for their documented meanings (success, warning, error, selection) and keep each meaning consistent.</li>
+          <li><b>On the web</b>, <code>navigator.vibrate()</code> works in Chrome and Firefox on Android and not at all on iOS, so it can only ever be extra.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Haptics are short, rare, paired with sight and sound, and have an off switch.</p></div>
+      </div>
+      <script type="text/plain" data-lang="js" data-title="Vibration and gamepad rumble, both optional">// Android browsers only; returns false elsewhere, so never rely on it
+function tick() {
+  if (settings.haptics && 'vibrate' in navigator) navigator.vibrate(12);
+}
+
+// Gamepad rumble: weak = high-frequency motor, strong = low-frequency motor (0 to 1)
+function rumble(pad, { ms = 120, weak = 0.6, strong = 0.2 } = {}) {
+  if (!settings.haptics || !pad?.vibrationActuator) return;
+  pad.vibrationActuator.playEffect('dual-rumble', {
+    duration: ms, startDelay: 0, weakMagnitude: weak, strongMagnitude: strong
+  }).catch(() => {}); // a new effect replaces the old one
+}</script>
+    </div>
+  </section>
+
+  <section class="tech" id="rumble" data-short="Gamepad rumble">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Haptics · Gamepad API</span><h2>Rumble on a controller</h2><p>Connect a controller and press any button so the browser can see it. Then try the effects. Chromium browsers support <code>dual-rumble</code>; support elsewhere is limited.</p></div>
+      <div class="tech-body">
+        <div class="stage" style="gap:12px"><p id="pad-state" class="muted" style="margin:0">No controller seen yet.</p>
+          <div class="row" id="rumbles"><button class="btn sm" type="button" data-r="tap">Menu tick</button><button class="btn sm" type="button" data-r="confirm">Confirm</button><button class="btn sm" type="button" data-r="hit">Heavy hit</button><button class="btn sm" type="button" data-r="engine">Engine, 1s</button></div></div>
+        <div class="why"><h3>Why</h3><ul>
+          <li><b>Weak motor (high frequency)</b> feels like a buzz in the fingertips: use it for clicks and UI. <b>Strong motor (low frequency)</b> is a thump in the palms: impacts, explosions, engines.</li>
+          <li>Menu ticks are 30 to 50ms on the weak motor alone. A heavy hit is short and strong, not long.</li>
+          <li>Every rumble has a visual or audio twin, an intensity slider, and an off switch (Xbox and PlayStation accessibility guidance agree).</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech compare" id="sync" data-short="Sound in sync">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Sound with motion</span><h2>Sound lands when the thing lands</h2><p>A card drops onto the floor. In A the thud plays when the motion starts; in B it plays at the moment of contact.</p></div>
+      <div class="options">
+        <figure class="opt bad"><figcaption><span class="letter">A</span>Sound at the start</figcaption><div class="drop-stage" id="drop-a"><div class="floor"></div><div class="pulse"></div><div class="card">Card</div><span class="mark"></span></div><div class="stage-bar"><button class="btn sm" type="button" data-drop="a">Drop</button></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>Sound on contact</figcaption><div class="drop-stage" id="drop-b"><div class="floor"></div><div class="pulse"></div><div class="card">Card</div><span class="mark"></span></div><div class="stage-bar"><button class="btn sm" type="button" data-drop="b">Drop</button></div></figure>
+      </div>
+      <div class="verdict">
+        <div><h3>When to use which</h3><ul>
+          <li><b>B</b> for impacts, landings, snaps: the sound, the haptic and the visual squash all fire on the same frame. Apple: "match the intensity and sharpness of a haptic with the intensity and sharpness of the animation it accompanies."</li>
+          <li><b>A</b> (sound at the start) is right for presses and launches, where the cause is the start: a button click, a whoosh as a panel leaves.</li>
+          <li>Out-of-sync haptics feel broken; Android notes people may think the motor is faulty.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>Schedule sound and haptics from the animation's timeline, not from the click handler.</p></div>
+      </div>
+      <script type="text/plain" data-lang="js" data-title="Fire the sound at contact">const fall = card.animate(keyframes, { duration: 420, easing: 'cubic-bezier(.5, 0, .9, .4)' });
+// contact happens at the end of the fall, not at the click
+fall.finished.then(() => { playThud(); tick(); squash(card); });</script>
+    </div>
+  </section>
+
+  <section class="tech" id="media" data-short="Across media">
+    <div class="wrap">
+      <div class="tech-head"><span class="ref">Media</span><h2>Sound and touch in each medium</h2><p>Different places, different jobs.</p></div>
+      <div class="variants" data-label="Medium">
+        <div data-variant="Apps">
+          <div class="why"><ul><li>Follow the system: silent mode mutes interface sounds; system controls (switches, pickers) already play the platform's haptics.</li><li>Outcome sounds only (sent, paid, error); notifications use the person's chosen sound.</li><li>No in-app volume slider unless the app is about audio; people manage volume in the system.</li></ul></div>
+        </div>
+        <div data-variant="Games">
+          <div class="tech-body"><div class="stage"><div class="mix" id="mix"></div></div>
+          <div class="why"><ul><li><b>Separate sliders</b> for music, effects, voice and interface, plus mono audio and subtitles for important sounds ("[footsteps, left]").</li><li>Sound tells players what they can't see: direction of footsteps, a reload, a low-health heartbeat. Give each a visual twin (a direction marker, a HUD flash) for deaf and hard-of-hearing players.</li><li>Controllers with adaptive triggers (PlayStation's DualSense) add resistance; always offer an off switch, because they take strength to press.</li></ul></div></div>
+        </div>
+        <div data-variant="TV and streaming">
+          <div class="why"><ul><li><b>Loudness targets</b>: around −23 LUFS for broadcast (EBU R128), around −14 LUFS for streaming music (Spotify), true peak no higher than −1 dBTP, so adverts and shows don't jump in volume.</li><li>Dialogue clarity settings and "night mode" compress the range for quiet rooms.</li><li>Menu sounds on TV are rare and soft: the room is shared.</li></ul></div>
+        </div>
+        <div data-variant="Packaging and products">
+          <div class="why"><ul><li>Physical products have sound too: the click of a magnetic lid, the pop of a jar's safety button that tells you it hasn't been opened, the tear of a seal.</li><li>Those sounds are designed: closure, material and fit set the pitch and crispness. A premium box closes with a soft, low thump, not a rattle.</li><li>Texture is the physical twin of haptics: see <a href="texture.html">Texture and material</a>.</li></ul></div>
+        </div>
+        <div data-variant="Film and trailers">
+          <div class="why"><ul><li>Sound often leads the picture: editors let the next scene's audio start before the cut (a J-cut) so the change feels motivated.</li><li>Trailer and title sounds are big because they're watched once; interface sounds are small because they repeat hundreds of times a day. Same rule as motion.</li><li>Captions name important sounds, not just speech: see <a href="film.html">Film</a>.</li></ul></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  const I = C.icon;
+  /* gate: the page-level switch is the same setting as the header one */
+  const gate = document.getElementById('gate'), gmsg = document.getElementById('gate-msg');
+  const syncGate = () => { const on = C.sound.on(); gate.setAttribute('aria-pressed', on); gate.textContent = on ? 'Turn sounds off' : 'Turn sounds on'; gmsg.textContent = on ? 'Sounds are on for the whole site. Every sound still has something you can see.' : 'Sounds are off. Turn them on to hear the demos; they stay quiet across the rest of the site unless you leave them on.'; const s = document.getElementById('snd'); if (s) s.checked = on; };
+  gate.addEventListener('click', () => { C.store.set('sound', C.sound.on() ? null : 'on'); syncGate(); if (C.sound.on()) C.sound.play('confirm'); });
+  document.addEventListener('soundchange', syncGate); syncGate();
+
+  /* board */
+  const pads = [['tap', 'Tap', 'A press registered', 'sliders', 10], ['select', 'Select', 'Something chosen', 'check', 10], ['confirm', 'Confirm', 'Done, it worked', 'check', 18], ['back', 'Back', 'Going back, cancel', 'back', 10], ['error', 'Error', 'It didn\'t work', 'info', [30, 40, 30]], ['notify', 'Arrived', 'Something new', 'bell', [12, 80, 12]], ['reward', 'Reward', 'A rare win', 'sparkle', [10, 40, 10, 40, 25]]];
+  const shapes = { tap: [[880, .06]], select: [[660, .05], [990, .08]], confirm: [[523, .07], [784, .16]], back: [[784, .05], [523, .09]], error: [[330, .09], [247, .16]], notify: [[988, .09], [1319, .09], [1568, .22]], reward: [[523, .07], [659, .07], [784, .07], [1047, .18]] };
+  const waveSvg = k => { const seq = shapes[k]; const total = seq.reduce((a, [, d]) => a + d, 0); let x = 0; let d = 'M0 16'; seq.forEach(([f, dur]) => { const w = dur / total * 200, cyc = Math.max(3, Math.round(f / 120)); for (let i = 0; i <= cyc * 4; i++) { const px = x + i / (cyc * 4) * w; const amp = 13 * (1 - i / (cyc * 4)) ** 1.5; d += ` L${px.toFixed(1)} ${(16 + Math.sin(i / 4 * Math.PI * 2) * amp).toFixed(1)}`; } x += w; }); return `<svg class="wave" viewBox="0 0 200 32" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>`; };
+  const board = document.getElementById('pads');
+  board.innerHTML = pads.map(([k, n, s, ic]) => `<button class="pad" type="button" data-k="${k}">${I(ic)}<b>${n}</b><small>${s}</small>${waveSvg(k)}</button>`).join('');
+  board.addEventListener('click', e => { const p = e.target.closest('.pad'); if (!p) return; const k = p.dataset.k; C.sound.play(k); C.haptic(pads.find(x => x[0] === k)[4]); C.replay(p, 'flash'); if (!C.sound.on()) C.say('Sounds are off. The flash is the visual twin.'); });
+
+  /* outcomes */
+  document.querySelectorAll('.form-demo').forEach(f => {
+    const all = f.dataset.mode === 'all', cnt = f.querySelector('.counter b'), msg = f.querySelector('.msg'), inp = f.querySelector('input'); let n = 0;
+    const hit = k => { n++; cnt.textContent = n; C.sound.play(k, { vol: k === 'tick' ? .5 : 1 }); };
+    if (all) { inp.addEventListener('keydown', () => hit('tick')); f.querySelectorAll('li').forEach(li => li.addEventListener('pointerenter', () => hit('tick'))); }
+    f.querySelector('[data-send]').addEventListener('click', () => { if (all) hit('tap'); if (!inp.value.trim()) { hit('error'); msg.textContent = 'Write something first.'; msg.style.color = 'var(--bad)'; } else { hit('confirm'); msg.textContent = 'Sent.'; msg.style.color = 'var(--good)'; inp.value = ''; } });
+  });
+
+  /* earcon builder */
+  const n = document.getElementById('n'), p = document.getElementById('p'), l = document.getElementById('l'), notesEl = document.getElementById('notes'), checks = document.getElementById('checks');
+  const val = () => ({ n: +n.value, p: +p.value, l: +l.value, dir: document.querySelector('[name=dir]:checked').value, tone: document.querySelector('[name=tone]:checked').value });
+  const freqs = v => Array.from({ length: v.n }, (_, i) => v.dir === 'flat' ? v.p : v.dir === 'up' ? v.p * 2 ** (i * 4 / 12) : v.p * 2 ** ((v.n - 1 - i) * 4 / 12));
+  const drawE = () => { const v = val(); document.getElementById('n-out').textContent = v.n; document.getElementById('p-out').textContent = v.p + ' Hz'; document.getElementById('l-out').textContent = v.l + ' ms';
+    const fs = freqs(v); notesEl.innerHTML = fs.map((f, i) => `<i style="height:${Math.min(100, 15 + Math.log2(f / 60) * 16)}%;flex-grow:${i === fs.length - 1 && fs.length > 1 ? 1.8 : 1}"></i>`).join('');
+    const top = Math.max(...fs), total = v.l * v.n + (v.n > 1 ? v.l * .8 : 0);
+    const c = [[v.p >= 150 && top <= 5000, `Pitch ${Math.round(Math.min(...fs))} to ${Math.round(top)} Hz: ${v.p < 150 ? 'too low, small speakers can\'t play it' : top > 5000 ? 'too high, harsh and easy to miss with age-related hearing loss' : 'inside 150 Hz to 5 kHz'}`],
+      [v.l >= 83 || (v.n <= 2 && v.l >= 30), `Notes of ${v.l} ms: ${v.l >= 83 ? 'long enough to hear as notes' : v.n <= 2 && v.l >= 30 ? 'short but fine for one or two notes' : 'too short to hear as separate notes'}`],
+      [total < 1000, `Total about ${Math.round(total)} ms: ${total < 1000 ? 'under one second' : 'too long for an interface sound'}`],
+      [v.n > 1 || v.tone !== 'sine', v.n > 1 ? `${v.n} notes give it a rhythm people can tell apart` : 'One pure note is hard to tell from other beeps: add a note or a richer tone'],
+      [v.tone !== 'sine', v.tone === 'sine' ? 'Pure tone: fine, but richer tones with harmonics are easier to distinguish' : 'A tone with harmonics: easier to tell apart']];
+    checks.innerHTML = c.map(([ok, t]) => `<li class="${ok ? '' : 'no'}">${t}</li>`).join(''); };
+  document.querySelectorAll('#earcons input').forEach(x => x.addEventListener('input', drawE)); drawE();
+  document.getElementById('play-e').addEventListener('click', () => {
+    const v = val(); if (!C.sound.on()) { C.say('Turn sounds on at the top of the page to hear it'); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; const ac = C.sound.ctx || (C.sound.ctx = new AC()); ac.resume(); const t0 = ac.currentTime + .01;
+    freqs(v).forEach((f, i, arr) => { const d = v.l / 1000 * (i === arr.length - 1 && arr.length > 1 ? 1.8 : 1), t = t0 + i * v.l / 1000, o = ac.createOscillator(), g = ac.createGain(); o.type = v.tone; o.frequency.value = f; const pk = (i === 0 ? .22 : .16) * (v.tone === 'square' ? .4 : 1); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(pk, t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02); });
+    [...notesEl.children].forEach((b, i) => setTimeout(() => C.animate(b, [{ opacity: .4 }, { opacity: 1 }], { duration: 120, fill: 'none', spatial: false }), i * v.l));
+  });
+
+  /* haptics */
+  const drawHap = (svg, segs, ring) => { let d = ''; segs.forEach(([s, e]) => { for (let x = s; x <= e; x += 2) d += `${x === s ? 'M' : 'L'}${x} ${35 + Math.sin(x / 2) * 26}`; }); let r = ''; segs.forEach(([, e]) => { for (let x = e; x <= e + ring; x += 2) { const a = 26 * (1 - (x - e) / ring); r += `${x === e ? 'M' : 'L'}${x} ${35 + Math.sin(x / 2) * a}`; } }); svg.innerHTML = `<line x1="0" y1="35" x2="400" y2="35" stroke="currentColor" stroke-opacity=".15"/><path class="drive" d="${d}"/><path class="ring" d="${r}"/>`; };
+  drawHap(document.getElementById('hw-a'), [[10, 330]], 60); drawHap(document.getElementById('hw-b'), [[10, 20], [110, 120], [210, 220]], 8);
+  document.getElementById('ph-a').innerHTML = I('bell'); document.getElementById('ph-b').innerHTML = I('sliders');
+  document.getElementById('hb-a').addEventListener('click', () => { C.replay(document.getElementById('ph-a'), 'buzz'); C.haptic(400); C.sound.play('error', { vol: .5 }); });
+  document.getElementById('hb-b').addEventListener('click', () => { const ph = document.getElementById('ph-b'); [0, 120, 240].forEach(t => setTimeout(() => { C.replay(ph, 'tick'); C.sound.play('tick'); }, t * C.t())); C.haptic([12, 108, 12, 108, 12]); });
+
+  /* gamepad rumble */
+  const ps = document.getElementById('pad-state'); let padIdx = null;
+  addEventListener('gamepadconnected', e => { padIdx = e.gamepad.index; ps.textContent = `Controller: ${e.gamepad.id.slice(0, 60)}${e.gamepad.vibrationActuator ? '. Rumble available.' : '. This browser doesn\'t expose rumble for it.'}`; });
+  addEventListener('gamepaddisconnected', () => { padIdx = null; ps.textContent = 'Controller disconnected.'; });
+  const effects = { tap: { duration: 40, weakMagnitude: .5, strongMagnitude: 0 }, confirm: { duration: 90, weakMagnitude: .6, strongMagnitude: .2 }, hit: { duration: 160, weakMagnitude: .4, strongMagnitude: 1 }, engine: { duration: 1000, weakMagnitude: .15, strongMagnitude: .35 } };
+  document.getElementById('rumbles').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; const k = b.dataset.r; C.sound.play({ tap: 'tick', confirm: 'confirm', hit: 'thud', engine: 'whoosh' }[k]);
+    const pad = padIdx != null ? navigator.getGamepads()[padIdx] : null; if (!pad) { C.say('Connect a controller and press a button first'); return; }
+    if (!pad.vibrationActuator) { C.say('This browser does not offer rumble for this controller'); return; }
+    pad.vibrationActuator.playEffect('dual-rumble', { startDelay: 0, ...effects[k] }).catch(() => C.say('Rumble not supported here')); });
+
+  /* sync drop */
+  document.querySelectorAll('[data-drop]').forEach(b => b.addEventListener('click', () => {
+    const which = b.dataset.drop, st = document.getElementById('drop-' + which), card = st.querySelector('.card'), pulse = st.querySelector('.pulse'), mark = st.querySelector('.mark');
+    if (which === 'a') { C.sound.play('thud'); C.haptic(20); mark.textContent = 'sound: 0 ms'; }
+    const dur = 420;
+    const fall = C.animate(card, [{ translate: '0 -110px' }, { translate: '0 0' }], { duration: dur, easing: 'cubic-bezier(.5,0,.9,.4)', fill: 'none' });
+    fall.finished.then(() => { if (which === 'b') { C.sound.play('thud'); C.haptic(20); mark.textContent = `sound: ${Math.round(dur * C.t())} ms, on contact`; }
+      if (!C.reduced()) { card.animate([{ scale: '1.08 .9', translate: '0 4px' }, { scale: '1 1', translate: '0 0' }], { duration: 220 * C.t(), easing: C.spring(0.25, 0.35).linear }); pulse.animate([{ opacity: .4, scale: .6 }, { opacity: 0, scale: 1.3 }], { duration: 300 * C.t(), easing: 'ease-out' }); } });
+  }));
+
+  /* game mix */
+  document.getElementById('mix').innerHTML = [['Music', 60], ['Effects', 80], ['Voice', 100], ['Interface', 50]].map(([nm, v]) => `<label>${nm}<input type="range" min="0" max="100" value="${v}" data-mix="${nm}"><output class="out">${v}</output></label>`).join('');
+  document.getElementById('mix').addEventListener('input', e => { const r = e.target; r.nextElementSibling.textContent = r.value; if (r.dataset.mix === 'Interface') { C.store.set('soundvol', (r.value / 100).toFixed(2)); C.sound.play('tick'); } });
+}
+</script>
+</body>
+</html>

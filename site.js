@@ -2,41 +2,41 @@
 {
 const PAGES = [
   { id: 'index', href: 'index.html', title: 'Home', group: 'Start' },
-  { id: 'layout', href: 'layout.html', title: 'Layout and spacing', group: 'Foundations', ref: '§2' },
-  { id: 'type', href: 'type.html', title: 'Typography', group: 'Foundations', ref: '§3' },
-  { id: 'color', href: 'color.html', title: 'Color', group: 'Foundations', ref: '§4' },
-  { id: 'surfaces', href: 'surfaces.html', title: 'Shape and depth', group: 'Foundations', ref: '§5' },
-  { id: 'icons', href: 'icons.html', title: 'Iconography', group: 'Foundations' },
-  { id: 'timing', href: 'timing.html', title: 'Timing, easing and springs', group: 'Motion', ref: '§6.1–6.4' },
-  { id: 'choreography', href: 'choreography.html', title: 'Choreography', group: 'Motion', ref: '§6.5' },
-  { id: 'micro', href: 'micro.html', title: 'Micro-interactions', group: 'Motion', ref: '§6.6' },
-  { id: 'overlays', href: 'overlays.html', title: 'Overlays, enter and exit', group: 'Motion', ref: '§6.7, §7.4' },
-  { id: 'transitions', href: 'transitions.html', title: 'View and layout transitions', group: 'Motion', ref: '§6.8, §6.10' },
-  { id: 'scroll', href: 'scroll.html', title: 'Scroll-driven motion', group: 'Motion', ref: '§6.9' },
-  { id: 'motion-system', href: 'motion-system.html', title: 'Tools, performance, reduced motion', group: 'Motion', ref: '§6.11–6.14' },
-  { id: 'text-fields', href: 'text-fields.html', title: 'Text fields and forms', group: 'Interaction', ref: '§7.3' },
-  { id: 'patterns', href: 'patterns.html', title: 'States, feedback and copy', group: 'Interaction', ref: '§7' },
-  { id: 'accessibility', href: 'accessibility.html', title: 'Accessibility floor', group: 'Interaction', ref: '§8' },
-  { id: 'ai', href: 'ai.html', title: 'AI and agent features', group: 'Interaction', ref: '§10' },
-  { id: 'sound', href: 'sound.html', title: 'Sound and haptics', group: 'Senses and style' },
-  { id: 'texture', href: 'texture.html', title: 'Texture and material', group: 'Senses and style' },
-  { id: 'languages', href: 'languages.html', title: 'Design languages', group: 'Senses and style' },
-  { id: 'inputs', href: 'inputs.html', title: 'Keyboard, pointer, touch, gamepad', group: 'Beyond the browser' },
-  { id: 'games', href: 'games.html', title: 'Games and TV screens', group: 'Beyond the browser' },
-  { id: 'game-menus', href: 'game-menus.html', title: 'Game menus and complex systems', group: 'Beyond the browser' },
-  { id: 'game-maps', href: 'game-maps.html', title: 'Maps, HUD and motion in play', group: 'Beyond the browser' },
-  { id: 'screens', href: 'screens.html', title: 'TV, tablet and phone', group: 'Beyond the browser' },
-  { id: 'print', href: 'print.html', title: 'Print, packaging and signage', group: 'Beyond the browser' },
-  { id: 'film', href: 'film.html', title: 'Film, titles and subtitles', group: 'Beyond the browser' },
+  { id: 'layout', href: 'layout.html', title: 'Layout and spacing', group: 'Foundations', ref: '§3' },
+  { id: 'type', href: 'type.html', title: 'Typography', group: 'Foundations', ref: '§4' },
+  { id: 'color', href: 'color.html', title: 'Color', group: 'Foundations', ref: '§5' },
+  { id: 'surfaces', href: 'surfaces.html', title: 'Shape and depth', group: 'Foundations', ref: '§6' },
+  { id: 'icons', href: 'icons.html', title: 'Iconography', group: 'Foundations', ref: '§6.1' },
+  { id: 'timing', href: 'timing.html', title: 'Timing, easing and springs', group: 'Motion', ref: '§7.1–7.4' },
+  { id: 'choreography', href: 'choreography.html', title: 'Choreography', group: 'Motion', ref: '§7.5' },
+  { id: 'micro', href: 'micro.html', title: 'Micro-interactions', group: 'Motion', ref: '§7.6' },
+  { id: 'overlays', href: 'overlays.html', title: 'Overlays, enter and exit', group: 'Motion', ref: '§7.7, §8.4' },
+  { id: 'transitions', href: 'transitions.html', title: 'View and layout transitions', group: 'Motion', ref: '§7.8, §7.11' },
+  { id: 'scroll', href: 'scroll.html', title: 'Scroll-driven motion', group: 'Motion', ref: '§7.9' },
+  { id: 'motion-system', href: 'motion-system.html', title: 'Tools, performance, reduced motion', group: 'Motion', ref: '§7.12–7.16' },
+  { id: 'text-fields', href: 'text-fields.html', title: 'Text fields and forms', group: 'Interaction', ref: '§8.3' },
+  { id: 'patterns', href: 'patterns.html', title: 'States, feedback and copy', group: 'Interaction', ref: '§8' },
+  { id: 'accessibility', href: 'accessibility.html', title: 'Accessibility floor', group: 'Interaction', ref: '§9' },
+  { id: 'ai', href: 'ai.html', title: 'AI and agent features', group: 'Interaction', ref: '§16' },
+  { id: 'sound', href: 'sound.html', title: 'Sound and haptics', group: 'Senses and style', ref: '§13' },
+  { id: 'texture', href: 'texture.html', title: 'Texture and material', group: 'Senses and style', ref: '§11' },
+  { id: 'languages', href: 'languages.html', title: 'Design languages', group: 'Senses and style', ref: '§14' },
+  { id: 'inputs', href: 'inputs.html', title: 'Keyboard, pointer, touch, gamepad', group: 'Beyond the browser', ref: '§10, §8.5' },
+  { id: 'games', href: 'games.html', title: 'Games and TV screens', group: 'Beyond the browser', ref: '§10' },
+  { id: 'game-menus', href: 'game-menus.html', title: 'Game menus and complex systems', group: 'Beyond the browser', ref: '§10.1' },
+  { id: 'game-maps', href: 'game-maps.html', title: 'Maps, HUD and motion in play', group: 'Beyond the browser', ref: '§10.2–10.3' },
+  { id: 'screens', href: 'screens.html', title: 'TV, tablet and phone', group: 'Beyond the browser', ref: '§3.1' },
+  { id: 'print', href: 'print.html', title: 'Print, packaging and signage', group: 'Beyond the browser', ref: '§11' },
+  { id: 'film', href: 'film.html', title: 'Film, titles and subtitles', group: 'Beyond the browser', ref: '§12' },
   { id: 't-dashboard', href: 't-dashboard.html', title: 'Template: analytics dashboard', group: 'Templates' },
   { id: 't-shop', href: 't-shop.html', title: 'Template: online shop', group: 'Templates' },
   { id: 't-portfolio', href: 't-portfolio.html', title: "Template: artist's portfolio", group: 'Templates' },
   { id: 't-game', href: 't-game.html', title: 'Template: phone game', group: 'Templates' },
   { id: 't-stream', href: 't-stream.html', title: 'Template: streaming player', group: 'Templates' },
-  { id: 'platform', href: 'platform.html', title: 'Platform status, live', group: 'Reference', ref: '§9' },
-  { id: 'anti-patterns', href: 'anti-patterns.html', title: 'Anti-patterns', group: 'Reference', ref: '§11' },
+  { id: 'platform', href: 'platform.html', title: 'Platform status, live', group: 'Reference', ref: '§15' },
+  { id: 'anti-patterns', href: 'anti-patterns.html', title: 'Anti-patterns', group: 'Reference', ref: '§17' },
   { id: 'choices', href: 'choices.html', title: 'Choices: when to use which', group: 'Reference' },
-  { id: 'checklist', href: 'checklist.html', title: 'Review checklist', group: 'Reference', ref: '§12' }
+  { id: 'checklist', href: 'checklist.html', title: 'Review checklist', group: 'Reference', ref: '§18' }
 ];
 const root = document.documentElement;
 const pageId = document.body.dataset.page || 'index';
@@ -63,7 +63,7 @@ const C = window.C = {
   t: () => (root.dataset.speed === 'slow' ? 4 : 1),
   esc,
   /* Web Animations wrapper: durations follow the slow-motion setting; under reduced motion
-     spatial animations become a short crossfade (skill §6.13) */
+     spatial animations become a short crossfade (skill §7.14) */
   animate(el, keyframes, opts = {}) {
     const o = { fill: 'both', easing: 'cubic-bezier(.23,1,.32,1)', ...opts };
     if (C.reduced() && opts.spatial !== false) {
@@ -72,7 +72,7 @@ const C = window.C = {
     }
     return el.animate(keyframes, { ...o, duration: (o.duration || 220) * C.t(), delay: (o.delay || 0) * C.t() });
   },
-  /* Spring from perceived duration + bounce (skill §6.4): stiffness=(2π/d)², damping=(1−bounce)·4π/d, mass 1 */
+  /* Spring from perceived duration + bounce (skill §7.4): stiffness=(2π/d)², damping=(1−bounce)·4π/d, mass 1 */
   spring(visualDuration = 0.4, bounce = 0.15, points = 40) {
     const k = (2 * Math.PI / visualDuration) ** 2, c = (1 - bounce) * 4 * Math.PI / visualDuration;
     let x = 0, v = 0, t = 0; const dt = 1 / 1000, raw = [];
@@ -219,7 +219,7 @@ if (header) {
   </nav>
   <div popover id="motion-pop" class="menu-pop motion-pop" style="position-anchor:--motion-btn" role="dialog" aria-labelledby="motion-h">
     <h3 id="motion-h" style="margin-bottom:6px">Motion on this site</h3>
-    <p>The skill says a motion-heavy product should offer its own setting that overrides the system one (§6.13). This is that setting.</p>
+    <p>The skill says a motion-heavy product should offer its own setting that overrides the system one (§7.14). This is that setting.</p>
     <div class="field"><span>Motion</span>
       <div class="seg" role="radiogroup" aria-label="Motion">
         <label><input type="radio" name="motion" value=""><span>System</span></label>
@@ -331,16 +331,18 @@ document.querySelectorAll('.variants').forEach((v, vi) => {
 /* ---------- small-screen table labels ---------- */
 for (const c of document.querySelectorAll('.stack td')) { let i = 0, p = c; while ((p = p.previousElementSibling)) i += p.colSpan; c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || ''; }
 
-/* ---------- cross-document view transitions: direction follows navigation (§6.5, §6.8) ---------- */
+/* ---------- cross-document view transitions: direction follows navigation (§7.5, §7.8) ---------- */
 const order = href => PAGES.findIndex(p => href && new URL(href, location.href).pathname.endsWith('/' + p.href));
 addEventListener('pageswap', e => {
   if (!e.viewTransition || !e.activation?.entry) return;
   const to = order(e.activation.entry.url);
   const dir = to >= 0 && to < idx ? 'backwards' : 'forwards';
-  e.viewTransition.types.add(dir); store.set('vt-dir', dir);
+  e.viewTransition.types.add(dir);
+  try { sessionStorage.setItem('vt-dir', dir); } catch {}
 });
 addEventListener('pagereveal', e => {
   if (!e.viewTransition) return;
-  e.viewTransition.types.add(store.get('vt-dir') || 'forwards');
+  let dir = null; try { dir = sessionStorage.getItem('vt-dir'); sessionStorage.removeItem('vt-dir'); } catch {}
+  e.viewTransition.types.add(dir || 'forwards');
 });
 }

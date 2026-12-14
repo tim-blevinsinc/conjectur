@@ -26,8 +26,8 @@
 .scrub:hover .rail, .scrub:focus-visible .rail, .scrub[data-drag=true] .rail { height: 7px; }
 .scrub .seg { flex: var(--w); background: oklch(1 0 0 / .3); border-radius: 2px; position: relative; overflow: hidden; }
 .scrub .seg i { position: absolute; inset: 0; background: oklch(.62 .22 25); transform-origin: left; scale: var(--f, 0) 1; }
-.scrub .knob { position: absolute; width: 16px; height: 16px; border-radius: 50%; background: #fff; translate: -50% 0; left: var(--x, 0%); scale: 0; transition: scale var(--dur-fast) var(--spring-snappy); }
-.scrub:hover .knob, .scrub:focus-visible .knob, .scrub[data-drag=true] .knob { scale: 1; }
+.scrub .knob { position: absolute; width: 16px; height: 16px; border-radius: 50%; background: #fff; translate: -50% 0; left: var(--x, 0%); scale: .6; opacity: 0; transition: scale var(--dur-fast) var(--spring-snappy), opacity var(--dur-fast) var(--ease-out); }
+.scrub:hover .knob, .scrub:focus-visible .knob, .scrub[data-drag=true] .knob { scale: 1; opacity: 1; }
 .scrub:focus-visible { box-shadow: 0 0 0 3px var(--focus); border-radius: 4px; }
 .preview { position: absolute; bottom: 30px; translate: -50% 0; display: grid; gap: 4px; justify-items: center; pointer-events: none; opacity: 0; transition: opacity var(--dur-fast); }
 .preview[data-on=true] { opacity: 1; }

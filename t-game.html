@@ -27,7 +27,9 @@
 @keyframes lyr { from { opacity: 0; } }
 .logo { align-self: center; display: grid; gap: 8px; justify-items: center; }
 .logo h2 { font: 900 3.2rem/0.9 var(--f-display); font-stretch: 125%; margin: 0; letter-spacing: -.02em; background: linear-gradient(180deg, #fff, oklch(.86 .14 85)); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 0 oklch(.45 .2 300)); }
-:root[data-motion=full] .logo h2 { animation: bob calc(2.4s * var(--t)) ease-in-out infinite; }
+/* two bobs to say hello, then it stands still: a loop that runs past 5s would need a pause control */
+:root[data-motion=full] .logo h2 { animation: bob calc(2.4s * var(--t)) ease-in-out 2; }
+@media (forced-colors: active) { .logo h2 { background: none; color: CanvasText; } }
 @keyframes bob { 50% { translate: 0 -6px; rotate: -2deg; } }
 .logo p { margin: 0; opacity: .8; font: 600 .95rem var(--f-body); }
 .best { font: 700 .85rem var(--f-body); opacity: .75; }

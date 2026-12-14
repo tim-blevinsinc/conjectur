@@ -32,7 +32,7 @@
 <header id="site"></header>
 <main id="main">
   <div class="intro"><div class="wrap">
-    <p class="crumb">Skill §9</p>
+    <p class="crumb">Skill §15</p>
     <h1>Platform status, live</h1>
     <p class="lede">The skill sorts modern CSS and HTML into three groups: use freely, use with a fallback, and enhancement only. This page tests every one of them in the browser you're reading on, right now. If a "use freely" feature shows No, your browser is out of date.</p>
   </div></div>
@@ -40,7 +40,7 @@
 
   <section class="tech" id="live" data-short="Your browser">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§9 Dec 2026</span><h2>What your browser supports</h2><p id="ua-note">Each line runs a real test: <code>CSS.supports()</code>, a property check, or a small probe element.</p></div>
+      <div class="tech-head"><span class="ref">§15 Dec 2026</span><h2>What your browser supports</h2><p id="ua-note">Each line runs a real test: <code>CSS.supports()</code>, a property check, or a small probe element.</p></div>
       <div class="score" id="score" aria-live="polite"></div>
       <div style="display:grid;gap:var(--s5);margin-top:var(--s5)" id="tiers"></div>
     </div>
@@ -48,7 +48,7 @@
 
   <section class="tech" id="fallbacks" data-short="Fallback patterns">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§9</span><h2>How to use the newer ones safely</h2><p>Below is a masonry layout written with the newer value second. Browsers without <code>grid-lanes</code> keep an ordinary grid and lose nothing important.</p></div>
+      <div class="tech-head"><span class="ref">§15</span><h2>How to use the newer ones safely</h2><p>Below is a masonry layout written with the newer value second. Browsers without <code>grid-lanes</code> keep an ordinary grid and lose nothing important.</p></div>
       <div class="tech-body">
         <div class="stage"><div class="masonry" id="masonry"></div></div>
         <div class="why"><h3>Why</h3><ul><li><b>Newer value second</b>: a browser ignores a value it doesn't understand and keeps the one before.</li><li><b>@supports</b> for anything that needs several properties to change together.</li><li><b>Feature-detect</b> APIs in JavaScript, never the browser's name.</li><li><b>Accept "no enhancement"</b> for pure polish. Core tasks never depend on a feature that isn't everywhere.</li><li>Be wary of new polyfills for brand-new attributes: they add supply-chain risk, and most aren't needed.</li></ul><p class="use" id="masonry-note"></p></div>

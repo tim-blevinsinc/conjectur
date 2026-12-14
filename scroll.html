@@ -67,7 +67,7 @@
 <header id="site"></header>
 <main id="main">
   <div class="intro"><div class="wrap">
-    <p class="crumb">Skill §6.9</p>
+    <p class="crumb">Skill §7.9</p>
     <h1>Scroll-driven motion</h1>
     <p class="lede">CSS can now tie an animation to scroll position instead of time, in every major engine since October 2026. The thin bar at the top of this page is one. It is powerful, which is why most of this page is about restraint.</p>
     <p class="support" id="sd-support"></p>
@@ -76,7 +76,7 @@
 
   <section class="tech compare" id="reveal" data-short="Reveal">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.9 Reveal</span><h2>A gentle reveal, or a heavy one</h2><p>Scroll inside each box. Both reveal cards as they enter; only one lets you read them on the way in.</p></div>
+      <div class="tech-head"><span class="ref">§7.9 Reveal</span><h2>A gentle reveal, or a heavy one</h2><p>Scroll inside each box. Both reveal cards as they enter; only one lets you read them on the way in.</p></div>
       <div class="options">
         <figure class="opt"><figcaption><span class="letter">A</span>16px, fades by 30% in view</figcaption><div class="stage top"><div class="scroller gentle" tabindex="0" aria-label="Gentle reveal example, scrollable"><div class="spacer">Scroll down</div><div class="rv"><b>Bike space</b><span>Free on all crossings, book with your ticket.</span></div><div class="rv"><b>Pets</b><span>Dogs in the car deck lounge.</span></div><div class="rv"><b>Food</b><span>Café open on crossings over 30 minutes.</span></div><div class="rv"><b>Accessibility</b><span>Lifts to every deck, step-free boarding.</span></div><div class="spacer">End</div></div></div></figure>
         <figure class="opt bad"><figcaption><span class="letter">B</span>90px, scale and blur, finishes at 50%</figcaption><div class="stage top"><div class="scroller heavy" tabindex="0" aria-label="Heavy reveal example, scrollable"><div class="spacer">Scroll down</div><div class="rv"><b>Bike space</b><span>Free on all crossings, book with your ticket.</span></div><div class="rv"><b>Pets</b><span>Dogs in the car deck lounge.</span></div><div class="rv"><b>Food</b><span>Café open on crossings over 30 minutes.</span></div><div class="rv"><b>Accessibility</b><span>Lifts to every deck, step-free boarding.</span></div><div class="spacer">End</div></div></div></figure>
@@ -98,7 +98,7 @@
 
   <section class="tech" id="progress" data-short="Reading progress">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.9 Progress</span><h2>A reading progress bar in two lines of CSS</h2><p>Scroll the article. The bar is a scaled element on a scroll timeline, so it runs off the main thread.</p></div>
+      <div class="tech-head"><span class="ref">§7.9 Progress</span><h2>A reading progress bar in two lines of CSS</h2><p>Scroll the article. The bar is a scaled element on a scroll timeline, so it runs off the main thread.</p></div>
       <div class="tech-body">
         <div class="stage top"><div class="reader" tabindex="0" aria-label="Article, scrollable"><div class="bar" aria-hidden="true"></div><article><h4>Crossing the Solent in winter</h4>
           <p>Winter crossings run on a reduced timetable from November to March. Most sailings still leave on the hour, but the last boat back is earlier, usually before nine.</p>
@@ -117,7 +117,7 @@
 
   <section class="tech compare" id="parallax" data-short="Parallax">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.9 Parallax</span><h2>Parallax on decoration, or on what you read</h2><p>Scroll each scene. The hills and sun move at their own speeds in both; in one, the text card moves too.</p></div>
+      <div class="tech-head"><span class="ref">§7.9 Parallax</span><h2>Parallax on decoration, or on what you read</h2><p>Scroll each scene. The hills and sun move at their own speeds in both; in one, the text card moves too.</p></div>
       <div class="options">
         <figure class="opt"><figcaption><span class="letter">A</span>Decorative layers only</figcaption><div class="stage top"><div class="para" tabindex="0" aria-label="Parallax on decoration, scrollable"><div class="scene"><div class="sun"></div><div class="hill h2"></div><div class="hill h1"></div><div class="copy"><b>Island walks</b>Twelve marked trails start within a mile of the Yarmouth terminal.</div></div></div></div></figure>
         <figure class="opt bad"><figcaption><span class="letter">B</span>Text moves too</figcaption><div class="stage top"><div class="para text-px" tabindex="0" aria-label="Parallax on text, scrollable"><div class="scene"><div class="sun"></div><div class="hill h2"></div><div class="hill h1"></div><div class="copy"><b>Island walks</b>Twelve marked trails start within a mile of the Yarmouth terminal.</div></div></div></div></figure>
@@ -131,7 +131,7 @@
 
   <section class="tech compare" id="scrub" data-short="Scrub or trigger">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.9, §6.11</span><h2>Scrubbed by scroll, or triggered once</h2><p>Scroll the meters into view, then scroll back up and down. One follows your finger; the other plays once at its own pace.</p></div>
+      <div class="tech-head"><span class="ref">§7.9, §7.12</span><h2>Scrubbed by scroll, or triggered once</h2><p>Scroll the meters into view, then scroll back up and down. One follows your finger; the other plays once at its own pace.</p></div>
       <div class="options">
         <figure class="opt"><figcaption><span class="letter">A</span>Scroll-driven, scrubs</figcaption><div class="stage top"><div class="io-box scrub" tabindex="0" aria-label="Scrubbed meter, scrollable"><div class="spacer" style="height:300px;display:grid;place-items:center;color:var(--muted)">Scroll down</div><div class="meter"><b>Seats booked, Friday 18:40</b><div class="track"><div class="fill"></div></div></div><div style="height:200px"></div></div></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>IntersectionObserver, plays once</figcaption><div class="stage top"><div class="io-box io" tabindex="0" aria-label="Triggered meter, scrollable" id="io-box"><div class="spacer" style="height:300px;display:grid;place-items:center;color:var(--muted)">Scroll down</div><div class="meter"><b>Seats booked, Friday 18:40</b><div class="track"><div class="fill" id="io-fill"></div></div></div><div style="height:200px"></div></div></div></figure>

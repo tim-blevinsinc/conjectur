@@ -14,6 +14,8 @@
 .grad h4 { margin: 0; font: 800 1.6rem/1 var(--f-display); font-stretch: 112%; }
 .grad p { margin: 4px 0 0; opacity: .8; font-size: .9rem; }
 .grad.grain::before { content: ""; position: absolute; inset: 0; background-image: var(--noise); opacity: var(--g, .18); mix-blend-mode: overlay; pointer-events: none; }
+/* grain is decoration: people who ask for more contrast, or force their own colors, get clean surfaces */
+@media (prefers-contrast: more), (forced-colors: active) { .grad.grain::before, .box::before { display: none; } .m-paper { background: oklch(.95 .02 85); } }
 
 .mats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 .mat { height: 150px; border-radius: var(--r3); display: grid; align-content: end; padding: 12px; font-weight: 700; position: relative; overflow: hidden; }
@@ -101,6 +103,9 @@
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background-image: var(--noise);
   opacity: .15; mix-blend-mode: overlay;
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  .hero::before { display: none; }
 }</script>
     </div>
   </section>

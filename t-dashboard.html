@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="site.css">
 <script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
 <style>
-.db { --d-bg: oklch(.985 .004 260); --d-panel: #fff; --d-ink: oklch(.22 .02 260); --d-sub: oklch(.5 .02 260); --d-line: oklch(.9 .01 260); --d-acc: oklch(.55 .17 265); --d-acc2: oklch(.68 .12 190); --d-up: oklch(.52 .14 150); --d-dn: oklch(.55 .19 25); --d-soft: oklch(.95 .02 265);
+.db { --d-bg: oklch(.985 .004 260); --d-panel: #fff; --d-ink: oklch(.22 .02 260); --d-sub: oklch(.5 .02 260); --d-line: oklch(.9 .01 260); --d-acc: oklch(.55 .17 265); --d-acc2: oklch(.52 .088 190); --d-up: oklch(.52 .14 150); --d-dn: oklch(.55 .19 25); --d-soft: oklch(.95 .02 265);
   display: grid; grid-template-columns: 220px 1fr; min-height: 640px; background: var(--d-bg); color: var(--d-ink); font-family: var(--f-body); font-size: 15px; }
 .db[data-theme=dark] { --d-bg: oklch(.17 .015 260); --d-panel: oklch(.21 .018 260); --d-ink: oklch(.94 .01 260); --d-sub: oklch(.7 .02 260); --d-line: oklch(.3 .02 260); --d-acc: oklch(.72 .14 265); --d-acc2: oklch(.78 .1 190); --d-up: oklch(.75 .14 150); --d-dn: oklch(.72 .16 25); --d-soft: oklch(.27 .03 265); }
 .db-side { border-right: 1px solid var(--d-line); padding: 18px 12px; display: grid; gap: 4px; align-content: start; background: var(--d-panel); }
@@ -37,7 +37,9 @@
 .live { display: inline-flex; gap: 8px; align-items: center; font-size: .85rem; color: var(--d-sub); }
 .live b { color: var(--d-ink); font-variant-numeric: tabular-nums; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--d-up); position: relative; }
-:root[data-motion=full] .dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--d-up); animation: ping calc(1.8s * var(--t)) ease-out infinite; }
+/* one ping when the number changes, never a loop: an Operate screen gets no ambient motion */
+.dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--d-up); opacity: 0; }
+:root[data-motion=full] .dot.ping::after { animation: ping calc(700ms * var(--t)) ease-out 1; }
 @keyframes ping { to { scale: 3; opacity: 0; } }
 .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .kpi { background: var(--d-panel); border: 1px solid var(--d-line); border-radius: 14px; padding: 14px; display: grid; gap: 4px; }
@@ -82,11 +84,12 @@
 .src .track i { display: block; height: 100%; border-radius: 5px; background: var(--d-acc2); transform-origin: left; }
 .src b { text-align: right; font-variant-numeric: tabular-nums; font-size: .82rem; }
 
-@supports not (anchor-name: --a) { .db-pop { inset: 90px 24px auto auto; margin: 0; } }
+/* no anchor positioning: the script places the panel under the bell when it opens */
+@supports not (anchor-name: --a) { .db-pop { margin: 0; } }
 @container tpl (max-width: 900px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .row2 { grid-template-columns: 1fr; } }
 @container tpl (max-width: 700px) {
-  .db { grid-template-columns: 1fr; padding-bottom: 64px; }
-  .db-side { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; grid-auto-flow: column; padding: 6px; border-right: 0; border-top: 1px solid var(--d-line); }
+  .db { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+  .db-side { grid-row: 2; grid-auto-flow: column; padding: 6px; border-right: 0; border-top: 1px solid var(--d-line); }
   .db-brand { display: none; }
   .db-nav { flex-direction: column; gap: 2px; font-size: .68rem; padding: 6px 4px; align-items: center; }
   .db-main { padding: 16px; }
@@ -193,7 +196,12 @@
   document.getElementById('range').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b || b.getAttribute('aria-pressed') === 'true') return; document.querySelectorAll('#range button').forEach(x => x.setAttribute('aria-pressed', x === b)); C.sound.play('tap'); load(+b.dataset.r); });
   load(30);
   /* live visitors and a new alert */
-  const live = document.getElementById('live'); setInterval(() => { live.textContent = Math.max(12, +live.textContent + Math.round((Math.random() - .5) * 6)); }, 3000);
+  const live = document.getElementById('live'), dot = document.querySelector('.dot');
+  setInterval(() => { const was = live.textContent; live.textContent = Math.max(12, +live.textContent + Math.round((Math.random() - .5) * 6)); if (live.textContent !== was) { dot.classList.remove('ping'); void dot.offsetWidth; dot.classList.add('ping'); } }, 3000);
+  if (!CSS.supports('anchor-name: --a')) {
+    const pop = document.getElementById('db-pop'), bell = document.getElementById('bell');
+    pop.addEventListener('beforetoggle', e => { if (e.newState !== 'open') return; const r = bell.getBoundingClientRect(); pop.style.top = (r.bottom + 8) + 'px'; pop.style.left = Math.max(8, r.right - 300) + 'px'; pop.style.right = 'auto'; });
+  }
   const notes = [['Traffic spike on "Motion that respects people"', '2 hours ago'], ['Weekly report is ready', 'Yesterday']];
   const renderNotes = () => { document.getElementById('notes').innerHTML = notes.map(([t, w]) => `<li><span>${t}</span><small>${w}</small></li>`).join(''); };
   renderNotes();

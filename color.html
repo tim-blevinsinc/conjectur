@@ -58,7 +58,7 @@
 <header id="site"></header>
 <main id="main">
   <div class="intro"><div class="wrap">
-    <p class="crumb">Skill §4</p>
+    <p class="crumb">Skill §5</p>
     <h1>Color</h1>
     <p class="lede">Palettes built in a space where equal numbers look equal, scales where each step has a job, states derived instead of hand-picked, and a dark mode that is designed rather than inverted.</p>
   </div></div>
@@ -66,7 +66,7 @@
 
   <section class="tech compare" id="oklch" data-short="OKLCH vs HSL">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§4 Build palettes in OKLCH</span><h2>Same lightness number, different lightness</h2><p>Both rows hold every hue at one lightness value. Turn on grayscale to see which row actually is one lightness.</p></div>
+      <div class="tech-head"><span class="ref">§5 Build palettes in OKLCH</span><h2>Same lightness number, different lightness</h2><p>Both rows hold every hue at one lightness value. Turn on grayscale to see which row actually is one lightness.</p></div>
       <div class="options" id="hsl-wrap">
         <figure class="opt bad"><figcaption><span class="letter">A</span>HSL, lightness 50%</figcaption><div class="stage"><div style="width:100%"><div class="sw-row" id="row-hsl"></div><p class="sw-label">hsl(h 80% 50%)</p></div></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>OKLCH, lightness 68%</figcaption><div class="stage"><div style="width:100%"><div class="sw-row" id="row-ok"></div><p class="sw-label">oklch(68% 0.14 h)</p></div></div></figure>
@@ -88,7 +88,7 @@
 
   <section class="tech" id="scale12" data-short="12-step scale">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§4 Stepped scale with jobs</span><h2>Twelve steps, each with a job</h2><p>Move the hue. The steps keep their roles: backgrounds, component fills, borders, solid accents, text.</p></div>
+      <div class="tech-head"><span class="ref">§5 Stepped scale with jobs</span><h2>Twelve steps, each with a job</h2><p>Move the hue. The steps keep their roles: backgrounds, component fills, borders, solid accents, text.</p></div>
       <div class="tech-body">
         <div><div class="stage top"><div style="width:100%"><div class="scale12" id="s12"></div>
           <div class="jobs"><span>1–2 backgrounds</span><span>3–5 fills: rest, hover, pressed</span><span>6–8 borders</span><span>9–10 solid</span><span>11 text</span><span>12 text</span></div>
@@ -112,7 +112,7 @@
 
   <section class="tech" id="relative" data-short="Relative color">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§4 Relative color, color-mix()</span><h2>Derive states from one color</h2><p>Change the brand hue. Hover, pressed and the soft variant follow, because they are calculated from it.</p></div>
+      <div class="tech-head"><span class="ref">§5 Relative color, color-mix()</span><h2>Derive states from one color</h2><p>Change the brand hue. Hover, pressed and the soft variant follow, because they are calculated from it.</p></div>
       <div class="tech-body">
         <div><div class="stage" id="rel"><div class="rel-states">
           <button class="rel-btn" type="button">Rest</button><button class="rel-btn f-hover" type="button" tabindex="-1">Hover</button><button class="rel-btn f-active" type="button" tabindex="-1">Pressed</button><button class="rel-btn rel-soft" type="button" tabindex="-1">Soft</button>
@@ -135,7 +135,7 @@
 
   <section class="tech compare" id="neutrals" data-short="Tinted neutrals">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§4 Neutrals carry the interface</span><h2>Pure gray or neutrals tinted toward the brand</h2></div>
+      <div class="tech-head"><span class="ref">§5 Neutrals carry the interface</span><h2>Pure gray or neutrals tinted toward the brand</h2></div>
       <div class="options">
         <figure class="opt bad"><figcaption><span class="letter">A</span>Pure gray, chroma 0</figcaption><div class="stage"><div class="panel-n" style="background:oklch(96% 0 0);color:oklch(25% 0 0)"><div class="row2"><i style="background:oklch(90% 0 0)"></i><i style="background:oklch(80% 0 0)"></i><i style="background:oklch(55% .19 33)"></i></div><p>Gray surfaces with a warm accent look pasted together.</p></div></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>Tinted, chroma 0.012 at the teal hue</figcaption><div class="stage"><div class="panel-n" style="background:oklch(96% .012 220);color:oklch(25% .02 230)"><div class="row2"><i style="background:oklch(90% .015 220)"></i><i style="background:oklch(80% .018 220)"></i><i style="background:oklch(55% .19 33)"></i></div><p>Barely visible tint, but the surfaces feel part of one palette.</p></div></div></figure>
@@ -149,7 +149,7 @@
 
   <section class="tech compare" id="dark" data-short="Dark mode">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§4 Dark mode is its own palette</span><h2>Inverted or designed dark mode</h2></div>
+      <div class="tech-head"><span class="ref">§5 Dark mode is its own palette</span><h2>Inverted or designed dark mode</h2></div>
       <div class="options">
         <figure class="opt bad"><figcaption><span class="letter">A</span>Pure black, pure white, same accent</figcaption><div class="stage" style="background:#000"><div class="dm" style="background:#000;color:#fff"><div class="card" style="background:#000;box-shadow:0 8px 20px #000;border:1px solid #222"><h4>07:40 sailing</h4><p>212 of 240 places booked.</p></div><button class="btn" style="background:oklch(55% .19 33);color:#fff" type="button">Book</button></div></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>Dark gray, lighter raised surface, softer accent</figcaption><div class="stage" style="background:oklch(17% .012 250)"><div class="dm" style="background:oklch(17% .012 250);color:oklch(94% .01 250)"><div class="card" style="background:oklch(24% .015 250)"><h4>07:40 sailing</h4><p style="color:oklch(75% .015 250)">212 of 240 places booked.</p></div><button class="btn" style="background:oklch(72% .16 38);color:oklch(17% .012 250)" type="button">Book</button></div></div></figure>
@@ -171,7 +171,7 @@
 
   <section class="tech" id="contrast" data-short="Contrast checker">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§4, §8 Contrast</span><h2>Check every pair, and let the browser pick text color</h2><p>Pick a text and background color. The ratio and WCAG verdicts update as you go.</p></div>
+      <div class="tech-head"><span class="ref">§5, §9 Contrast</span><h2>Check every pair, and let the browser pick text color</h2><p>Pick a text and background color. The ratio and WCAG verdicts update as you go.</p></div>
       <div class="tech-body">
         <div><div class="stage top"><div class="checker">
           <div class="check-pair"><label class="field"><span>Text</span><input type="color" id="fg" value="#5d6670"></label><label class="field"><span>Background</span><input type="color" id="bg" value="#f6fafc"></label><div class="field"><span>Ratio</span><b class="num" id="ratio" style="font-size:1.6rem;font-family:var(--f-display)">0</b></div></div>
@@ -194,7 +194,7 @@
 
   <section class="tech compare" id="not-alone" data-short="Not color alone">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§4 Color never carries meaning alone</span><h2>Status by color, or by color and shape and words</h2><p>Turn on grayscale above in the OKLCH section's style, or just imagine one in twelve men reading this.</p></div>
+      <div class="tech-head"><span class="ref">§5 Color never carries meaning alone</span><h2>Status by color, or by color and shape and words</h2><p>Turn on grayscale above in the OKLCH section's style, or just imagine one in twelve men reading this.</p></div>
       <div class="options" id="na">
         <figure class="opt bad"><figcaption><span class="letter">A</span>Color only</figcaption><div class="stage"><div class="status"><div><span class="dot" style="background:var(--good)"></span>07:40 sailing</div><div><span class="dot" style="background:var(--warn)"></span>09:10 sailing</div><div><span class="dot" style="background:var(--bad)"></span>11:40 sailing</div></div></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>Color, icon and text</figcaption><div class="stage"><div class="status"><div><svg viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>07:40 sailing <span style="margin-left:auto;color:var(--good)">On time</span></div><div><svg viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="2.4"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>09:10 sailing <span style="margin-left:auto;color:var(--warn)">Delayed 15 min</span></div><div><svg viewBox="0 0 24 24" fill="none" stroke="var(--bad)" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg>11:40 sailing <span style="margin-left:auto;color:var(--bad)">Cancelled</span></div></div></div></figure>

@@ -13,7 +13,7 @@
 .states { display: grid; gap: 16px; width: 100%; justify-items: center; }
 .sbtn { min-width: 170px; }
 .sbtn.s-hover { background: color-mix(in oklch, var(--accent) 88%, black); }
-.sbtn.s-focus { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sbtn.s-focus { outline: 3px solid var(--focus); outline-offset: 0; box-shadow: 0 0 0 6px var(--focus-halo); }
 .sbtn.s-pressed { transform: scale(.97); background: color-mix(in oklch, var(--accent) 80%, black); }
 .sbtn.s-disabled { background: var(--paper-2); color: var(--muted); cursor: not-allowed; box-shadow: none; }
 .sbtn.s-selected { background: var(--ink); color: var(--paper); }
@@ -64,7 +64,7 @@ dialog.confirm p { margin: 0 0 14px; color: var(--muted); }
 <header id="site"></header>
 <main id="main">
   <div class="intro"><div class="wrap">
-    <p class="crumb">Skill §7.1, 7.2, 7.5–7.7</p>
+    <p class="crumb">Skill §8.1, 7.2, 7.5–7.7</p>
     <h1>States, feedback and copy</h1>
     <p class="lede">Most of an interface's quality hides in the moments nobody designs on purpose: the empty list, the slow request, the mistake, the button label. Each of these is a small decision. Together they are the experience.</p>
   </div></div>
@@ -72,7 +72,7 @@ dialog.confirm p { margin: 0 0 14px; color: var(--muted); }
 
   <section class="tech" id="states" data-short="Every state">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§7.1 States</span><h2>Every state, designed</h2><p>Step through the states of a button and of the list it fills. Each one has to look deliberate.</p></div>
+      <div class="tech-head"><span class="ref">§8.1 States</span><h2>Every state, designed</h2><p>Step through the states of a button and of the list it fills. Each one has to look deliberate.</p></div>
       <div class="tech-body">
         <div><div class="stage top"><div class="states">
           <button class="btn primary sbtn" id="sbtn" type="button">Book crossing</button>
@@ -89,7 +89,7 @@ dialog.confirm p { margin: 0 0 14px; color: var(--muted); }
 
   <section class="tech" id="waiting" data-short="Waiting">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§7.2 Feedback and waiting</span><h2>Match the feedback to the wait</h2><p>Set how long the work takes, then run it.</p></div>
+      <div class="tech-head"><span class="ref">§8.2 Feedback and waiting</span><h2>Match the feedback to the wait</h2><p>Set how long the work takes, then run it.</p></div>
       <div class="tech-body">
         <div><div class="stage top"><div class="wait"><div class="wait-box" id="wbox"><span class="muted">Ready</span></div><p class="tier" id="tier"></p></div></div>
           <div class="stage-bar"><label class="field" style="flex:1"><span>Takes <b class="out" id="wl-out"></b></span><input type="range" id="wl" min="0" max="5" step="1" value="2"></label><button class="btn primary sm" id="wrun" type="button">Run</button></div></div>
@@ -100,7 +100,7 @@ dialog.confirm p { margin: 0 0 14px; color: var(--muted); }
 
   <section class="tech compare" id="undo" data-short="Undo or confirm">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§7.2 Optimistic updates</span><h2>Undo, or "Are you sure?"</h2><p>Remove a few trips from each list.</p></div>
+      <div class="tech-head"><span class="ref">§8.2 Optimistic updates</span><h2>Undo, or "Are you sure?"</h2><p>Remove a few trips from each list.</p></div>
       <div class="options">
         <figure class="opt bad"><figcaption><span class="letter">A</span>Confirm every time</figcaption><div class="stage top"><div style="width:100%;display:grid;gap:8px"><ul class="trips" id="tr-a"></ul><span class="tier" id="cl-a">Clicks: 0</span></div></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>Remove at once, offer Undo</figcaption><div class="stage top"><div style="width:100%;display:grid;gap:8px"><ul class="trips" id="tr-b"></ul><div id="undo-slot" aria-live="polite"></div><span class="tier" id="cl-b">Clicks: 0</span></div></div></figure>
@@ -115,7 +115,7 @@ dialog.confirm p { margin: 0 0 14px; color: var(--muted); }
 
   <section class="tech compare" id="loading-btn" data-short="Loading buttons">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§7.1 Loading</span><h2>A loading button that keeps its shape</h2><p>Press both. Watch the layout around them.</p></div>
+      <div class="tech-head"><span class="ref">§8.1 Loading</span><h2>A loading button that keeps its shape</h2><p>Press both. Watch the layout around them.</p></div>
       <div class="options">
         <figure class="opt bad"><figcaption><span class="letter">A</span>Label replaced by a spinner</figcaption><div class="stage"><div class="row"><button class="btn primary lbtn" data-lb="a" type="button">Pay €84</button><button class="btn" type="button">Back</button></div></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>Label stays, spinner added, width fixed</figcaption><div class="stage"><div class="row"><button class="btn primary lbtn" data-lb="b" type="button" style="min-width:9.5em">Pay €84</button><button class="btn" type="button">Back</button></div></div></figure>
@@ -129,7 +129,7 @@ dialog.confirm p { margin: 0 0 14px; color: var(--muted); }
 
   <section class="tech compare" id="copy" data-short="Copy">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§7.6 Copy</span><h2>Specific words, or friendly noise</h2><p>The same failed payment, written twice.</p></div>
+      <div class="tech-head"><span class="ref">§8.6 Copy</span><h2>Specific words, or friendly noise</h2><p>The same failed payment, written twice.</p></div>
       <div class="options">
         <figure class="opt bad"><figcaption><span class="letter">A</span>Vague</figcaption><div class="stage"><div class="copy-card"><div class="alert"><b>Oops! Something went wrong.</b><br>Please try again later.</div><div class="row"><button class="btn primary" type="button">OK</button><button class="btn" type="button">Cancel</button></div></div></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>Specific</figcaption><div class="stage"><div class="copy-card"><div class="alert"><b>Your bank declined the payment.</b><br>No money was taken. Try another card, or check with your bank.</div><div class="row"><button class="btn primary" type="button">Use another card</button><button class="btn" type="button">Keep seat for 15 min</button></div></div></div></figure>
@@ -143,7 +143,7 @@ dialog.confirm p { margin: 0 0 14px; color: var(--muted); }
 
   <section class="tech compare" id="data" data-short="Charts">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§7.7 Data</span><h2>Sorted bars, or a pie</h2><p>Which route carried the third most passengers last week?</p></div>
+      <div class="tech-head"><span class="ref">§8.7 Data</span><h2>Sorted bars, or a pie</h2><p>Which route carried the third most passengers last week?</p></div>
       <div class="options">
         <figure class="opt bad"><figcaption><span class="letter">A</span>Pie</figcaption><div class="stage"><div><div class="pie" id="pie" role="img" aria-label="Pie chart of passengers by route"></div><div class="legend" id="pie-l"></div></div></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>Sorted bars, tabular numbers</figcaption><div class="stage"><div class="bars" id="bars"></div></div></figure>

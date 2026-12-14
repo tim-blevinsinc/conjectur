@@ -14,7 +14,7 @@
 .f label, .f .lbl { font-weight: 700; font-size: .92rem; }
 .f .hint-t { font-size: .85rem; color: var(--muted); margin-top: -2px; }
 .inp { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: var(--r2); border: 1px solid var(--line-2); background: var(--raised); color: var(--ink); font: inherit; font-size: 16px; transition: border-color calc(120ms * var(--t)) ease, box-shadow calc(120ms * var(--t)) ease; }
-.inp:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.inp:focus-visible { outline: 3px solid var(--focus); outline-offset: 0; box-shadow: 0 0 0 6px var(--focus-halo); }
 .inp[aria-invalid=true] { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad); }
 .msg { font-size: .85rem; font-weight: 600; color: var(--bad); display: flex; gap: 6px; align-items: start; min-height: 1.3em; }
 .msg:empty { display: none; }
@@ -33,7 +33,7 @@
 .err-sum h4 { margin: 0 0 6px; font-size: 1rem; }
 .err-sum ul { margin: 0; padding-left: 1.2em; }
 .err-sum a { color: var(--bad); font-weight: 600; }
-.err-sum:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.err-sum:focus-visible { outline: 3px solid var(--focus); outline-offset: 0; box-shadow: 0 0 0 6px var(--focus-halo); }
 
 .kbd-list { display: grid; gap: 10px; width: 100%; }
 .kbd-list .row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 12px; align-items: center; }
@@ -64,7 +64,7 @@ textarea.fixed { height: 5.5em; }
 <header id="site"></header>
 <main id="main">
   <div class="intro"><div class="wrap">
-    <p class="crumb">Skill §7.3</p>
+    <p class="crumb">Skill §8.3</p>
     <h1>Text fields and forms</h1>
     <p class="lede">The humble text box is where most interfaces ask people for something. Where the label sits, when errors appear and which keyboard opens all decide whether a form feels quick or hostile.</p>
   </div></div>
@@ -72,7 +72,7 @@ textarea.fixed { height: 5.5em; }
 
   <section class="tech compare" id="labels" data-short="Label placement">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§7.3 Labels</span><h2>Four ways to label a text box</h2><p>Type something into each, then look away and back: can you still tell what every field is for?</p></div>
+      <div class="tech-head"><span class="ref">§8.3 Labels</span><h2>Four ways to label a text box</h2><p>Type something into each, then look away and back: can you still tell what every field is for?</p></div>
       <div class="options">
         <figure class="opt"><figcaption><span class="letter">A</span>Label above</figcaption><div class="stage"><div class="stack-f"><div class="f"><label for="la1">Full name</label><input class="inp" id="la1" autocomplete="name"></div><div class="f"><label for="la2">Email</label><input class="inp" id="la2" type="email" autocomplete="email"></div></div></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>Floating label</figcaption><div class="stage"><div class="stack-f"><div class="f float"><input class="inp" id="lb1" placeholder=" " autocomplete="name"><label for="lb1">Full name</label></div><div class="f float"><input class="inp" id="lb2" type="email" placeholder=" " autocomplete="email"><label for="lb2">Email</label></div></div></div></figure>
@@ -88,7 +88,7 @@ textarea.fixed { height: 5.5em; }
 
   <section class="tech compare" id="validation" data-short="When to validate">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§7.3 Validation</span><h2>Validate on every keystroke, or when you leave the field</h2><p>Type an email address into each slowly. Then fix a mistake.</p></div>
+      <div class="tech-head"><span class="ref">§8.3 Validation</span><h2>Validate on every keystroke, or when you leave the field</h2><p>Type an email address into each slowly. Then fix a mistake.</p></div>
       <div class="options">
         <figure class="opt bad"><figcaption><span class="letter">A</span>On every keystroke</figcaption><div class="stage"><div class="f"><label for="va">Email</label><input class="inp" id="va" type="email" autocomplete="email" aria-describedby="va-m"><span class="msg" id="va-m" aria-live="polite"></span></div></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>On blur, cleared the moment it's fixed</figcaption><div class="stage"><div class="f"><label for="vb">Email</label><input class="inp" id="vb" type="email" autocomplete="email" aria-describedby="vb-m"><span class="msg" id="vb-m" aria-live="polite"></span></div></div></figure>
@@ -108,7 +108,7 @@ textarea.fixed { height: 5.5em; }
 
   <section class="tech" id="summary" data-short="Error summary">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§7.3 Errors</span><h2>Errors beside the field, plus a summary that takes focus</h2><p>Press Continue with the form empty. Focus jumps to the summary; each link takes you to its field.</p></div>
+      <div class="tech-head"><span class="ref">§8.3 Errors</span><h2>Errors beside the field, plus a summary that takes focus</h2><p>Press Continue with the form empty. Focus jumps to the summary; each link takes you to its field.</p></div>
       <div class="tech-body">
         <div class="stage"><form class="stack-f" id="sf" novalidate style="max-width:340px">
           <div class="err-sum" id="sf-sum" tabindex="-1" hidden aria-labelledby="sf-sum-h"><h4 id="sf-sum-h">Two things to fix</h4><ul id="sf-list"></ul></div>
@@ -123,7 +123,7 @@ textarea.fixed { height: 5.5em; }
 
   <section class="tech" id="keyboards" data-short="Right keyboard">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§7.3 type, inputmode, autocomplete</span><h2>Open the right keyboard, fill from memory</h2><p>On a phone, tap each field: every one opens a different keyboard. On a computer, try autofill.</p></div>
+      <div class="tech-head"><span class="ref">§8.3 type, inputmode, autocomplete</span><h2>Open the right keyboard, fill from memory</h2><p>On a phone, tap each field: every one opens a different keyboard. On a computer, try autofill.</p></div>
       <div class="tech-body">
         <div class="stage"><div class="kbd-list">
           <div class="row2"><div class="f"><label for="k1">Email</label><input class="inp" id="k1" type="email" autocomplete="email"></div><code>type="email" autocomplete="email"</code></div>
@@ -140,7 +140,7 @@ textarea.fixed { height: 5.5em; }
 
   <section class="tech compare" id="grow" data-short="Auto-growing textarea">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§7.3 field-sizing</span><h2>A textarea that grows with what you write</h2><p>Paste or type a few lines into each.</p></div>
+      <div class="tech-head"><span class="ref">§8.3 field-sizing</span><h2>A textarea that grows with what you write</h2><p>Paste or type a few lines into each.</p></div>
       <div class="options">
         <figure class="opt"><figcaption><span class="letter">A</span>Fixed height, scrolls</figcaption><div class="stage"><div class="f"><label for="ta1">Notes for the crew</label><textarea class="inp fixed" id="ta1">Travelling with a wheelchair.</textarea></div></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>field-sizing: content</figcaption><div class="stage"><div class="f"><label for="ta2">Notes for the crew</label><textarea class="inp grow" id="ta2">Travelling with a wheelchair.</textarea></div></div></figure>
@@ -155,7 +155,7 @@ textarea.fixed { height: 5.5em; }
 
   <section class="tech compare" id="required" data-short="Required and optional">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§7.3</span><h2>Marking required and optional fields</h2><p>Which fields can you skip in each version?</p></div>
+      <div class="tech-head"><span class="ref">§8.3</span><h2>Marking required and optional fields</h2><p>Which fields can you skip in each version?</p></div>
       <div class="options">
         <figure class="opt bad"><figcaption><span class="letter">A</span>Asterisks only</figcaption><div class="stage"><div class="stack-f"><div class="f"><label for="ra1">Name <span class="req" aria-hidden="true">*</span></label><input class="inp" id="ra1" required></div><div class="f"><label for="ra2">Company</label><input class="inp" id="ra2"></div></div></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>Both marked in words</figcaption><div class="stage"><div class="stack-f"><div class="f"><label for="rb1">Name <span class="opt-t">(required)</span></label><input class="inp" id="rb1" required></div><div class="f"><label for="rb2">Company <span class="opt-t">(optional)</span></label><input class="inp" id="rb2"></div></div></div></figure>

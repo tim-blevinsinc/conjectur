@@ -56,7 +56,7 @@
 <header id="site"></header>
 <main id="main">
   <div class="intro"><div class="wrap">
-    <p class="crumb">Skill §6.8 and §6.10</p>
+    <p class="crumb">Skill §7.8 and §7.11</p>
     <h1>View and layout transitions</h1>
     <p class="lede">When something changes place, size or screen, motion should show how the before and after are related. View transitions do it for navigation; FLIP does it for things that move inside a page and must stay usable while they move.</p>
   </div></div>
@@ -64,7 +64,7 @@
 
   <section class="tech" id="shared" data-short="List to detail">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.8 Same-document</span><h2>List to detail with a shared element</h2><p>Open a crossing. The picture and the title travel to their new places; the rest fades and rises. Back reverses it with its own type.</p></div>
+      <div class="tech-head"><span class="ref">§7.8 Same-document</span><h2>List to detail with a shared element</h2><p>Open a crossing. The picture and the title travel to their new places; the rest fades and rises. Back reverses it with its own type.</p></div>
       <div class="tech-body">
         <div class="stage"><div class="app" id="app"></div></div>
         <div class="why"><h3>Why</h3><p>A shared element tells people "this is the same thing, bigger now", which keeps their place in the app. The browser snapshots before and after and morphs between them; your code just swaps the DOM.</p>
@@ -86,7 +86,7 @@
 
   <section class="tech" id="relationship" data-short="By relationship">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.5, §6.8</span><h2>Choose the transition by relationship</h2><p>Four relationships, four patterns. Press each one.</p></div>
+      <div class="tech-head"><span class="ref">§7.5, §7.8</span><h2>Choose the transition by relationship</h2><p>Four relationships, four patterns. Press each one.</p></div>
       <div class="tech-body">
         <div><div class="stage top"><div class="rel"><div class="rel-screen" id="rel"><div class="rel-page"><b>Trips</b><span>Three upcoming crossings</span></div></div></div></div>
           <div class="stage-bar"><div class="seg" role="radiogroup" aria-label="Relationship" id="rel-seg"><label><input type="radio" name="rel" value="container"><span>Becomes a screen</span></label><label><input type="radio" name="rel" value="axis"><span>Sibling</span></label><label><input type="radio" name="rel" value="through"><span>Unrelated</span></label><label><input type="radio" name="rel" value="over"><span>Overlay</span></label></div></div></div>
@@ -97,7 +97,7 @@
 
   <section class="tech compare" id="flip" data-short="FLIP filter">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.10 Layout animation</span><h2>Filtering with FLIP, or letting it jump</h2><p>Toggle the filters and sort. In one grid you can follow each crossing to its new spot.</p></div>
+      <div class="tech-head"><span class="ref">§7.11 Layout animation</span><h2>Filtering with FLIP, or letting it jump</h2><p>Toggle the filters and sort. In one grid you can follow each crossing to its new spot.</p></div>
       <div class="chips" id="flip-chips" style="margin-bottom:12px"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="ferry" aria-pressed="false">Ferry</button><button type="button" data-f="rail" aria-pressed="false">Rail</button><button type="button" data-sort aria-pressed="false">Cheapest first</button></div>
       <div class="options">
         <figure class="opt bad"><figcaption><span class="letter">A</span>Instant</figcaption><div class="stage top"><div class="grid-items" id="grid-a"></div></div></figure>
@@ -124,7 +124,7 @@
 
   <section class="tech compare" id="vt-vs-flip" data-short="VT vs FLIP">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.8, §6.10</span><h2>A view transition or FLIP for in-page UI</h2><p>Press Shuffle, then try to press Count as many times as you can while the shuffle runs. Slow motion makes the difference obvious.</p></div>
+      <div class="tech-head"><span class="ref">§7.8, §7.11</span><h2>A view transition or FLIP for in-page UI</h2><p>Press Shuffle, then try to press Count as many times as you can while the shuffle runs. Slow motion makes the difference obvious.</p></div>
       <div class="options">
         <figure class="opt bad"><figcaption><span class="letter">A</span>View transition</figcaption><div class="stage top"><div style="width:100%;display:grid;gap:10px"><div class="grid-items" id="grid-vt"></div><div class="counter-row"><button class="btn sm" data-shuffle="vt" type="button">Shuffle</button><button class="btn sm" data-count="vt" type="button">Count</button><span class="tally" id="tally-vt">0</span></div></div></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>FLIP</figcaption><div class="stage top"><div style="width:100%;display:grid;gap:10px"><div class="grid-items" id="grid-fl"></div><div class="counter-row"><button class="btn sm" data-shuffle="fl" type="button">Shuffle</button><button class="btn sm" data-count="fl" type="button">Count</button><span class="tally" id="tally-fl">0</span></div></div></div></figure>
@@ -138,7 +138,7 @@
 
   <section class="tech" id="cross-doc" data-short="Between pages">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.8 Cross-document</span><h2>Between pages, with no framework</h2><p>This site is plain HTML pages. Use the Next link at the bottom, then Back: the header stays still, the title morphs, and the page slides the way you went.</p></div>
+      <div class="tech-head"><span class="ref">§7.8 Cross-document</span><h2>Between pages, with no framework</h2><p>This site is plain HTML pages. Use the Next link at the bottom, then Back: the header stays still, the title morphs, and the page slides the way you went.</p></div>
       <div class="tech-body">
         <div><script type="text/plain" data-lang="css" data-title="site.css">
           @view-transition { navigation: auto; }

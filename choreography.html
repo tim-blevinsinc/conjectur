@@ -67,7 +67,7 @@
 <header id="site"></header>
 <main id="main">
   <div class="intro"><div class="wrap">
-    <p class="crumb">Skill §6.5</p>
+    <p class="crumb">Skill §7.5</p>
     <h1>Choreography</h1>
     <p class="lede">Single animations are easy. The craft is in how several move together: what goes first, where things come from, which way they travel, and what happens when someone changes their mind halfway.</p>
   </div></div>
@@ -75,18 +75,18 @@
 
   <section class="tech compare" id="stagger" data-short="Stagger with a cap">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.5 Stagger</span><h2>Stagger, but cap the total</h2><p>Twelve rows. Both lists use a stagger; only one caps how long the whole thing may take.</p></div>
+      <div class="tech-head"><span class="ref">§7.5 Stagger</span><h2>Stagger, but cap the total</h2><p>Twelve rows. Both lists use a stagger; only one caps how long the whole thing may take.</p></div>
       <div class="options">
         <figure class="opt bad"><figcaption><span class="letter">A</span>80ms per row, no cap</figcaption><div class="stage top"><div style="width:100%;display:grid;gap:8px"><p class="total" id="tot-a"></p><ul class="list" id="list-a"></ul></div></div></figure>
-        <figure class="opt"><figcaption><span class="letter">B</span>30–50ms per row, capped</figcaption><div class="stage top"><div style="width:100%;display:grid;gap:8px"><p class="total" id="tot-b"></p><ul class="list" id="list-b"></ul></div></div></figure>
+        <figure class="opt"><figcaption><span class="letter">B</span>20–50ms per row, capped at 300ms</figcaption><div class="stage top"><div style="width:100%;display:grid;gap:8px"><p class="total" id="tot-b"></p><ul class="list" id="list-b"></ul></div></div></figure>
       </div>
       <div class="stage-bar"><button class="btn primary sm" id="stag-play" type="button">Play both</button><span class="hint">Under reduced motion, rows simply appear together.</span></div>
       <div class="verdict">
-        <div><h3>When to use which</h3><ul><li><b>Capped stagger (B)</b> for any list or grid entering: the eye gets a direction, and the last row is readable within about half a second.</li><li><b>No stagger at all</b> for lists the person causes many times a day, like search results updating as they type.</li><li><b>Long stagger (A)</b> almost never. It looks impressive in a demo and makes people wait for row twelve.</li></ul></div>
-        <div class="skill-says"><h3>Skill default</h3><p>30–50ms between items, the whole sequence capped near 400–500ms. Items past the cap arrive together.</p></div>
+        <div><h3>When to use which</h3><ul><li><b>Capped stagger (B)</b> for any list or grid entering: the eye gets a direction, and the last row starts within 300ms.</li><li><b>No stagger at all</b> for lists the person causes many times a day, like search results updating as they type.</li><li><b>Long stagger (A)</b> almost never. It looks impressive in a demo and makes people wait for row twelve.</li></ul></div>
+        <div class="skill-says"><h3>Skill default</h3><p>20–50ms per item, 300ms total at most, on the first ten or so visible items, never blocking input. Items past the cap arrive together. A once-per-visit hero may space blocks 60–150ms apart, up to 500ms.</p></div>
       </div>
       <script type="text/plain" data-lang="js" data-title="Capped stagger">
-        const step = 40, cap = 400;                  // ms
+        const step = 40, cap = 300;                  // ms
         items.forEach((el, i) => el.animate(
           [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }],
           { duration: 220, delay: Math.min(i * step, cap), easing: "cubic-bezier(.23,1,.32,1)", fill: "both" }
@@ -97,7 +97,7 @@
 
   <section class="tech compare" id="order" data-short="Order of importance">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.5 Order</span><h2>Enter in order of importance</h2><p>A booking confirmation. One version moves everything at once, one leads with what matters.</p></div>
+      <div class="tech-head"><span class="ref">§7.5 Order</span><h2>Enter in order of importance</h2><p>A booking confirmation. One version moves everything at once, one leads with what matters.</p></div>
       <div class="options">
         <figure class="opt"><figcaption><span class="letter">A</span>All together</figcaption><div class="stage"><div class="card-in" id="ord-a"><h4>You're booked</h4><p>Ferry to Lymington, Friday 18:40. Seat 14C.</p><div class="row"><button class="btn primary sm" type="button">Add to calendar</button><button class="btn sm" type="button">Done</button></div></div></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>Heading, then detail, then actions</figcaption><div class="stage"><div class="card-in" id="ord-b"><h4>You're booked</h4><p>Ferry to Lymington, Friday 18:40. Seat 14C.</p><div class="row"><button class="btn primary sm" type="button">Add to calendar</button><button class="btn sm" type="button">Done</button></div></div></div></figure>
@@ -112,7 +112,7 @@
 
   <section class="tech compare" id="origin" data-short="Grow from the trigger">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.5 Origin</span><h2>Grow from where it came from</h2><p>Same menu, same scale animation. The only difference is <code>transform-origin</code>. Turn on slow motion in the Motion menu to see it clearly.</p></div>
+      <div class="tech-head"><span class="ref">§7.5 Origin</span><h2>Grow from where it came from</h2><p>Same menu, same scale animation. The only difference is <code>transform-origin</code>. Turn on slow motion in the Motion menu to see it clearly.</p></div>
       <div class="options">
         <figure class="opt bad"><figcaption><span class="letter">A</span>From the center</figcaption><div class="stage top"><div class="origin"><button class="btn sm" data-origin="center" type="button" aria-expanded="false">Account</button><div class="om"><div>Profile</div><div>Trips</div><div>Sign out</div></div></div></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>From the button's corner</figcaption><div class="stage top"><div class="origin"><button class="btn sm" data-origin="top right" type="button" aria-expanded="false">Account</button><div class="om"><div>Profile</div><div>Trips</div><div>Sign out</div></div></div></div></figure>
@@ -131,7 +131,7 @@
 
   <section class="tech" id="direction" data-short="Direction follows">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.5 Direction</span><h2>Motion follows the way you moved</h2><p>Pick a tab to the right and the new content comes from the right; go back and it comes from the left. Try the arrow keys too.</p></div>
+      <div class="tech-head"><span class="ref">§7.5 Direction</span><h2>Motion follows the way you moved</h2><p>Pick a tab to the right and the new content comes from the right; go back and it comes from the left. Try the arrow keys too.</p></div>
       <div class="tech-body">
         <div class="stage top"><div class="tabs-demo">
           <div class="tabbar" role="tablist" aria-label="Trip" id="tabbar">
@@ -149,7 +149,7 @@
 
   <section class="tech compare" id="interruptible" data-short="Interruptible">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.5 Interruption</span><h2>Transitions can change their mind; keyframes can't</h2><p>Click each lane quickly several times while the block is moving.</p></div>
+      <div class="tech-head"><span class="ref">§7.5 Interruption</span><h2>Transitions can change their mind; keyframes can't</h2><p>Click each lane quickly several times while the block is moving.</p></div>
       <div class="options">
         <figure class="opt bad"><figcaption><span class="letter">A</span>Keyframe animations</figcaption><div class="stage"><button class="toggle-lane kf" id="lane-kf" type="button" aria-label="Toggle block, keyframes"><i></i></button></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>CSS transition</figcaption><div class="stage"><button class="toggle-lane tr" id="lane-tr" type="button" aria-label="Toggle block, transition"><i></i></button></div></figure>
@@ -163,7 +163,7 @@
 
   <section class="tech compare" id="exits" data-short="Exits">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.5 Exits</span><h2>Leave faster than you arrived</h2><p>Press Show, then Dismiss. Notice when you could carry on with the rest of the page.</p></div>
+      <div class="tech-head"><span class="ref">§7.5 Exits</span><h2>Leave faster than you arrived</h2><p>Press Show, then Dismiss. Notice when you could carry on with the rest of the page.</p></div>
       <div class="options">
         <figure class="opt bad"><figcaption><span class="letter">A</span>Exit mirrors the 400ms enter</figcaption><div class="stage top"><div class="toasts" id="toast-a"></div></div><div class="stage-bar"><button class="btn sm" data-toast="a" type="button">Show</button><button class="btn sm" data-dismiss="a" type="button">Dismiss</button></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>Exit at 70%, accelerating away</figcaption><div class="stage top"><div class="toasts" id="toast-b"></div></div><div class="stage-bar"><button class="btn sm" data-toast="b" type="button">Show</button><button class="btn sm" data-dismiss="b" type="button">Dismiss</button></div></figure>
@@ -177,7 +177,7 @@
 
   <section class="tech compare" id="blur" data-short="Blur crossfade">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.5 Crossfade</span><h2>Swap content with a blur crossfade</h2><p>Press each button. Two states of one control should feel like one thing changing, not two things trading places.</p></div>
+      <div class="tech-head"><span class="ref">§7.5 Crossfade</span><h2>Swap content with a blur crossfade</h2><p>Press each button. Two states of one control should feel like one thing changing, not two things trading places.</p></div>
       <div class="options">
         <figure class="opt bad"><figcaption><span class="letter">A</span>Instant swap</figcaption><div class="stage"><button class="btn swap" data-swap type="button"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Copy link</span><span class="out" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5 9-10"/></svg>Copied</span></button></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>Blur, scale and fade, 200ms</figcaption><div class="stage"><button class="btn swap blur" data-swap type="button"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Copy link</span><span class="out" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5 9-10"/></svg>Copied</span></button></div></figure>
@@ -221,7 +221,7 @@
     items.forEach((el, i) => { const delay = cap ? Math.min(i * step, cap) : i * step; last = delay + 220; C.animate(el, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 220, delay: C.reduced() ? 0 : delay, easing: ease }); });
     document.getElementById('tot-' + k).innerHTML = `Last row readable after <b>${C.reduced() ? 130 : last * C.t()} ms</b>`;
   };
-  document.getElementById('stag-play').addEventListener('click', () => { stag('a', 80, 0); stag('b', 40, 400); });
+  document.getElementById('stag-play').addEventListener('click', () => { stag('a', 80, 0); stag('b', 40, 300); });
   document.getElementById('tot-a').innerHTML = 'Last row readable after <b>1100 ms</b>'; document.getElementById('tot-b').innerHTML = 'Last row readable after <b>620 ms</b>';
 
   /* order */

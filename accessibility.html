@@ -19,8 +19,8 @@
 .focus-strip > div { padding: 22px 10px; display: grid; place-items: center; }
 .focus-strip .fb { padding: 9px 14px; border-radius: 8px; border: 0; font: inherit; font-weight: 700; cursor: pointer; min-height: 40px; background: oklch(100% 0 0 / .9); color: oklch(20% .02 230); }
 .fs-1 { background: oklch(98% .005 200); } .fs-2 { background: oklch(22% .03 230); } .fs-3 { background: oklch(55% .17 250); } .fs-4 { background: linear-gradient(135deg, oklch(78% .12 80), oklch(45% .12 300)); }
-.one .fb:focus-visible { outline: 2px solid oklch(55% .17 250); outline-offset: 2px; }
-.two .fb:focus-visible { outline: 2px solid oklch(20% .02 230); outline-offset: 2px; box-shadow: 0 0 0 4px oklch(99% 0 0); }
+.one .fb:focus-visible { outline: 3px solid oklch(55% .17 250); outline-offset: 0; }
+.two .fb:focus-visible { outline: 3px solid oklch(20% .02 230); outline-offset: 0; box-shadow: 0 0 0 6px oklch(99% 0 0); }
 @media (max-width: 560px) { .focus-strip { grid-template-columns: 1fr 1fr; } }
 
 .targets { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; justify-content: center; }
@@ -53,7 +53,7 @@
 <header id="site"></header>
 <main id="main">
   <div class="intro"><div class="wrap">
-    <p class="crumb">Skill §8</p>
+    <p class="crumb">Skill §9</p>
     <h1>Accessibility floor</h1>
     <p class="lede">These aren't extras. They are the floor every screen stands on: legible text, visible focus, reachable targets, honest announcements and layouts that survive people's own settings. Each demo here is something you can check in a minute.</p>
   </div></div>
@@ -61,7 +61,7 @@
 
   <section class="tech" id="contrast" data-short="Muted text">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§8 Contrast</span><h2>The most common failure on the web: muted gray text</h2><p>Drag the gray lighter and watch where it stops passing for body text (4.5:1) and for large text (3:1).</p></div>
+      <div class="tech-head"><span class="ref">§9 Contrast</span><h2>The most common failure on the web: muted gray text</h2><p>Drag the gray lighter and watch where it stops passing for body text (4.5:1) and for large text (3:1).</p></div>
       <div class="tech-body">
         <div><div class="stage"><div class="ct-card"><b>Friday 18:40</b><span id="ct-text">Boarding closes 15 minutes before departure. Bring your QR code.</span><span class="ct-ratio" id="ct-ratio"></span></div></div>
           <div class="stage-bar"><label class="field" style="flex:1"><span>Gray lightness <b class="out" id="ct-out"></b></span><input type="range" id="ct" min="30" max="80" step="1" value="62"></label></div></div>
@@ -73,21 +73,21 @@
 
   <section class="tech compare" id="focus" data-short="Focus rings">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§8 Focus</span><h2>A one-color focus ring, or a two-tone one</h2><p>Press Tab through each strip. Find the background where the ring disappears.</p></div>
+      <div class="tech-head"><span class="ref">§9 Focus</span><h2>A one-color focus ring, or a two-tone one</h2><p>Press Tab through each strip. Find the background where the ring disappears.</p></div>
       <div class="options">
         <figure class="opt bad"><figcaption><span class="letter">A</span>Brand blue outline</figcaption><div class="stage"><div class="focus-strip one"><div class="fs-1"><button class="fb" type="button">Light</button></div><div class="fs-2"><button class="fb" type="button">Dark</button></div><div class="fs-3"><button class="fb" type="button">Brand</button></div><div class="fs-4"><button class="fb" type="button">Photo</button></div></div></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>Dark outline with a light halo</figcaption><div class="stage"><div class="focus-strip two"><div class="fs-1"><button class="fb" type="button">Light</button></div><div class="fs-2"><button class="fb" type="button">Dark</button></div><div class="fs-3"><button class="fb" type="button">Brand</button></div><div class="fs-4"><button class="fb" type="button">Photo</button></div></div></div></figure>
       </div>
       <div class="verdict">
         <div><h3>When to use which</h3><ul><li><b>Two-tone (B)</b> on any product with varied backgrounds: one of the two colors always contrasts. Outline still shows in forced-colors mode, where box-shadow disappears.</li><li><b>One color (A)</b> is fine only when every surface it can land on is tested against it.</li></ul></div>
-        <div class="skill-says"><h3>Skill default</h3><p><code>:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 4px var(--bg); }</code> At least 2px, 3:1 against neighbors, never hidden behind a sticky header.</p></div>
+        <div class="skill-says"><h3>Skill default</h3><p><code>:focus-visible { outline: 3px solid var(--focus); outline-offset: 0; box-shadow: 0 0 0 6px var(--focus-halo); }</code> Focus rings never animate. At least 2px, 3:1 against neighbors, never hidden behind a sticky header.</p></div>
       </div>
     </div>
   </section>
 
   <section class="tech" id="targets" data-short="Targets">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§8, §7.5 Targets</span><h2>Targets you can actually hit</h2><p>Three close buttons. Show the hit areas, then try them on a phone.</p></div>
+      <div class="tech-head"><span class="ref">§9, §8.5 Targets</span><h2>Targets you can actually hit</h2><p>Three close buttons. Show the hit areas, then try them on a phone.</p></div>
       <div class="tech-body">
         <div><div class="stage"><div class="targets" id="targets-box">
           <div class="tg-l"><button class="tg s16" type="button" aria-label="Close, 16 pixels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 6l12 12M18 6L6 18"/></svg></button>16px<br>fails</div>
@@ -102,7 +102,7 @@
 
   <section class="tech compare" id="live" data-short="Announcements">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§8 Async output</span><h2>What a screen reader hears while text streams in</h2><p>Run each. The dark panel shows what gets announced.</p></div>
+      <div class="tech-head"><span class="ref">§9 Async output</span><h2>What a screen reader hears while text streams in</h2><p>Run each. The dark panel shows what gets announced.</p></div>
       <div class="options">
         <figure class="opt bad"><figcaption><span class="letter">A</span>Live region on the streaming text</figcaption><div class="stage top"><div style="width:100%"><div class="stream" id="st-a"></div><div class="sr-log" id="log-a" aria-hidden="true"></div></div></div><div class="stage-bar"><button class="btn sm" data-stream="a" type="button">Run</button></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>One polite announcement when it's done</figcaption><div class="stage top"><div style="width:100%"><div class="stream" id="st-b"></div><div class="sr-log" id="log-b" aria-hidden="true"></div></div></div><div class="stage-bar"><button class="btn sm" data-stream="b" type="button">Run</button></div></figure>
@@ -116,7 +116,7 @@
 
   <section class="tech compare" id="spacing" data-short="Text spacing">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§8 Reflow</span><h2>Surviving people's own text settings</h2><p>Turn on the WCAG text-spacing override: line height 1.5, letter spacing 0.12em, word spacing 0.16em, paragraph spacing 2em.</p></div>
+      <div class="tech-head"><span class="ref">§9 Reflow</span><h2>Surviving people's own text settings</h2><p>Turn on the WCAG text-spacing override: line height 1.5, letter spacing 0.12em, word spacing 0.16em, paragraph spacing 2em.</p></div>
       <div class="options" id="sp-opts">
         <figure class="opt bad"><figcaption><span class="letter">A</span>Fixed height, overflow hidden</figcaption><div class="stage"><div class="sp-card fixed"><h4>Bike space</h4><p>Free on every crossing. Book it with your ticket and arrive ten minutes early.</p></div></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>Height follows content</figcaption><div class="stage"><div class="sp-card"><h4>Bike space</h4><p>Free on every crossing. Book it with your ticket and arrive ten minutes early.</p></div></div></figure>

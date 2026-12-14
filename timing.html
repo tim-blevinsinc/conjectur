@@ -77,7 +77,7 @@
 <header id="site"></header>
 <main id="main">
   <div class="intro"><div class="wrap">
-    <p class="crumb">Skill §6.1–6.4</p>
+    <p class="crumb">Skill §7.1–7.4</p>
     <h1>Timing, easing and springs</h1>
     <p class="lede">Before how something moves comes whether it should. Then a small set of durations and curves, used about 80% of the time, and springs described the way people feel them: how long, and how much bounce.</p>
   </div></div>
@@ -85,7 +85,7 @@
 
   <section class="tech" id="gate" data-short="Frequency gate">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.1 Should this animate?</span><h2>The frequency gate</h2><p>How often someone sees a motion decides how much of it there should be. Press each row's example.</p></div>
+      <div class="tech-head"><span class="ref">§7.1 Should this animate?</span><h2>The frequency gate</h2><p>How often someone sees a motion decides how much of it there should be. Press each row's example.</p></div>
       <div class="tech-body">
         <div class="stage top"><div class="gate" id="gate-box">
           <div class="gate-row"><div><b>100+ times a day, or from the keyboard</b><span>Command palette, shortcuts, typing, list navigation. None: instant.</span></div><div class="gate-demo"><button class="btn sm" data-g="0" type="button">Try it</button></div></div>
@@ -101,7 +101,7 @@
 
   <section class="tech compare" id="palette" data-short="Instant palette">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.1</span><h2>An animated command palette, or an instant one</h2><p>Open and close each one ten times quickly. The counter shows how long you have spent waiting.</p></div>
+      <div class="tech-head"><span class="ref">§7.1</span><h2>An animated command palette, or an instant one</h2><p>Open and close each one ten times quickly. The counter shows how long you have spent waiting.</p></div>
       <div class="options">
         <figure class="opt bad"><figcaption><span class="letter">A</span>400ms scale and slide</figcaption><div class="stage top"><div class="palette-stage"><button class="btn sm" data-pal="a" type="button">Open palette</button><div class="pal anim" id="pal-a"><input aria-label="Command" placeholder="Type a command" tabindex="-1"><ul><li>Book a crossing</li><li>Show timetable</li><li>Change seat</li></ul></div><span class="count" id="cnt-a">Waited 0 ms</span></div></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>Instant</figcaption><div class="stage top"><div class="palette-stage"><button class="btn sm" data-pal="b" type="button">Open palette</button><div class="pal" id="pal-b"><input aria-label="Command" placeholder="Type a command" tabindex="-1"><ul><li>Book a crossing</li><li>Show timetable</li><li>Change seat</li></ul></div><span class="count" id="cnt-b">Waited 0 ms</span></div></div></figure>
@@ -115,7 +115,7 @@
 
   <section class="tech" id="tokens" data-short="Easing tokens">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.2 Motion tokens</span><h2>Six curves for nearly everything</h2><p>Race them over the same 600ms. Watch how differently each one spends its time.</p></div>
+      <div class="tech-head"><span class="ref">§7.2 Motion tokens</span><h2>Six curves for nearly everything</h2><p>Race them over the same 600ms. Watch how differently each one spends its time.</p></div>
       <div class="tech-body">
         <div><div class="stage top"><div class="curves" id="curves"></div></div>
           <div class="stage-bar"><button class="btn primary sm" id="race" type="button">Race</button><span class="hint">Springs run longer than they feel: the CSS duration is the settle time.</span></div></div>
@@ -146,7 +146,7 @@
 
   <section class="tech" id="durations" data-short="Durations">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.3 Durations</span><h2>Duration grows with size, not in proportion</h2><p>Play each row. Exits run about 70% of the enter time.</p></div>
+      <div class="tech-head"><span class="ref">§7.3 Durations</span><h2>Duration grows with size, not in proportion</h2><p>Play each row. Exits run about 70% of the enter time.</p></div>
       <div class="tech-body">
         <div class="stage top"><div class="scroll" style="width:100%"><table class="dur-table"><thead><tr><th>Interaction</th><th>Duration</th><th>Feel it</th></tr></thead><tbody id="dur-body"></tbody></table></div></div>
         <div class="why"><h3>Why</h3><p>Bigger things travel further and need a little longer to be followed by the eye, but doubling the distance only earns one step up the token scale. Routine interface motion stays under about 300ms. Nothing the person is waiting on may animate longer than the work it represents.</p>
@@ -157,7 +157,7 @@
 
   <section class="tech compare" id="ease-in" data-short="Ease-in vs ease-out">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.4 Easing</span><h2>Ease-in, linear or ease-out for a menu opening</h2><p>Same 220ms each time. Open them in turn and notice which feels like it answered you.</p></div>
+      <div class="tech-head"><span class="ref">§7.4 Easing</span><h2>Ease-in, linear or ease-out for a menu opening</h2><p>Same 220ms each time. Open them in turn and notice which feels like it answered you.</p></div>
       <div class="options">
         <figure class="opt bad"><figcaption><span class="letter">A</span>ease-in</figcaption><div class="stage top"><div class="ease-demo"><button class="btn sm menu-btn" data-ease="cubic-bezier(.55,0,1,.45)" type="button" aria-expanded="false">Sort by</button><div class="ease-menu"><div>Departure</div><div>Price</div><div>Duration</div></div></div></div></figure>
         <figure class="opt bad"><figcaption><span class="letter">B</span>linear</figcaption><div class="stage top"><div class="ease-demo"><button class="btn sm menu-btn" data-ease="linear" type="button" aria-expanded="false">Sort by</button><div class="ease-menu"><div>Departure</div><div>Price</div><div>Duration</div></div></div></div></figure>
@@ -172,7 +172,7 @@
 
   <section class="tech" id="springs" data-short="Spring generator">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.4 Springs</span><h2>Springs as perceived duration and bounce</h2><p>Pick a preset or drag the sliders. The generator gives you Motion code, a CSS <code>linear()</code> curve with its run time, and the physics values.</p></div>
+      <div class="tech-head"><span class="ref">§7.4 Springs</span><h2>Springs as perceived duration and bounce</h2><p>Pick a preset or drag the sliders. The generator gives you Motion code, a CSS <code>linear()</code> curve with its run time, and the physics values.</p></div>
       <div class="tech-body">
         <div><div class="stage top"><div class="gen">
           <div class="presets" id="presets"></div>
@@ -193,7 +193,7 @@
 
   <section class="tech compare" id="interrupt" data-short="CSS vs JS spring">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.4 Decision rule</span><h2>A CSS spring curve or a real JS spring</h2><p>Click each lane rapidly, several times while the block is still moving. One keeps its momentum when it changes direction, one starts over.</p></div>
+      <div class="tech-head"><span class="ref">§7.4 Decision rule</span><h2>A CSS spring curve or a real JS spring</h2><p>Click each lane rapidly, several times while the block is still moving. One keeps its momentum when it changes direction, one starts over.</p></div>
       <div class="options">
         <figure class="opt"><figcaption><span class="letter">A</span>CSS transition with linear()</figcaption><div class="stage"><button class="interrupt css" id="int-css" type="button" aria-label="Toggle block, CSS spring"><i></i></button></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>JS spring that keeps velocity</figcaption><div class="stage"><button class="interrupt js" id="int-js" type="button" aria-label="Toggle block, JS spring"><i></i></button></div></figure>
@@ -223,7 +223,7 @@
 
   <section class="tech" id="by-medium" data-short="Gate by medium">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.1, media research</span><h2>The gate changes with the medium</h2><p>Frequency still decides, but what counts as feedback differs. This is newer ground than the rest of the page; the skill is being extended to cover it.</p></div>
+      <div class="tech-head"><span class="ref">§7.1, media research</span><h2>The gate changes with the medium</h2><p>Frequency still decides, but what counts as feedback differs. This is newer ground than the rest of the page; the skill is being extended to cover it.</p></div>
       <div class="variants" data-label="Medium">
         <div data-variant="Web app">
           <div class="tech-body"><div class="stage"><div class="v-demo"><button class="btn primary" id="v-web" type="button">Save changes</button></div></div>

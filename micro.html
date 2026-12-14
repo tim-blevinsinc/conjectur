@@ -34,7 +34,7 @@
 .tickbox path { fill: none; stroke: white; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset calc(160ms * var(--t)) var(--ease-out) calc(40ms * var(--t)); }
 .tickbox input:checked + svg { background: var(--teal); border-color: var(--teal); }
 .tickbox input:checked + svg path { stroke-dashoffset: 0; }
-.tickbox input:focus-visible + svg { outline: 2px solid var(--focus); outline-offset: 2px; }
+.tickbox input:focus-visible + svg { outline: 3px solid var(--focus); outline-offset: 0; box-shadow: 0 0 0 6px var(--focus-halo); }
 [data-motion=reduced] .switch .thumb, [data-motion=reduced] .tickbox path { transition-duration: 1ms; transition-delay: 0s; }
 
 .toolbar { display: flex; gap: 4px; padding: 6px; border-radius: var(--r3); background: var(--raised); border: 1px solid var(--line); position: relative; }
@@ -71,7 +71,7 @@
 <header id="site"></header>
 <main id="main">
   <div class="intro"><div class="wrap">
-    <p class="crumb">Skill §6.6</p>
+    <p class="crumb">Skill §7.6</p>
     <h1>Micro-interactions</h1>
     <p class="lede">Small responses to small actions. Each one is quick, and each one is the difference between a control that feels alive and one that feels painted on.</p>
   </div></div>
@@ -79,7 +79,7 @@
 
   <section class="tech" id="press" data-short="Press">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.6 Press</span><h2>Press feedback</h2><p>Hold the button down. Drag the slider to feel where the scale stops being responsive and starts being cartoonish.</p></div>
+      <div class="tech-head"><span class="ref">§7.6 Press</span><h2>Press feedback</h2><p>Hold the button down. Drag the slider to feel where the scale stops being responsive and starts being cartoonish.</p></div>
       <div class="tech-body">
         <div><div class="stage"><button class="btn primary press-btn" id="press-btn" type="button" style="font-size:1.05rem;padding-inline:28px">Book crossing</button></div>
           <div class="stage-bar"><label class="field" style="flex:1"><span>Pressed scale <b class="out" id="press-out">0.97</b></span><input type="range" id="press-r" min="0.85" max="1" step="0.01" value="0.97"></label></div></div>
@@ -94,7 +94,7 @@
 
   <section class="tech compare" id="hover" data-short="Hover without shift">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.6 Hover</span><h2>Hover that lifts, or hover that shoves</h2><p>Move the pointer across each row of cards. Only one leaves its neighbors alone. (Hover only shows with a mouse or trackpad.)</p></div>
+      <div class="tech-head"><span class="ref">§7.6 Hover</span><h2>Hover that lifts, or hover that shoves</h2><p>Move the pointer across each row of cards. Only one leaves its neighbors alone. (Hover only shows with a mouse or trackpad.)</p></div>
       <div class="options">
         <figure class="opt bad"><figcaption><span class="letter">A</span>Padding, border and weight change</figcaption><div class="stage"><div class="cards3 shift"><div class="hcard"><b>Bergen</b>Fri 07:10</div><div class="hcard"><b>Ålesund</b>Fri 09:25</div><div class="hcard"><b>Bodø</b>Sat 11:40</div></div></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>Translate and shadow</figcaption><div class="stage"><div class="cards3 lift"><div class="hcard"><b>Bergen</b>Fri 07:10</div><div class="hcard"><b>Ålesund</b>Fri 09:25</div><div class="hcard"><b>Bodø</b>Sat 11:40</div></div></div></figure>
@@ -108,7 +108,7 @@
 
   <section class="tech" id="toggles" data-short="Switch and tick">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.6 Toggles</span><h2>A spring switch and a drawn tick</h2><p>The switch thumb lands with a hint of overshoot; the tick draws itself after a 40ms pause so the box fills first.</p></div>
+      <div class="tech-head"><span class="ref">§7.6 Toggles</span><h2>A spring switch and a drawn tick</h2><p>The switch thumb lands with a hint of overshoot; the tick draws itself after a 40ms pause so the box fills first.</p></div>
       <div class="tech-body">
         <div class="stage"><div style="display:grid;gap:18px;justify-items:start">
           <label class="row" style="gap:12px;font-weight:600"><button class="switch" role="switch" aria-checked="false" id="sw" type="button" aria-labelledby="sw-l"><span class="thumb"></span></button><span id="sw-l">Notify me before departure</span></label>
@@ -128,7 +128,7 @@
 
   <section class="tech compare" id="tooltips" data-short="Tooltip delay group">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.6 Tooltips</span><h2>Tooltip timing</h2><p>Sweep the pointer along each toolbar, or tab through it.</p></div>
+      <div class="tech-head"><span class="ref">§7.6 Tooltips</span><h2>Tooltip timing</h2><p>Sweep the pointer along each toolbar, or tab through it.</p></div>
       <div class="options">
         <figure class="opt bad"><figcaption><span class="letter">A</span>Instant, every time</figcaption><div class="stage"><div class="toolbar" data-tips="naive"></div></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>First waits 600ms, neighbors are instant</figcaption><div class="stage"><div class="toolbar" data-tips="group"></div></div></figure>
@@ -142,7 +142,7 @@
 
   <section class="tech" id="toasts" data-short="Toast stack">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.6 Toasts</span><h2>A toast stack that behaves</h2><p>Add a few quickly. Hover or focus the stack to pause every timer; drag a toast sideways to dismiss it.</p></div>
+      <div class="tech-head"><span class="ref">§7.6 Toasts</span><h2>A toast stack that behaves</h2><p>Add a few quickly. Hover or focus the stack to pause every timer; drag a toast sideways to dismiss it.</p></div>
       <div class="tech-body">
         <div><div class="stage top"><div class="toast-stage" id="toast-stage"><div class="tstack" id="tstack" aria-live="polite"></div></div></div>
           <div class="stage-bar"><button class="btn primary sm" id="add-toast" type="button">Add toast</button><span class="hint" id="toast-state">Timers running</span></div></div>
@@ -153,7 +153,7 @@
 
   <section class="tech" id="digits" data-short="Rolling digits">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.6 Numbers</span><h2>Digits that roll</h2><p>Change the passengers. Each digit rolls in the direction the number moved; tabular figures keep the width still.</p></div>
+      <div class="tech-head"><span class="ref">§7.6 Numbers</span><h2>Digits that roll</h2><p>Change the passengers. Each digit rolls in the direction the number moved; tabular figures keep the width still.</p></div>
       <div class="tech-body">
         <div><div class="stage"><div style="display:grid;justify-items:center;gap:8px"><span class="price" id="price" aria-hidden="true"></span><span class="vh" id="price-sr" aria-live="polite"></span><span class="muted" id="pax-l">1 passenger</span></div></div>
           <div class="stage-bar"><button class="btn sm" id="pax-m" type="button" aria-label="Fewer passengers">−</button><button class="btn sm" id="pax-p" type="button" aria-label="More passengers">+</button><span class="hint">Under reduced motion the digits crossfade.</span></div></div>
@@ -164,7 +164,7 @@
 
   <section class="tech" id="hold" data-short="Hold to confirm">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.6 Hold</span><h2>Hold to confirm</h2><p>Press and hold for 1.5 seconds, or hold Space or Enter. Let go early and it rushes back.</p></div>
+      <div class="tech-head"><span class="ref">§7.6 Hold</span><h2>Hold to confirm</h2><p>Press and hold for 1.5 seconds, or hold Space or Enter. Let go early and it rushes back.</p></div>
       <div class="tech-body">
         <div class="stage"><div style="display:grid;gap:10px;justify-items:center"><button class="btn hold" id="hold-btn" type="button"><span class="fill" id="hold-fill"></span><span id="hold-l">Hold to cancel booking</span></button><span class="muted" id="hold-msg" aria-live="polite"></span></div></div>
         <div class="why"><h3>Why</h3><p>For a destructive action that should be deliberate but not nagging. The fill is linear while you decide, because steady progress is the message, and the release is a quick ease-out so letting go feels instant.</p>
@@ -175,7 +175,7 @@
 
   <section class="tech compare" id="loaders" data-short="Loader delay">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.6 Loading</span><h2>When a spinner should appear</h2><p>Run a fast load (120ms) and a slow one (900ms) in each box. Count the flashes.</p></div>
+      <div class="tech-head"><span class="ref">§7.6 Loading</span><h2>When a spinner should appear</h2><p>Run a fast load (120ms) and a slow one (900ms) in each box. Count the flashes.</p></div>
       <div class="options">
         <figure class="opt bad"><figcaption><span class="letter">A</span>Spinner immediately</figcaption><div class="stage"><div class="load-box" id="lb-a">Ready</div></div><div class="stage-bar"><button class="btn sm" data-load="a" data-ms="120" type="button">Fast</button><button class="btn sm" data-load="a" data-ms="900" type="button">Slow</button><span class="flashes" id="fl-a">Flashes: 0</span></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>Wait 200ms, then show for at least 400ms</figcaption><div class="stage"><div class="load-box" id="lb-b">Ready</div></div><div class="stage-bar"><button class="btn sm" data-load="b" data-ms="120" type="button">Fast</button><button class="btn sm" data-load="b" data-ms="900" type="button">Slow</button><span class="flashes" id="fl-b">Flashes: 0</span></div></figure>

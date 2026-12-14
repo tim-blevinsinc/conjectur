@@ -56,7 +56,7 @@
 <header id="site"></header>
 <main id="main">
   <div class="intro"><div class="wrap">
-    <p class="crumb">Skill §5</p>
+    <p class="crumb">Skill §6</p>
     <h1>Shape and depth</h1>
     <p class="lede">Corners, shadows and surfaces tell people what sits on top of what. Small rules keep them consistent: a radius scale, concentric corners, soft layered shadows from one light, and glass only where something moves behind it.</p>
   </div></div>
@@ -64,7 +64,7 @@
 
   <section class="tech" id="radius" data-short="Radius scale">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§5 Radius scale</span><h2>Radius grows with the size of the thing</h2><p>4, 6, 8, 12, 16, 24 and full. Small controls 6–8px, cards 12–16px, sheets and modals 16–24px.</p></div>
+      <div class="tech-head"><span class="ref">§6 Radius scale</span><h2>Radius grows with the size of the thing</h2><p>4, 6, 8, 12, 16, 24 and full. Small controls 6–8px, cards 12–16px, sheets and modals 16–24px.</p></div>
       <div class="tech-body">
         <div class="stage"><div class="radii" id="radii"></div></div>
         <div class="why"><h3>Why</h3><p>A big radius on a small chip turns it into a pill; a small radius on a big sheet looks sharp and dated. Tying radius to size keeps the shapes in one family, and the skill flags the same radius on everything as a template tell.</p></div>
@@ -80,7 +80,7 @@
 
   <section class="tech compare" id="concentric" data-short="Concentric corners">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§5 Nested corners</span><h2>Same radius inside, or inner = outer − padding</h2><p>Change the padding. Only B keeps the gap between the two curves even.</p></div>
+      <div class="tech-head"><span class="ref">§6 Nested corners</span><h2>Same radius inside, or inner = outer − padding</h2><p>Change the padding. Only B keeps the gap between the two curves even.</p></div>
       <div class="options">
         <figure class="opt bad"><figcaption><span class="letter">A</span>24px inside and out</figcaption><div class="stage"><div class="nest same" data-nest><div><b>Season pass</b><span>Inner radius 24px</span></div></div></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>Inner = 24 − padding</figcaption><div class="stage"><div class="nest conc" data-nest><div><b>Season pass</b><span id="conc-r">Inner radius 12px</span></div></div></div></figure>
@@ -99,7 +99,7 @@
 
   <section class="tech compare" id="shadows" data-short="Shadows">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§5 Shadows</span><h2>One heavy black shadow, or layers tinted to the background</h2></div>
+      <div class="tech-head"><span class="ref">§6 Shadows</span><h2>One heavy black shadow, or layers tinted to the background</h2></div>
       <div class="options">
         <figure class="opt bad"><figcaption><span class="letter">A</span>0 10px 25px rgba(0,0,0,.45)</figcaption><div class="stage dots"><div class="sh-card" style="box-shadow:0 10px 25px rgba(0,0,0,.45)"><b>07:40 sailing</b><span>212 of 240 booked</span></div></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>Two layers, low opacity, tinted</figcaption><div class="stage dots"><div class="sh-card" style="box-shadow:var(--shadow-2)"><b>07:40 sailing</b><span>212 of 240 booked</span></div></div></figure>
@@ -118,7 +118,7 @@
 
   <section class="tech" id="elevation" data-short="Elevation">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§5 Elevation levels</span><h2>Four levels, shown by shadow in light and by lightness in dark</h2></div>
+      <div class="tech-head"><span class="ref">§6 Elevation levels</span><h2>Four levels, shown by shadow in light and by lightness in dark</h2></div>
       <div class="tech-body">
         <div class="stage top"><div style="width:100%"><div class="elev light"><div class="l0">Sunken</div><div class="l1">Default</div><div class="l2">Raised</div><div class="l3">Overlay</div></div><div class="elev dark"><div class="l0">Sunken</div><div class="l1">Default</div><div class="l2">Raised</div><div class="l3">Overlay</div></div></div></div>
         <div class="why"><h3>Why</h3><p>Shadows barely show against a dark background, so in dark mode each step up gets a lighter surface instead. Four levels are enough: wells and inputs (sunken), the page's cards (default), hovered or dragged things (raised), and menus, dialogs and sheets (overlay).</p></div>
@@ -128,7 +128,7 @@
 
   <section class="tech compare" id="border-or-shadow" data-short="Border or shadow">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§5, §11.3</span><h2>Border and heavy shadow, or one of them</h2></div>
+      <div class="tech-head"><span class="ref">§6, §17</span><h2>Border and heavy shadow, or one of them</h2></div>
       <div class="options">
         <figure class="opt bad"><figcaption><span class="letter">A</span>Both at full strength</figcaption><div class="stage dots"><div class="sh-card" style="border:2px solid var(--line-2);box-shadow:var(--shadow-3)"><b>Island hopper</b><span>Five crossings, seven days</span></div></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>Hairline border, no shadow</figcaption><div class="stage dots"><div class="sh-card" style="border:1px solid var(--line)"><b>Island hopper</b><span>Five crossings, seven days</span></div></div></figure>
@@ -143,7 +143,7 @@
 
   <section class="tech" id="glass" data-short="Glass">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§5 Glass and translucency</span><h2>Glass only over moving content, with a solid fallback</h2><p>The toolbar floats over a feed that scrolls underneath. Switch the glass off to see the solid fallback.</p></div>
+      <div class="tech-head"><span class="ref">§6 Glass and translucency</span><h2>Glass only over moving content, with a solid fallback</h2><p>The toolbar floats over a feed that scrolls underneath. Switch the glass off to see the solid fallback.</p></div>
       <div class="tech-body">
         <div><div class="stage top" style="padding:12px"><div class="glass-stage"><div class="feed" id="feed"></div><div class="bar glass" id="bar">Departures</div></div></div>
           <div class="stage-bar"><label class="check"><input type="checkbox" id="glass-on" checked> Glass</label><button class="btn sm" id="feed-pause" type="button" aria-pressed="false">Pause</button></div></div>
@@ -165,7 +165,7 @@
 
   <section class="tech" id="squircle" data-short="Squircle">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§5, §9 Enhancement only</span><h2>Squircle corners as a free upgrade</h2></div>
+      <div class="tech-head"><span class="ref">§6, §15 Enhancement only</span><h2>Squircle corners as a free upgrade</h2></div>
       <div class="tech-body">
         <div class="stage"><div class="sq"><div>border-radius: 32px</div><div class="on">corner-shape: squircle</div></div></div>
         <div class="why"><h3>Why</h3><p>A squircle's curve starts further along the edge, so it looks smoother, like an app icon. <code>corner-shape</code> only works in Chromium right now, so it sits on top of <code>border-radius</code> and other browsers keep the normal round corner. <span id="sq-note"></span></p></div>

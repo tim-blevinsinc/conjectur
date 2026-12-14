@@ -12,21 +12,22 @@
 <style>
 .demo-pop { margin: 0; inset: auto; position-area: bottom span-right; margin-top: 8px; width: 240px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r3); background: var(--raised); color: var(--ink); box-shadow: var(--shadow-3);
   opacity: 0; scale: .96; transform-origin: top left;
-  transition-property: opacity, scale, display, overlay; transition-duration: calc(150ms * var(--t)); transition-timing-function: var(--ease-out);
+  transition-property: opacity, scale, display, overlay; transition-duration: calc(105ms * var(--t)); transition-timing-function: var(--ease-exit);
   transition-behavior: allow-discrete; }
-.demo-pop:popover-open { opacity: 1; scale: 1; }
+/* the open state carries the enter timing; the closed state above carries the exit, about 0.7x */
+.demo-pop:popover-open { opacity: 1; scale: 1; transition-duration: calc(150ms * var(--t)); transition-timing-function: var(--ease-out); }
 @starting-style { .demo-pop:popover-open { opacity: 0; scale: .96; } }
 @supports not (position-area: bottom) { .demo-pop { position: fixed; top: 30%; left: 50%; translate: -50% 0; } }
 [data-motion=reduced] .demo-pop, [data-motion=reduced] .demo-pop:popover-open { scale: 1; }
 
 dialog.demo-dlg { width: min(92vw, 420px); border: 0; padding: 22px; border-radius: var(--r4); background: var(--raised); color: var(--ink); box-shadow: var(--shadow-3);
   opacity: 0; scale: .96; translate: 0 8px;
-  transition-property: opacity, scale, translate, display, overlay; transition-duration: calc(200ms * var(--t)); transition-timing-function: var(--ease-out);
+  transition-property: opacity, scale, translate, display, overlay; transition-duration: calc(140ms * var(--t)); transition-timing-function: var(--ease-exit);
   transition-behavior: allow-discrete; }
-dialog.demo-dlg[open] { opacity: 1; scale: 1; translate: 0 0; }
+dialog.demo-dlg[open] { opacity: 1; scale: 1; translate: 0 0; transition-duration: calc(200ms * var(--t)); transition-timing-function: var(--ease-out); }
 @starting-style { dialog.demo-dlg[open] { opacity: 0; scale: .96; translate: 0 8px; } }
-dialog.demo-dlg::backdrop { background: oklch(0% 0 0 / 0); transition: background-color calc(200ms * var(--t)), display calc(200ms * var(--t)) allow-discrete, overlay calc(200ms * var(--t)) allow-discrete; }
-dialog.demo-dlg[open]::backdrop { background: oklch(20% .02 215 / .45); }
+dialog.demo-dlg::backdrop { background: oklch(0% 0 0 / 0); transition: background-color calc(140ms * var(--t)), display calc(140ms * var(--t)) allow-discrete, overlay calc(140ms * var(--t)) allow-discrete; }
+dialog.demo-dlg[open]::backdrop { background: oklch(20% .02 215 / .45); transition-duration: calc(200ms * var(--t)); }
 @starting-style { dialog.demo-dlg[open]::backdrop { background: oklch(0% 0 0 / 0); } }
 [data-motion=reduced] dialog.demo-dlg { scale: 1; translate: 0 0; }
 dialog.demo-dlg h3 { margin: 0 0 6px; font: 800 1.3rem var(--f-display); }
@@ -91,7 +92,7 @@ dialog.demo-dlg p { margin: 0 0 16px; color: var(--muted); }
 <header id="site"></header>
 <main id="main">
   <div class="intro"><div class="wrap">
-    <p class="crumb">Skill §6.7 and §7.4</p>
+    <p class="crumb">Skill §7.7 and §8.4</p>
     <h1>Overlays, enter and exit</h1>
     <p class="lede">Menus, dialogs, sheets and disclosures are where most interface motion happens. The platform now animates them in and out with plain CSS, including the hard part: animating something as it is removed.</p>
   </div></div>
@@ -99,7 +100,7 @@ dialog.demo-dlg p { margin: 0 0 16px; color: var(--muted); }
 
   <section class="tech" id="popover" data-short="Popover">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.7 Popover</span><h2>A native popover that animates both ways</h2><p>No JavaScript. Opening uses <code>@starting-style</code>; closing animates because <code>display</code> and <code>overlay</code> are transitioned discretely. Click outside or press Escape to dismiss.</p></div>
+      <div class="tech-head"><span class="ref">§7.7 Popover</span><h2>A native popover that animates both ways</h2><p>No JavaScript. Opening uses <code>@starting-style</code>; closing animates because <code>display</code> and <code>overlay</code> are transitioned discretely. Click outside or press Escape to dismiss.</p></div>
       <div class="tech-body">
         <div class="stage top"><div style="padding:8px"><button class="btn" popovertarget="fare-pop" style="anchor-name:--fare" type="button">Fare rules</button>
           <div popover id="fare-pop" class="demo-pop" style="position-anchor:--fare"><b>Flexible fare</b><p style="margin:6px 0 0;color:var(--muted);font-size:.9rem">Change for free until 2 hours before departure. Refunds go back to your card in 5 working days.</p></div></div></div>
@@ -120,7 +121,7 @@ dialog.demo-dlg p { margin: 0 0 16px; color: var(--muted); }
 
   <section class="tech" id="dialog" data-short="Dialog">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.7, §7.4 Dialog</span><h2>A modal dialog for a blocking decision</h2><p>The dialog and its backdrop fade together. Focus moves into it, Tab stays inside, Escape closes, and focus returns to the button.</p></div>
+      <div class="tech-head"><span class="ref">§7.7, §8.4 Dialog</span><h2>A modal dialog for a blocking decision</h2><p>The dialog and its backdrop fade together. Focus moves into it, Tab stays inside, Escape closes, and focus returns to the button.</p></div>
       <div class="tech-body">
         <div class="stage"><button class="btn primary" id="open-dlg" type="button">Change my seat</button>
           <dialog class="demo-dlg" id="dlg" aria-labelledby="dlg-h"><h3 id="dlg-h">Move to seat 9A?</h3><p>Seat 14C goes back on sale. Your fare stays the same.</p><div class="dlg-actions"><button class="btn" type="button" data-close>Keep 14C</button><button class="btn primary" type="button" data-close="moved">Move to 9A</button></div></dialog>
@@ -140,7 +141,7 @@ dialog.demo-dlg p { margin: 0 0 16px; color: var(--muted); }
 
   <section class="tech compare" id="height" data-short="Animating height">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§6.7 height: auto</span><h2>Animating to height: auto, two ways</h2><p>Both accordions open smoothly in Chromium. Open them in another browser and only one still animates.</p></div>
+      <div class="tech-head"><span class="ref">§7.7 height: auto</span><h2>Animating to height: auto, two ways</h2><p>Both accordions open smoothly in Chromium. Open them in another browser and only one still animates.</p></div>
       <div class="options">
         <figure class="opt"><figcaption><span class="letter">A</span>details + interpolate-size</figcaption><div class="stage top"><div class="acc isz"><details><summary>Luggage</summary><div class="body">Two bags up to 23kg each, plus one item under the seat.</div></details><details><summary>Pets</summary><div class="body">Dogs travel in the car deck lounge. Book a space with your ticket.</div></details></div></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>Button + grid rows 0fr to 1fr</figcaption><div class="stage top"><div class="acc"><div class="grid-acc"><button type="button" aria-expanded="false" aria-controls="ga1">Luggage</button><div class="rows" id="ga1"><div><div class="body">Two bags up to 23kg each, plus one item under the seat.</div></div></div></div><div class="grid-acc"><button type="button" aria-expanded="false" aria-controls="ga2">Pets</button><div class="rows" id="ga2"><div><div class="body">Dogs travel in the car deck lounge. Book a space with your ticket.</div></div></div></div></div></div></figure>
@@ -155,7 +156,7 @@ dialog.demo-dlg p { margin: 0 0 16px; color: var(--muted); }
 
   <section class="tech" id="anchor" data-short="Anchored and flipping">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§7.4 Anchor positioning</span><h2>A menu that flips when it runs out of room</h2><p>Open the menu, then scroll the box so the button nears the bottom edge. The menu moves above the button by itself.</p></div>
+      <div class="tech-head"><span class="ref">§8.4 Anchor positioning</span><h2>A menu that flips when it runs out of room</h2><p>Open the menu, then scroll the box so the button nears the bottom edge. The menu moves above the button by itself.</p></div>
       <div class="tech-body">
         <div><div class="stage top"><div class="anchor-box"><div class="anchor-inner"><span class="muted">Scroll down</span><button class="btn" popovertarget="amenu" style="anchor-name:--amenu" type="button">Sort by</button><span class="muted">Scroll up</span></div></div>
           <div popover id="amenu" class="amenu" style="position-anchor:--amenu"><div>Departure</div><div>Price</div><div>Duration</div></div></div>
@@ -174,7 +175,7 @@ dialog.demo-dlg p { margin: 0 0 16px; color: var(--muted); }
 
   <section class="tech compare" id="sheet" data-short="Sheet or dialog">
     <div class="wrap">
-      <div class="tech-head"><span class="ref">§7.4, §7.5</span><h2>A bottom sheet or a centered dialog on a phone</h2><p>Open each. Drag the sheet's handle down to dismiss it; there is also a button, because every gesture needs one.</p></div>
+      <div class="tech-head"><span class="ref">§8.4, §8.5</span><h2>A bottom sheet or a centered dialog on a phone</h2><p>Open each. Drag the sheet's handle down to dismiss it; there is also a button, because every gesture needs one.</p></div>
       <div class="options">
         <figure class="opt"><figcaption><span class="letter">A</span>Centered dialog</figcaption><div class="stage"><div class="phone" id="ph-a"><div class="scrn"><b>Friday 18:40</b><span>Yarmouth to Lymington</span><button class="btn sm" data-ph="a" type="button">Options</button></div><div class="scrim" data-phclose="a"></div><div class="cdlg" role="dialog" aria-label="Crossing options" inert><b>Crossing options</b><button class="btn sm" type="button">Change time</button><button class="btn sm" type="button">Add a bike</button><button class="btn sm quiet" data-phclose="a" type="button">Close</button></div></div></div></figure>
         <figure class="opt"><figcaption><span class="letter">B</span>Bottom sheet</figcaption><div class="stage"><div class="phone" id="ph-b"><div class="scrn"><b>Friday 18:40</b><span>Yarmouth to Lymington</span><button class="btn sm" data-ph="b" type="button">Options</button></div><div class="scrim" data-phclose="b"></div><div class="sheet" id="sheet-ui" role="dialog" aria-label="Crossing options" inert><div class="grab"></div><b>Crossing options</b><button class="btn sm" type="button">Change time</button><button class="btn sm" type="button">Add a bike</button><button class="btn sm quiet" data-phclose="b" type="button">Close</button></div></div></div></figure>

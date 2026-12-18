@@ -113,6 +113,7 @@
         <div class="row">
           <a class="btn primary" href="timing.html">Start with motion</a>
           <a class="btn" href="#map">See every page</a>
+          <a class="btn" href="skill.html">Get the skill</a>
         </div>
       </div>
       <div class="lab" aria-labelledby="lab-h">
@@ -274,7 +275,8 @@
     platform: 'What your browser supports right now, tested live',
     'anti-patterns': 'The generic and the considered, side by side',
     choices: 'Every competing pair with when to use which',
-    checklist: 'The review checklist, tickable'
+    checklist: 'The review checklist, tickable',
+    skill: 'The skill files, public, for any agent to load'
   };
   const groups = [...new Set(C.PAGES.filter(p => p.id !== 'index').map(p => p.group))];
   document.getElementById('groups').innerHTML = groups.map(g => `<div class="${g === 'Motion' ? 'motion-group' : ''}"><h3>${C.esc(g)}</h3><ul>${C.PAGES.filter(p => p.group === g).map(p => `<li><a href="${p.href}"><b>${C.esc(p.title)}</b><small>${C.esc(blurbs[p.id] || '')}</small>${p.ref ? `<span class="ref">${C.esc(p.ref)}</span>` : ''}</a></li>`).join('')}</ul></div>`).join('');

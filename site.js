@@ -36,7 +36,8 @@ const PAGES = [
   { id: 'platform', href: 'platform.html', title: 'Platform status, live', group: 'Reference', ref: '§15' },
   { id: 'anti-patterns', href: 'anti-patterns.html', title: 'Anti-patterns', group: 'Reference', ref: '§17' },
   { id: 'choices', href: 'choices.html', title: 'Choices: when to use which', group: 'Reference' },
-  { id: 'checklist', href: 'checklist.html', title: 'Review checklist', group: 'Reference', ref: '§18' }
+  { id: 'checklist', href: 'checklist.html', title: 'Review checklist', group: 'Reference', ref: '§18' },
+  { id: 'skill', href: 'skill.html', title: 'Get the skill', group: 'The skill' }
 ];
 const root = document.documentElement;
 const pageId = document.body.dataset.page || 'index';

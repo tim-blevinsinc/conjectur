@@ -1,0 +1,25 @@
+# Changelog: modern-ux-ui
+
+## 2026-12-12 — v1.0 (first version)
+- Researched eight tracks: motion (deepest), modern CSS platform, visual systems, accessibility, interaction patterns, AI and agent interfaces, practitioner craft, and ~69 GitHub repos. Notes in `research/2026-12-12/`.
+- Wrote SKILL.md: workflow (direction before code, render and review, record in DESIGN.md), layout, type, color (OKLCH, 12-step scales, dark mode), shape and depth, a large motion section (frequency gate, tokens, durations, springs with generated `linear()` curves, choreography, micro-interaction recipes, enter/exit, view transitions, scroll-driven, layout animation, library choice, performance, reduced motion that reduces instead of removes, personality presets), interaction and forms, accessibility floor, platform status as of Dec 2026, AI and agent patterns, anti-patterns, and a three-part review checklist.
+- Spring curves generated and checked by simulation (0.4s/bounce 0.15 settles ~595ms; 0.5s/bounce 0.3 settles ~841ms).
+- Not yet tested against a no-skill baseline run.
+
+## How to update
+Each daily update: scan the monitoring list in `sources.md`, save findings under `research/<date>/`, change SKILL.md only for things that are new, more accurate, or better supported, add a dated entry here saying what changed and why, and update the knowledge date at the top of SKILL.md. Restate guidance in our own words and keep each number traceable to a source.
+
+## 2026-12-12 — v1.0.1 (after first test)
+- Tested on a pricing page with a modal, once without the skill and once with it. With the skill, the result drew its look from the product (almanac serif, sea and buoy colors), used OKLCH with contrast checked for every pair, kept frequent interactions short, timed the loader correctly, turned the dialog into a bottom sheet on phones, and reduced motion to short fades instead of switching it off. Without it: endless decorative wave loops with no pause, a pulsing dot, 640ms load reveals, a glow ring, and a global 1ms reduced-motion switch.
+- Fixed gaps the test exposed: what to do when you can't render; where the direction goes for a one-file job; a system-font fallback when web fonts can't load; added endless decorative loops, long load reveals and the global reduced-motion switch to the anti-patterns.
+
+## 2026-12-13/14 — v2.1 (second pass: question, test, widen to every medium)
+- Audited v1 against itself and new research (`research/2026-12-13/`). Fixed internal contradictions: switch spring vs toggle budget, dialog 150ms vs 200–300ms tables, missing exit code, "reveal once" beside scrubbed code, loader vs no-loader rule, hero length vs the long-reveal anti-pattern, the card hover recipe moving the card, card and tooltip bands, ungated view transitions and lifts, an unwired `data-motion` switch, type-family count, backdrop fade, `:popover-open` in selector lists, Safari `overlay`, focus-ring halo and its AAA label, ADA Title II date, "never color for magnitude", LazyMotion size, WCAG pause and flash levels. `linear()` springs regenerated with 45 stops.
+- Added platform news (cross-document view transitions and anchor positioning Baseline 2026-12-08, `blocking="render"`, Motion 15) and 35+ "Fits" lines: where sources compete, the default stays and the alternatives are named with when each fits. Mockup pages let the owner pick defaults.
+- New sections from `research/2026-12-13/` and `research/2026-12-13b/`: context questions for any medium; viewports (TV, desktop, tablet, phone, handheld, XR); iconography; games and inputs in depth (complex menus, one layout for pad and mouse, controller cursor, game-UI motion, latency, maps); print, packaging, apparel and signage; film, video and slides; sound and haptics; design language and style (elegant vs playful, sci-fi, hip hop, minimalist and 8 more).
+- Deeper rules and runnable code moved to `references/` (iconography, game-ui, viewports, sound-haptics-texture, design-language); SKILL.md still works alone.
+- Tested v2.1 against v1.0.1 on two tasks (sci-fi game pause menu for pad, keyboard, mouse, TV and phone; minimalist settings page with switches, dialog, toast, tooltip, hover cards). v2.1 runs kept every timing on one token table, moved the hover lift to a child, made theme switches instant, added a site motion override, RTL, safe areas, subtitles on by default, map pins with shape plus colour and a north marker, no haptics on focus moves, and a forced-colours fallback. The test exposed one gap, fixed: gamepad buttons don't unlock web audio.
+- Not checked in a browser (none available here): verified by code review, token grep, `node --check` and computed contrast.
+
+## 2026-12-14 — v2.1 compact
+- The save card takes a SKILL.md under 48KB, and only SKILL.md travels. The full v2.1 (90KB) is kept as `references/full-v2.1.md`; SKILL.md is now a 44KB compact version with every floor, number, decision rule and all 45 Fits lines, and long code samples cut to the rules they support. From now on: edit `references/full-v2.1.md` (or its successor) first, then re-compact SKILL.md to under 45,000 bytes (`wc -c`).

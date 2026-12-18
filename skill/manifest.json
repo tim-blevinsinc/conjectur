@@ -1,0 +1,63 @@
+{
+  "name": "modern-ux-ui",
+  "version": "2.1",
+  "knowledge_date": "2026-12-13",
+  "load_first": "SKILL.md",
+  "zip": "modern-ux-ui.zip",
+  "files": [
+    {
+      "path": "SKILL.md",
+      "bytes": 44454,
+      "lines": 345,
+      "what": "The skill itself. Load this first: workflow, context questions, every floor and number, and the review checklist. Works on its own."
+    },
+    {
+      "path": "references/full-v2.1.md",
+      "bytes": 90161,
+      "lines": 813,
+      "what": "The full text with runnable code, before it was compacted to fit skill size limits. Read a section when you need its code."
+    },
+    {
+      "path": "references/design-language.md",
+      "bytes": 31136,
+      "lines": 380,
+      "what": "Design languages and style: elegant vs playful, sci-fi, hip hop, minimalist and more."
+    },
+    {
+      "path": "references/game-ui.md",
+      "bytes": 27290,
+      "lines": 403,
+      "what": "Game UI in depth: complex menus, one layout for pad and mouse, controller cursor, HUD, maps, motion in play."
+    },
+    {
+      "path": "references/iconography.md",
+      "bytes": 18063,
+      "lines": 207,
+      "what": "Icons, pictograms and controller glyphs."
+    },
+    {
+      "path": "references/sound-haptics-texture.md",
+      "bytes": 24669,
+      "lines": 307,
+      "what": "UI sound, sonic branding, haptics, texture and material."
+    },
+    {
+      "path": "references/viewports.md",
+      "bytes": 16052,
+      "lines": 192,
+      "what": "Layouts for phones, tablets, foldables, desktops, handheld PCs, TVs and XR."
+    },
+    {
+      "path": "sources.md",
+      "bytes": 12381,
+      "lines": 117,
+      "what": "Where each rule came from, with what each source gave the skill."
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 5120,
+      "lines": 25,
+      "what": "What changed in each version and why."
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get the skill, Conjectur</title>
+<meta name="claude:search" content="The skill files behind Conjectur, public for any agent to load: modern-ux-ui as plain Markdown, with SKILL.md first and reference files for design languages, game UI, icons, sound and haptics, and viewports. Install steps for Claude Code, a zip for apps that take skill uploads, a one-line instruction for any other agent, raw links, a manifest, and a reader that shows every file with an outline.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible+Next:wght@200..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="site.css">
+<script>try{var d=document.documentElement,m=localStorage.getItem('motion');d.dataset.motion=m||(matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full');if(localStorage.getItem('speed')==='slow')d.dataset.speed='slow'}catch(e){document.documentElement.dataset.motion=matchMedia('(prefers-reduced-motion: reduce)').matches?'reduced':'full'}</script>
+<style>
+.sk-meta { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); font-size: .95rem; color: var(--muted); }
+.sk-meta b { color: var(--ink); font-family: var(--f-mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+.sk-files td:first-child { white-space: nowrap; }
+.sk-files td.n { font-family: var(--f-mono); font-size: .85rem; color: var(--muted); white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.sk-files th.n { text-align: right; }
+.sk-files .act { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.sk-files tr.first td { background: var(--accent-soft); }
+.sk-files code { font-size: .9rem; }
+.sk-url { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2); align-items: center; padding: 6px 6px 6px 14px; border: 1px solid var(--line); border-radius: var(--r2); background: var(--surface); }
+.sk-url code { background: none; padding: 0; font-size: .85rem; overflow-wrap: anywhere; }
+.sk-urls { display: grid; gap: var(--s2); margin-top: var(--s4); max-width: 900px; }
+.sk-urls small { color: var(--muted); font-weight: 700; font-size: .8rem; }
+
+.reader { display: grid; gap: var(--s4); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 980px) { .reader { grid-template-columns: 260px minmax(0, 1fr); } }
+.reader-pick { display: grid; gap: 6px; align-content: start; }
+.reader-pick label.field span { font-size: .85rem; font-weight: 700; color: var(--muted); }
+.reader-pick select { min-height: 44px; padding: 0 10px; border-radius: var(--r2); border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); font: inherit; }
+.outline[hidden] { display: none; }
+.outline { list-style: none; margin: var(--s3) 0 0; padding: 0; display: grid; gap: 2px; max-height: 60vh; overflow: auto; border-top: 1px solid var(--line); padding-top: var(--s2); }
+@media (max-width: 979px) { .outline { display: flex; flex-wrap: wrap; gap: 6px; max-height: 9.5em; } }
+.outline button { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 6px 8px; border-radius: 6px; font-size: .88rem; color: var(--muted); cursor: pointer; min-height: 32px; transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease; }
+@media (max-width: 979px) { .outline button { width: auto; border: 1px solid var(--line); } }
+.outline button.l3 { padding-left: 20px; font-size: .84rem; }
+.outline button:hover { background: var(--paper-2); color: var(--ink); }
+.outline button:focus-visible { outline: 3px solid var(--focus); outline-offset: 0; box-shadow: 0 0 0 6px var(--focus-halo); }
+.reader .code { margin: 0; }
+.reader pre { position: relative; max-height: 70vh; white-space: pre-wrap; overflow-wrap: anywhere; }
+.reader pre .h { color: var(--accent); font-weight: 600; }
+.reader pre .h.flash { background: var(--accent-soft); border-radius: 3px; }
+.reader .state { padding: var(--s5); color: var(--muted); }
+.reader .code-bar .acts { display: flex; gap: 2px; align-items: center; }
+</style>
+</head>
+<body data-page="skill">
+<a class="skip" href="#main">Skip to content</a>
+<header id="site"></header>
+<main id="main">
+  <div class="intro"><div class="wrap">
+    <p class="crumb">The skill</p>
+    <h1>Get the skill</h1>
+    <p class="lede">Every page on Conjectur comes from one skill, <code>modern-ux-ui</code>. Here are its files, public and in plain Markdown, so any agent can load it: Claude, or any other agent that can read a web address.</p>
+    <p class="sk-meta" id="sk-meta"><span>Version <b id="sk-ver">2.1</b></span><span>Knowledge as of <b id="sk-date">2026-12-13</b></span><span><b id="sk-count">9</b> files</span></p>
+  </div></div>
+  <div class="toc-bar"><div class="wrap"><nav class="toc" id="toc" aria-label="On this page"></nav></div></div>
+
+  <section class="tech" id="load" data-short="Load it">
+    <div class="wrap">
+      <div class="tech-head"><h2>Load it into an agent</h2><p>Pick the agent. <code>SKILL.md</code> works on its own; the reference files go deeper on one area each and are read only when a task needs them.</p></div>
+      <div class="variants" data-label="Agent">
+        <div data-variant="Claude Code">
+          <p class="muted" style="margin:0">Installs it as a personal skill, so Claude Code picks it up in every project when the work is visual. Run once; run again to update.</p>
+          <script type="text/plain" data-lang="sh" data-title="Terminal">
+mkdir -p ~/.claude/skills && cd ~/.claude/skills \
+  && curl -fsSLO https://raw.githubusercontent.com/tim-blevinsinc/conjectur/main/skill/modern-ux-ui.zip \
+  && unzip -o modern-ux-ui.zip && rm modern-ux-ui.zip
+          </script>
+          <p class="muted" style="margin:0">For one project only, unzip into that project's <code>.claude/skills/</code> folder instead.</p>
+        </div>
+        <div data-variant="Claude apps">
+          <p style="margin:0">Download the zip and add it wherever your Claude app takes custom skills. The zip holds one folder, <code>modern-ux-ui</code>, with <code>SKILL.md</code> at its top.</p>
+          <div class="row" style="margin-top:var(--s3)"><a class="btn primary" href="skill/modern-ux-ui.zip" download>Download modern-ux-ui.zip</a><span class="muted" id="zip-size"></span></div>
+        </div>
+        <div data-variant="Any agent">
+          <p class="muted" style="margin:0">Paste this into the agent's instructions or the start of a task. Anything that can fetch a URL can follow it.</p>
+          <script type="text/plain" data-lang="text" data-title="Instruction">
+For any interface, visual or motion work, read https://raw.githubusercontent.com/tim-blevinsinc/conjectur/main/skill/SKILL.md and follow it. When a task needs more on one area, read the matching file from https://raw.githubusercontent.com/tim-blevinsinc/conjectur/main/skill/manifest.json.
+          </script>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="files" data-short="Files">
+    <div class="wrap">
+      <div class="tech-head"><h2>The files</h2><p>Each file in the skill, what it holds and how big it is, so an agent can budget its context. Read one below, or take its raw address.</p></div>
+      <div class="scroll"><table class="sk-files">
+        <thead><tr><th scope="col">File</th><th scope="col">What it holds</th><th scope="col" class="n">Size</th><th scope="col"><span class="vh">Actions</span></th></tr></thead>
+        <tbody id="sk-rows"></tbody>
+      </table></div>
+      <div class="sk-urls">
+        <small>Every file, raw, from GitHub</small>
+        <div class="sk-url"><code id="u-raw">https://raw.githubusercontent.com/tim-blevinsinc/conjectur/main/skill/&lt;file&gt;</code><button class="btn quiet sm" type="button" data-copy="u-raw">Copy</button></div>
+        <small>The same files from this site</small>
+        <div class="sk-url"><code id="u-site"></code><button class="btn quiet sm" type="button" data-copy="u-site">Copy</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="read" data-short="Read a file">
+    <div class="wrap">
+      <div class="tech-head"><h2>Read a file</h2><p>The file exactly as an agent reads it. The outline jumps to each heading.</p></div>
+      <div class="reader">
+        <div class="reader-pick">
+          <label class="field"><span>File</span><select id="pick"></select></label>
+          <ul class="outline" id="outline" aria-label="Headings in this file"></ul>
+        </div>
+        <figure class="code" aria-live="polite">
+          <div class="code-bar"><span id="r-name">SKILL.md</span><span class="acts"><a class="btn quiet sm" id="r-raw" href="skill/SKILL.md">Raw</a><button class="btn quiet sm" type="button" id="r-copy">Copy file</button></span></div>
+          <pre tabindex="0" id="r-body"><span class="state">Loading…</span></pre>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="tech" id="updates" data-short="Updates">
+    <div class="wrap">
+      <div class="tech-head"><h2>Staying current</h2><p>The skill is reviewed against new research every month. These files are replaced with each new version, at the same addresses, so a fetch always gets the latest one. <a href="#read" data-open="CHANGELOG.md">The changelog</a> says what changed and why; <a href="#read" data-open="sources.md">the sources</a> say where each rule came from.</p></div>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="site.js"></script>
+<script>
+{
+  const RAW = 'https://raw.githubusercontent.com/tim-blevinsinc/conjectur/main/skill/';
+  const FALLBACK = [
+    ['SKILL.md', 'The skill itself. Load this first: workflow, context questions, every floor and number, and the review checklist. Works on its own.'],
+    ['references/full-v2.1.md', 'The full text with runnable code, before it was compacted to fit skill size limits. Read a section when you need its code.'],
+    ['references/design-language.md', 'Design languages and style: elegant vs playful, sci-fi, hip hop, minimalist and more.'],
+    ['references/game-ui.md', 'Game UI in depth: complex menus, one layout for pad and mouse, controller cursor, HUD, maps, motion in play.'],
+    ['references/iconography.md', 'Icons, pictograms and controller glyphs.'],
+    ['references/sound-haptics-texture.md', 'UI sound, sonic branding, haptics, texture and material.'],
+    ['references/viewports.md', 'Layouts for phones, tablets, foldables, desktops, handheld PCs, TVs and XR.'],
+    ['sources.md', 'Where each rule came from, with what each source gave the skill.'],
+    ['CHANGELOG.md', 'What changed in each version and why.']
+  ].map(([path, what]) => ({ path, what }));
+  const kb = n => n == null ? '' : n < 1024 ? `${n} B` : `${(n / 1024).toFixed(n < 10240 ? 1 : 0)} KB`;
+  const $ = id => document.getElementById(id);
+  const siteBase = new URL('skill/', location.href).href;
+  $('u-site').textContent = siteBase + '<file>';
+
+  let files = FALLBACK;
+  const cache = new Map();
+  const pick = $('pick'), body = $('r-body'), outline = $('outline');
+
+  const copy = async (text, btn) => {
+    try { await navigator.clipboard.writeText(text); C.say('Copied to clipboard'); if (btn) { const o = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => btn.textContent = o, 1600); } }
+    catch (e) { C.say('Copy did not work here. Select the text and press Ctrl or Cmd + C'); }
+  };
+  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => copy($(b.dataset.copy).textContent, b)));
+
+  const rows = () => {
+    $('sk-rows').innerHTML = files.map((f, i) => `<tr${i === 0 ? ' class="first"' : ''}><td><code>${C.esc(f.path)}</code></td><td>${C.esc(f.what)}</td><td class="n">${kb(f.bytes)}</td><td><div class="act"><button class="btn quiet sm" type="button" data-read="${C.esc(f.path)}">Read</button><a class="btn quiet sm" href="${C.esc(RAW + f.path)}">Raw</a></div></td></tr>`).join('');
+    pick.innerHTML = files.map(f => `<option value="${C.esc(f.path)}">${C.esc(f.path)}</option>`).join('');
+    $('sk-count').textContent = files.length;
+  };
+
+  const render = (path, text) => {
+    const lines = text.split('\n');
+    const heads = [];
+    let fence = false;
+    body.innerHTML = lines.map((l, i) => {
+      if (/^\s*(```|~~~)/.test(l)) fence = !fence;
+      const m = !fence && /^(#{1,3})\s+(.+)/.exec(l);
+      if (m && !/^#{1,3}\s*$/.test(l)) { heads.push({ i, depth: m[1].length, t: m[2] }); return `<span class="h" id="L${i}">${C.esc(l)}</span>`; }
+      return C.esc(l);
+    }).join('\n');
+    outline.innerHTML = heads.filter(h => h.depth > 1 || heads.length < 3).map(h => `<li><button type="button" class="l${h.depth}" data-line="${h.i}">${C.esc(h.t.replace(/[*`]/g, ''))}</button></li>`).join('');
+    outline.hidden = !outline.children.length;
+    body.scrollTop = 0;
+    C.animate(body, [{ opacity: 0 }, { opacity: 1 }], { duration: 160, spatial: false });
+  };
+
+  const open = async (path, scroll) => {
+    pick.value = path;
+    $('r-name').textContent = path;
+    $('r-raw').href = 'skill/' + path;
+    if (!cache.has(path)) {
+      body.innerHTML = '<span class="state">Loading…</span>'; outline.innerHTML = '';
+      try {
+        const r = await fetch('skill/' + path);
+        if (!r.ok) throw new Error(r.status);
+        cache.set(path, await r.text());
+      } catch (e) {
+        body.innerHTML = `<span class="state">This copy of the site can't load the file. Open it on GitHub instead: <a href="${C.esc(RAW + path)}">${C.esc(path)}</a></span>`;
+        return;
+      }
+    }
+    if (pick.value !== path) return;
+    render(path, cache.get(path));
+    if (scroll) document.getElementById('read').scrollIntoView({ behavior: C.reduced() ? 'auto' : 'smooth', block: 'start' });
+  };
+
+  pick.addEventListener('change', () => open(pick.value));
+  $('sk-rows').addEventListener('click', e => { const b = e.target.closest('[data-read]'); if (b) open(b.dataset.read, true); });
+  document.querySelectorAll('[data-open]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); open(a.dataset.open, true); }));
+  outline.addEventListener('click', e => {
+    const b = e.target.closest('[data-line]'); if (!b) return;
+    const h = document.getElementById('L' + b.dataset.line); if (!h) return;
+    body.scrollTo({ top: h.offsetTop - 12, behavior: C.reduced() ? 'auto' : 'smooth' });
+    h.classList.remove('flash'); void h.offsetWidth; h.classList.add('flash');
+    clearTimeout(h._t); h._t = setTimeout(() => h.classList.remove('flash'), 1400 * C.t());
+  });
+  $('r-copy').addEventListener('click', e => { const t = cache.get(pick.value); if (t) copy(t, e.currentTarget); });
+
+  rows();
+  fetch('skill/manifest.json').then(r => r.ok ? r.json() : Promise.reject()).then(m => {
+    if (Array.isArray(m.files) && m.files.length) { files = m.files; rows(); }
+    if (m.version) $('sk-ver').textContent = m.version;
+    if (m.knowledge_date) $('sk-date').textContent = m.knowledge_date;
+    open(files[0].path);
+  }).catch(() => open(files[0].path));
+  fetch('skill/modern-ux-ui.zip', { method: 'HEAD' }).then(r => { const n = +r.headers.get('content-length'); if (n) $('zip-size').textContent = kb(n); }).catch(() => {});
+}
+</script>
+</body>
+</html>
